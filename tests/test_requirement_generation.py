@@ -1,8 +1,11 @@
 import json
 from pathlib import Path
 
+import pytest
+from pydantic import ValidationError
+
 from codeforge.discovery.features import Feature
-from codeforge.generators.ambiguity import resolve_ambiguities
+from codeforge.generators.ambiguity import reviewed_draft
 from codeforge.generators.engine import RequirementGenerationEngine, task_id_for
 from codeforge.generators.instruction import render_instruction_md
 from codeforge.generators.quality import validate_requirement_spec
@@ -61,46 +64,14 @@ def test_quality_rejects_vague_acceptance_criteria():
     assert any(issue.code == "vague_acceptance_criteria" for issue in report.issues)
 
 
-def test_ambiguity_resolver_pins_click_help_order():
-    draft = RequirementDraft(
-        title="Custom Help Section Ordering",
-        problem_statement=(
-            "Click renders help in a fixed order ('Usage', 'Options', 'Arguments', 'Commands')."
-        ),
-        background="Help layout is not customizable today.",
-        expected_behavior=["Sections can be reordered.", "Unknown section tokens are ignored."],
-        public_api=["click.Command(help_section_order: list[str] | None = None)"],
-        functional_requirements=[
-            "Support custom order.",
-            "Preserve baseline defaults.",
-            "Reorder only emitted sections.",
-        ],
-        non_functional_requirements=["Keep defaults.", "No extra allocations on help for unset order."],
-        acceptance_criteria=[
-            "Default order is maintained when unset.",
-            "Arguments can appear before options when configured.",
-            "Empty order list matches baseline.",
-        ],
-        edge_cases=["Unknown names ignored.", "Duplicate section names deduplicated."],
-        error_handling=["No crash on unknown section names.", "Empty sections are skipped."],
-        backward_compatibility="Fully backward compatible when help_section_order is omitted.",
-        implementation_constraints=["Only reorder existing sections."],
-        out_of_scope=["Custom section titles."],
-        files_in_scope=["src/click/core.py"],
-    )
-    spec = RequirementSpec.model_validate(
-        {
-            **draft.model_dump(),
-            "task_id": "click-custom-help-section-ordering-08b803cf",
-            "repository": "click",
-            "baseline_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
-            "difficulty": "easy",
-            "feature_category": "Help Formatting",
-        }
-    )
-    resolved = resolve_ambiguities(spec, _sample_feature())
-    assert "Positional arguments" in resolved.problem_statement
-    assert any("baseline order" in item.lower() for item in resolved.expected_behavior)
+def test_reviewed_contract_is_bound_to_proposal_and_commit():
+    report = json.loads(Path("reports/click/accepted_features.json").read_text())
+    feature = Feature.model_validate(report["features"][0]["feature"])
+    draft, _ = reviewed_draft("click", report["commit"], feature)
+    assert any("Positional arguments" in item for item in draft.expected_behavior)
+    assert reviewed_draft("click", "0" * 40, feature) is None
+    revised = feature.model_copy(update={"description": "A different scope."})
+    assert reviewed_draft("click", report["commit"], revised) is None
 
 
 def test_instruction_markdown_has_required_sections():
@@ -153,39 +124,6 @@ def test_engine_writes_all_click_specifications(monkeypatch, tmp_path):
         encoding="utf-8",
     )
 
-    def fake_generate(self, feature, *, max_attempts=3):
-        draft = RequirementDraft(
-            title=feature.title,
-            problem_statement=f"Implement {feature.title} in Click.",
-            background=feature.motivation,
-        expected_behavior=[feature.description, "When unset, baseline commit behavior is preserved."],
-        public_api=[f"Extend APIs for {feature.title}"],
-        functional_requirements=feature.acceptance_criteria[:3],
-        non_functional_requirements=[
-            "Maintain default behavior when unset.",
-            "Avoid regressions in unrelated commands.",
-        ],
-        acceptance_criteria=feature.acceptance_criteria,
-        edge_cases=(
-            feature.edge_cases[:2]
-            if len(feature.edge_cases) > 1
-            else feature.edge_cases + ["No crash when configuration is omitted."]
-        ),
-        error_handling=[
-            "Raise Click usage errors on invalid configuration.",
-            "Preserve existing exception types for parse failures.",
-        ],
-            backward_compatibility="Opt-in only; defaults unchanged.",
-            implementation_constraints=["Keep changes within target files."],
-            out_of_scope=["Unrelated refactors."],
-            files_in_scope=feature.target_files,
-        )
-        spec = self._finalize(draft, feature, "08b803cf32ceb2ae6a772c62d5da42757a897d44")
-        spec = resolve_ambiguities(spec, feature)
-        report = validate_requirement_spec(spec, known_api_names={"Command", "Group", "ParamType"})
-        return spec, report
-
-    monkeypatch.setattr(RequirementGenerationEngine, "generate", fake_generate)
     summary = engine_mod.generate_all_specifications("click", ai=None)
     assert len(summary) == 5
     for row in summary:
@@ -195,6 +133,9 @@ def test_engine_writes_all_click_specifications(monkeypatch, tmp_path):
         payload = json.loads((spec_dir / "specification.json").read_text(encoding="utf-8"))
         assert payload["specification"]["task_id"] == row["task_id"]
         assert payload["specification"]["repository"] == "click"
+        assert payload["quality"] == {"passed": True, "issues": []}
+        spec = RequirementSpec.model_validate(payload["specification"])
+        assert (spec_dir / "instruction.md").read_text() == render_instruction_md(spec)
     manifest = json.loads((reports / "specifications" / "manifest.json").read_text(encoding="utf-8"))
     assert manifest["repository"] == "click"
     assert len(manifest["tasks"]) == 5
@@ -203,3 +144,74 @@ def test_engine_writes_all_click_specifications(monkeypatch, tmp_path):
 def test_slugify_matches_spec_directory_names():
     feature = _sample_feature()
     assert slugify(feature.title) == "custom-help-section-ordering"
+
+def test_draft_rejects_missing_expected_behavior():
+    with pytest.raises(ValidationError, match="expected_behavior"):
+        RequirementDraft.model_validate({"title": "Incomplete"})
+
+
+def test_quality_checks_observable_contracts():
+    spec = RequirementSpec.model_construct(
+        repository="click",
+        background="A command prints one line.",
+        problem_statement="Expose the command's mode.",
+        backward_compatibility="Existing invocations print the same line.",
+        expected_behavior=[],
+        public_api=["`click.Command.invented` selects a mode."],
+        functional_requirements=["When enabled, the command must print the mode."],
+        non_functional_requirements=["When enabled, the command prints the mode once."],
+        acceptance_criteria=[
+            "The feature should work properly.",
+            "With the flag, the command prints the mode.",
+            "With the flag the command prints the mode!",
+        ],
+        edge_cases=["When enabled, the command must not print the mode."],
+        error_handling=["Invalid modes raise `click.BadParameter`."],
+        implementation_constraints=["Use `inspect.iscoroutinefunction` to choose a mode."],
+        out_of_scope=["Adding new modes."],
+    )
+    report = validate_requirement_spec(spec, known_api_names={"Command", "BadParameter"})
+    assert not report.passed
+    assert {issue.code for issue in report.issues} == {
+        "missing_expected_behavior", "nonexistent_api", "vague_acceptance_criteria",
+        "duplicate_acceptance_criteria", "implementation_restriction", "contradiction",
+    }
+
+
+def test_provider_retries_with_quality_feedback():
+    accepted = json.loads(Path("reports/click/accepted_features.json").read_text())
+    feature = Feature.model_validate(accepted["features"][0]["feature"])
+    draft, _ = reviewed_draft("click", accepted["commit"], feature)
+    proposal = feature.model_copy(update={"description": "A new proposal for help order."})
+
+    class Provider:
+        prompts = []
+
+        def generate_json(self, prompt, schema):
+            self.prompts.append(prompt)
+            assert schema is RequirementDraft
+            if len(self.prompts) == 1:
+                return draft.model_copy(update={"public_api": ["`click.Command.missing`"]})
+            return draft
+
+    provider = Provider()
+    spec, quality = RequirementGenerationEngine("click", provider).generate(proposal)
+    assert quality.passed
+    assert spec.title == feature.title
+    assert len(provider.prompts) == 2
+    assert "nonexistent_api" in provider.prompts[1]
+
+
+def test_batch_rejects_non_novel_verdict_before_publishing(monkeypatch, tmp_path):
+    from codeforge.generators import engine
+
+    report = json.loads(Path("reports/click/accepted_features.json").read_text())
+    report["features"][-1]["verdict"]["classification"] = "duplicate"
+    reports = tmp_path / "reports" / "click"
+    reports.mkdir(parents=True)
+    (reports / "accepted_features.json").write_text(json.dumps(report))
+    monkeypatch.setattr(engine, "ROOT", tmp_path)
+
+    with pytest.raises(ValueError, match="without a novel verdict"):
+        engine.generate_all_specifications("click")
+    assert not (reports / "specifications").exists()

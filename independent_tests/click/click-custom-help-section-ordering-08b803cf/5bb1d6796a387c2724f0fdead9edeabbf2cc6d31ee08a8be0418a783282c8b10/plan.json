@@ -1,0 +1,348 @@
+{
+  "cases": [
+    {
+      "name": "group_moves_commands_and_arguments_first",
+      "categories": [
+        "positive",
+        "integration"
+      ],
+      "criteria": [
+        1
+      ],
+      "setup": [
+        {
+          "name": "runner",
+          "expression": "helper.CliRunner()"
+        },
+        {
+          "name": "group",
+          "expression": "click.Group('demo', params=[click.Argument(['item'], help='Input description'), click.Option(['--flag'], help='Flag description')], help='Group description', epilog='End description', help_section_order=['commands', 'Arguments'])"
+        },
+        {
+          "name": "child",
+          "expression": "group.add_command(click.Command('child', help='Child description'))"
+        },
+        {
+          "name": "result",
+          "expression": "runner.invoke(group, ['--help'], terminal_width=80)"
+        }
+      ],
+      "checks": [
+        {
+          "actual": "result.exit_code",
+          "op": "eq",
+          "expected": "0"
+        },
+        {
+          "actual": "result.output.index('Commands:')",
+          "op": "lt",
+          "expected": "result.output.index('Positional arguments:')"
+        },
+        {
+          "actual": "result.output.index('Positional arguments:')",
+          "op": "lt",
+          "expected": "result.output.index('Usage:')"
+        },
+        {
+          "actual": "result.output.index('Usage:')",
+          "op": "lt",
+          "expected": "result.output.index('Group description')"
+        },
+        {
+          "actual": "result.output.index('Group description')",
+          "op": "lt",
+          "expected": "result.output.index('Options:')"
+        },
+        {
+          "actual": "result.output.index('Options:')",
+          "op": "lt",
+          "expected": "result.output.index('End description')"
+        },
+        {
+          "actual": "result.output",
+          "op": "contains",
+          "expected": "'Input description'"
+        },
+        {
+          "actual": "result.output",
+          "op": "contains",
+          "expected": "'Child description'"
+        }
+      ]
+    },
+    {
+      "name": "duplicates_and_unknown_tokens_preserve_one_options_heading",
+      "categories": [
+        "negative",
+        "error_handling",
+        "edge_case"
+      ],
+      "criteria": [
+        2
+      ],
+      "setup": [
+        {
+          "name": "runner",
+          "expression": "helper.CliRunner()"
+        },
+        {
+          "name": "cmd",
+          "expression": "click.Command('demo', help_section_order=['Options', 'OPTIONS', 'Unknown'])"
+        },
+        {
+          "name": "result",
+          "expression": "runner.invoke(cmd, ['--help'], terminal_width=80)"
+        }
+      ],
+      "checks": [
+        {
+          "actual": "result.exit_code",
+          "op": "eq",
+          "expected": "0"
+        },
+        {
+          "actual": "result.output.count('Options:')",
+          "op": "eq",
+          "expected": "1"
+        },
+        {
+          "actual": "result.output.index('Options:')",
+          "op": "lt",
+          "expected": "result.output.index('Usage:')"
+        },
+        {
+          "actual": "result.output",
+          "op": "not_contains",
+          "expected": "'Unknown'"
+        }
+      ]
+    },
+    {
+      "name": "none_empty_and_omitted_order_preserve_help",
+      "categories": [
+        "boundary",
+        "backward_compatibility"
+      ],
+      "criteria": [
+        3
+      ],
+      "setup": [
+        {
+          "name": "runner",
+          "expression": "helper.CliRunner()"
+        },
+        {
+          "name": "omitted",
+          "expression": "click.Command('demo', help='Demo description', epilog='End description')"
+        },
+        {
+          "name": "none",
+          "expression": "click.Command('demo', help='Demo description', epilog='End description', help_section_order=None)"
+        },
+        {
+          "name": "empty",
+          "expression": "click.Command('demo', help='Demo description', epilog='End description', help_section_order=[])"
+        },
+        {
+          "name": "baseline",
+          "expression": "runner.invoke(omitted, ['--help'], terminal_width=80)"
+        },
+        {
+          "name": "none_help",
+          "expression": "runner.invoke(none, ['--help'], terminal_width=80)"
+        },
+        {
+          "name": "empty_help",
+          "expression": "runner.invoke(empty, ['--help'], terminal_width=80)"
+        }
+      ],
+      "checks": [
+        {
+          "actual": "baseline.exit_code",
+          "op": "eq",
+          "expected": "0"
+        },
+        {
+          "actual": "none_help.exit_code",
+          "op": "eq",
+          "expected": "0"
+        },
+        {
+          "actual": "empty_help.exit_code",
+          "op": "eq",
+          "expected": "0"
+        },
+        {
+          "actual": "baseline.output.index('Usage:')",
+          "op": "lt",
+          "expected": "baseline.output.index('Demo description')"
+        },
+        {
+          "actual": "baseline.output.index('Demo description')",
+          "op": "lt",
+          "expected": "baseline.output.index('Options:')"
+        },
+        {
+          "actual": "baseline.output.index('Options:')",
+          "op": "lt",
+          "expected": "baseline.output.index('End description')"
+        },
+        {
+          "actual": "none_help.output",
+          "op": "eq",
+          "expected": "baseline.output"
+        },
+        {
+          "actual": "empty_help.output",
+          "op": "eq",
+          "expected": "baseline.output"
+        }
+      ]
+    },
+    {
+      "name": "absent_sections_stay_absent",
+      "categories": [
+        "edge_case",
+        "negative"
+      ],
+      "criteria": [],
+      "setup": [
+        {
+          "name": "runner",
+          "expression": "helper.CliRunner()"
+        },
+        {
+          "name": "cmd",
+          "expression": "click.Command('demo', help_section_order=['Commands', 'Positional arguments', 'Options'])"
+        },
+        {
+          "name": "result",
+          "expression": "runner.invoke(cmd, ['--help'], terminal_width=80)"
+        }
+      ],
+      "checks": [
+        {
+          "actual": "result.exit_code",
+          "op": "eq",
+          "expected": "0"
+        },
+        {
+          "actual": "result.output.index('Options:')",
+          "op": "lt",
+          "expected": "result.output.index('Usage:')"
+        },
+        {
+          "actual": "result.output",
+          "op": "not_contains",
+          "expected": "'Commands:'"
+        },
+        {
+          "actual": "result.output",
+          "op": "not_contains",
+          "expected": "'Positional arguments:'"
+        }
+      ]
+    },
+    {
+      "name": "argument_aliases_use_the_first_occurrence",
+      "categories": [
+        "positive",
+        "edge_case"
+      ],
+      "criteria": [],
+      "setup": [
+        {
+          "name": "runner",
+          "expression": "helper.CliRunner()"
+        },
+        {
+          "name": "cmd",
+          "expression": "click.Command('demo', params=[click.Argument(['item'], help='Input description')], help_section_order=['aRgUmEnTs', 'Options', 'Positional arguments'])"
+        },
+        {
+          "name": "result",
+          "expression": "runner.invoke(cmd, ['--help'], terminal_width=80)"
+        }
+      ],
+      "checks": [
+        {
+          "actual": "result.exit_code",
+          "op": "eq",
+          "expected": "0"
+        },
+        {
+          "actual": "result.output.index('Positional arguments:')",
+          "op": "lt",
+          "expected": "result.output.index('Options:')"
+        },
+        {
+          "actual": "result.output.index('Options:')",
+          "op": "lt",
+          "expected": "result.output.index('Usage:')"
+        },
+        {
+          "actual": "result.output.count('Positional arguments:')",
+          "op": "eq",
+          "expected": "1"
+        }
+      ]
+    },
+    {
+      "name": "configured_order_preserves_callback_result",
+      "categories": [
+        "backward_compatibility",
+        "integration"
+      ],
+      "criteria": [],
+      "setup": [
+        {
+          "name": "runner",
+          "expression": "helper.CliRunner()"
+        },
+        {
+          "name": "baseline",
+          "expression": "click.Command('demo', params=[click.Argument(['object'])], callback=str)"
+        },
+        {
+          "name": "reordered",
+          "expression": "click.Command('demo', params=[click.Argument(['object'])], callback=str, help_section_order=['Options'])"
+        },
+        {
+          "name": "before",
+          "expression": "runner.invoke(baseline, ['sample'], standalone_mode=False)"
+        },
+        {
+          "name": "after",
+          "expression": "runner.invoke(reordered, ['sample'], standalone_mode=False)"
+        }
+      ],
+      "checks": [
+        {
+          "actual": "before.exit_code",
+          "op": "eq",
+          "expected": "0"
+        },
+        {
+          "actual": "after.exit_code",
+          "op": "eq",
+          "expected": "0"
+        },
+        {
+          "actual": "before.return_value",
+          "op": "eq",
+          "expected": "'sample'"
+        },
+        {
+          "actual": "after.return_value",
+          "op": "eq",
+          "expected": "'sample'"
+        },
+        {
+          "actual": "after.output",
+          "op": "eq",
+          "expected": "before.output"
+        }
+      ]
+    }
+  ]
+}

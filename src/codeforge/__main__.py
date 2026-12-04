@@ -45,6 +45,14 @@ def main(argv=None):
     dashboard.add_argument("--port", type=int, default=8765)
     analyze = commands.add_parser("analyze")
     analyze.add_argument("repository", choices=repositories())
+    repo = commands.add_parser("repo")
+    operations = repo.add_subparsers(dest="operation", required=True)
+    requirements = operations.add_parser("requirements")
+    requirements.add_argument("repository", choices=repositories())
+    verifier = operations.add_parser("verifier")
+    verifier.add_argument("repository", choices=("click", "zod", "jsoncpp"))
+    verifier.add_argument("task", help="Accepted task slug")
+    verifier.add_argument("--reviewed", action="store_true", help="Use a bundled reviewed test plan")
     run = commands.add_parser("run")
     run.add_argument("repository", help="Configured repository or HTTPS GitHub URL")
     run.add_argument("--layout", choices=repositories(), help="Build and test layout for a GitHub URL")
@@ -63,6 +71,14 @@ def main(argv=None):
             analyzer = RepositoryAnalyzer(args.repository)
             analyzer.save_report()
             output = analyzer.analyze()
+        elif args.command == "repo" and args.operation == "verifier":
+            from codeforge.verifiers.engine import generate_verifier
+
+            output = generate_verifier(args.repository, args.task, reviewed=args.reviewed)
+        elif args.command == "repo":
+            from codeforge.generators.engine import generate_all_specifications
+
+            output = {"tasks": generate_all_specifications(args.repository)}
         elif args.repository in repositories():
             output = run_pipeline(args.repository, limit=args.limit, refresh=args.refresh)
         else:

@@ -6,53 +6,43 @@
     "baseline_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
     "difficulty": "medium",
     "feature_category": "Parameter Types",
-    "problem_statement": "Currently, `click.ParamType` subclasses use the same `convert` method for parsing values regardless of whether the value originates from command-line arguments or environment variables. This prevents custom types from applying environment-variable-specific parsing rules, such as splitting lists using `os.pathsep` instead of space separation.",
-    "background": "In CLI applications built with Click, options can be populated from environment variables as well as command-line arguments. Different input sources often require different syntax rules (e.g., space-separated values on the command line versus colon-separated values in an environment variable). Introducing a dedicated parsing method for environment variables allows custom parameter types to handle these differences cleanly.",
+    "problem_statement": "A custom type cannot distinguish raw environment text from values supplied through other input sources during conversion.",
+    "background": "Click supports environment-backed parameters and lets types customize their conversion.",
     "expected_behavior": [
-      "Values parsed from environment variables call `ParamType.convert_envvar`; values from argv, prompts, or Python defaults continue to call `convert`.",
-      "The default `convert_envvar` implementation delegates to `convert` unchanged.",
-      "Subclasses of `click.ParamType` can define a dedicated method to parse values sourced from environment variables.",
-      "When parameter values are loaded from environment variables, the new conversion method is invoked instead of the standard `convert` method.",
-      "When parameter values are loaded from command-line arguments, the standard `convert` method is invoked."
+      "For a non-flag, non-count parameter whose winning input is a nonempty environment variable, an overriding hook receives the full string before splitting. Its return value goes to the parameter callback.",
+      "Existing types without a custom environment converter retain baseline splitting, arity, and flag behavior, including envvar_list_splitter."
     ],
     "public_api": [
-      "click.ParamType.convert_envvar(self, value: str, param: Parameter | None, ctx: Context | None) -> _ValueT_co"
+      "`click.ParamType.convert_envvar(self, value, param, ctx)` takes a str, a `click.Parameter` or None, and a `click.Context` or None, and returns the converted value."
     ],
     "functional_requirements": [
-      "Add the `convert_envvar` method to the `click.ParamType` base class with the signature `convert_envvar(self, value: str, param: Parameter | None, ctx: Context | None) -> _ValueT_co`.",
-      "The default implementation of `convert_envvar` in `ParamType` must call the existing `convert` method.",
-      "Update parameter value resolution logic in `click.core` (or relevant parameter handling modules) so that environment variable values are processed via `convert_envvar`.",
-      "Ensure command-line argument processing continues to invoke the standard `convert` method."
+      "A direct call to the base hook returns the same value as convert with the same input, parameter, and context.",
+      "An overriding hook for a repeated or fixed-arity parameter returns its complete tuple in the same shape as baseline conversion. Its returned elements are not converted again.",
+      "A chosen environment value remains identified as ENVIRONMENT by `click.Context.get_parameter_source`."
     ],
     "non_functional_requirements": [
-      "Maintain high code readability and adhere to the existing type-annotation and docstring conventions in Click.",
-      "Ensure minimal performance overhead during parameter processing."
+      "For one parameter resolution with a custom hook and a chosen environment value, the hook is invoked once regardless of tuple length."
     ],
     "acceptance_criteria": [
-      "A new method `convert_envvar` is present on the `click.ParamType` class.",
-      "The default `convert_envvar` implementation delegates to `convert`.",
-      "Parameters populated from environment variables invoke `convert_envvar`.",
-      "Parameters populated from the command line invoke `convert`.",
-      "Custom `ParamType` subclasses can override `convert_envvar` to apply separate parsing logic (such as `os.pathsep` splitting).",
-      "Tests verify that a custom type invokes `convert` for command-line inputs and `convert_envvar` for environment variable inputs."
+      "With environment text 'a:b', a custom repeated-option hook receives 'a:b' and can return ('a', 'b') directly to the callback even when the type's existing splitter is whitespace.",
+      "Given both a CLI value 'argv' and a nonempty environment value, the CLI converter receives 'argv' and the environment hook is never called.",
+      "Given empty or absent environment text and a configured default, the command receives the converted default without an environment-hook call.",
+      "A custom hook raising `click.BadParameter` for a nonempty selected environment value produces a parameter error even when a default exists."
     ],
     "edge_cases": [
-      "Environment variable strings that are empty or unset are appropriately handled by type conversions.",
-      "Type conversion errors occurring inside `convert_envvar` correctly raise `BadParameter`.",
-      "Interaction with parameter default values when an environment variable is present but invalid."
+      "Both explicit envvar names and auto_envvar_prefix supply raw text to the hook when resolved as the winning source.",
+      "A successful custom conversion may return an empty tuple for a repeated option and the source remains ENVIRONMENT."
     ],
     "error_handling": [
-      "Conversion failures within `convert_envvar` must raise `click.exceptions.BadParameter` containing an informative error message.",
-      "Missing or unparseable environment variables should trigger standard Click parameter validation and error propagation."
+      "Propagate `click.BadParameter` from the hook through normal Click parameter error reporting. Under standalone invocation it exits with status 2.",
+      "For a parameter with fixed nargs greater than 1, each returned tuple of values must contain exactly nargs elements. An arity mismatch raises `click.BadParameter`."
     ],
-    "backward_compatibility": "Existing custom `ParamType` subclasses that only override `convert` will continue to function correctly because the default `convert_envvar` implementation delegates to `convert`.",
+    "backward_compatibility": "Types that override only convert receive the same input values as on the baseline, for environment and other sources.",
     "implementation_constraints": [
-      "Preserve all unrelated command-line parsing, help formatting, and shell completion behavior.",
-      "Do not alter public signatures of existing parameter types unless required for delegation."
+      "The feature changes environment conversion only. CLI input, prompts, default-map values, and regular defaults continue through their baseline conversion paths."
     ],
     "out_of_scope": [
-      "Changes to third-party integrations or shell completion generators unrelated to parameter type conversion.",
-      "New built-in parameter types utilizing this feature beyond testing requirements."
+      "Changing flag activation rules or adding built-in types. Custom environment conversion for flag and count options is outside this task."
     ],
     "files_in_scope": [
       "src/click/types.py",

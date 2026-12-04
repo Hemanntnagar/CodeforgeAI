@@ -1,0 +1,245 @@
+{
+  "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "features": {
+    "custom-help-section-ordering": {
+      "proposal_sha256": "517fa252ae9bbc8a60dfedeb5d1e20c34a2ae54a3964084299caeb74f8e279ce",
+      "draft": {
+        "background": "Click builds command and group help from a series of sections. Its baseline order is Usage, docstring, Positional arguments, Options, Commands (groups only), and epilog.",
+        "problem_statement": "An application cannot prioritize specific sections in its help output through command configuration.",
+        "expected_behavior": [
+          "Configured sections that would normally be emitted move to the front in the requested order. Remaining emitted sections follow in baseline order.",
+          "The baseline order is Usage, docstring, Positional arguments, Options, Commands (groups only), and epilog."
+        ],
+        "public_api": [
+          "`click.Command(..., help_section_order: list[str] | None = None)` accepts the optional keyword.",
+          "`click.Group(..., help_section_order: list[str] | None = None)` accepts the same keyword."
+        ],
+        "functional_requirements": [
+          "Recognize the tokens Usage, Docstring, Positional arguments, Options, Commands, and Epilog case-insensitively. Arguments is an alias for Positional arguments.",
+          "For repeated tokens or aliases for the same section, honor the first occurrence."
+        ],
+        "non_functional_requirements": [
+          "At a fixed terminal width, the text of each emitted section is identical before and after reordering, excluding blank lines between sections."
+        ],
+        "acceptance_criteria": [
+          "Given a group that emits all six sections and order ['commands', 'Arguments'], its help displays Commands, Positional arguments, Usage, docstring, Options, and epilog in that sequence.",
+          "Given a standalone command and order ['Options', 'OPTIONS', 'Unknown'], help displays Options once before Usage.",
+          "Omitting the keyword, passing None, and passing an empty list each produces identical help output."
+        ],
+        "edge_cases": [
+          "Listing Commands for a standalone command or Positional arguments for a command without documented arguments emits no heading for that absent section."
+        ],
+        "error_handling": [
+          "Ignore unknown strings while applying the recognized entries in the same list."
+        ],
+        "backward_compatibility": "Help without a configured order retains the baseline text and section order at the same width.",
+        "implementation_constraints": [
+          "The option changes help section ordering only. The same argv invokes the same callback with the same parsed arguments regardless of the configured order."
+        ],
+        "out_of_scope": [
+          "Renaming emitted section headings or adding new section types."
+        ],
+        "files_in_scope": [
+          "src/click/core.py",
+          "src/click/formatting.py"
+        ]
+      },
+      "proposed_api_names": []
+    },
+    "configurable-default-command-for-groups-via-context-settings": {
+      "proposal_sha256": "00807a6575eeca39e411ca1f274107eece81765910d11b7cbc1d200217f840f8",
+      "draft": {
+        "background": "A Click group routes remaining arguments to a named subcommand after parsing group options.",
+        "problem_statement": "A group with a primary action cannot declare that action as the default through context settings.",
+        "expected_behavior": [
+          "When no tokens remain after parsing group options, dispatch the configured command before applying no_args_is_help or invoke_without_command.",
+          "A recognized explicit command takes precedence. For an unrecognized first remaining token, dispatch the default and pass all remaining tokens to it."
+        ],
+        "public_api": [
+          "`click.Group` and `click.group()` accept `context_settings={'default_command': 'run'}`. Omitting the key or setting it to None disables default dispatch."
+        ],
+        "functional_requirements": [
+          "The selected subcommand sees the same parent context, invoked subcommand name, and arguments as in an equivalent explicit invocation.",
+          "A group-level help flag recognized by the group displays group help and bypasses default dispatch."
+        ],
+        "non_functional_requirements": [
+          "The caller's context settings mapping remains equal to its initial contents after invocation."
+        ],
+        "acceptance_criteria": [
+          "Given default 'run' and no remaining tokens, invocation executes run once even when no_args_is_help is True.",
+          "Given a default run that takes one positional argument, invoking the group with 'report.txt' yields the same argument and context as invoking 'run report.txt'.",
+          "Given default 'run' and explicit registered command 'status', invocation executes status and never executes run.",
+          "Invoking with the group help flag displays group help and invokes neither callback."
+        ],
+        "edge_cases": [
+          "Options belonging only to the default command may follow a group-level -- separator. Before the separator, unrecognized group options produce baseline parse errors.",
+          "A child group with no default setting retains its baseline behavior even if its parent sets a default."
+        ],
+        "error_handling": [
+          "If fallback selects a missing configured name, raise `click.NoSuchCommand` identifying that name.",
+          "At group construction, a non-string value other than None raises TypeError. An empty string raises ValueError.",
+          "Invalid arguments to a selected default subcommand produce the same error as an explicit invocation with those arguments."
+        ],
+        "backward_compatibility": "Groups without a configured default retain baseline dispatch, help, and parse errors for the same argv.",
+        "implementation_constraints": [
+          "When chain=True, a configured default is rejected with ValueError at group construction."
+        ],
+        "out_of_scope": [
+          "Changing command-name matching, completion candidates, or the behavior of chained dispatch."
+        ],
+        "files_in_scope": [
+          "src/click/core.py"
+        ]
+      },
+      "proposed_api_names": []
+    },
+    "interactive-command-selection-for-groups": {
+      "proposal_sha256": "70d1fd3869b4fe3d1682cbb89185a493269e7fbc6f95dd05661dac707eb5bce0",
+      "draft": {
+        "background": "Click groups use explicit subcommand names to dispatch commands.",
+        "problem_statement": "An interactive user cannot choose a subcommand from the group when the name is omitted or several visible names share the supplied prefix.",
+        "expected_behavior": [
+          "With interactive selection enabled and both stdin and stdout attached to terminals, an omitted command makes visible subcommands eligible for selection.",
+          "For a nonempty unresolved token that is a case-sensitive prefix of two or more visible subcommand names, offer only the matching commands. An exact match follows baseline dispatch."
+        ],
+        "public_api": [
+          "`click.Group(..., interactive_selection: bool = False)` accepts the keyword, including through `click.group()`."
+        ],
+        "functional_requirements": [
+          "List choices by command name in ascending lexicographic order and number them from 1.",
+          "Trim surrounding whitespace and accept a displayed index written in decimal digits or the exact displayed name. If both match, the index takes precedence.",
+          "The selected command receives the remaining arguments after the ambiguous prefix, with the same parent context as an explicit invocation."
+        ],
+        "non_functional_requirements": [
+          "Bypass paths perform zero reads from stdin for command selection."
+        ],
+        "acceptance_criteria": [
+          "Given visible commands delete, deploy, and status, invoking with 'de' displays 1 for delete and 2 for deploy. Entering 2 runs deploy once.",
+          "Given the same commands, omitting the command displays all three choices. Entering 'status' runs status once.",
+          "Given an ambiguous prefix and either stream is a pipe, invocation raises the same `click.NoSuchCommand` as baseline without prompting.",
+          "Given valid group-level --help, invocation displays group help with zero menu entries."
+        ],
+        "edge_cases": [
+          "For an omitted command, one visible subcommand runs directly without prompting. Zero visible subcommands preserve the baseline missing-command path.",
+          "An explicit hidden command is still callable by exact name and never appears in the menu.",
+          "A prefix with zero or one visible match follows baseline resolution."
+        ],
+        "error_handling": [
+          "If trimmed input matches neither a displayed index nor a displayed name, show a message that the choice is invalid and prompt with the same choices again before invoking any callback.",
+          "EOF or Ctrl+C while reading a choice raises `click.Abort` before invoking any callback."
+        ],
+        "backward_compatibility": "When disabled, with chain=True, or during resilient parsing, selection is bypassed and invocation follows baseline behavior. An interactive eligible selection precedes implicit no-argument help.",
+        "implementation_constraints": [
+          "The menu contains only visible commands eligible for the current invocation. Hidden names are absent from the displayed choices."
+        ],
+        "out_of_scope": [
+          "Fuzzy matching, unique-prefix dispatch, and changes to shell completion."
+        ],
+        "files_in_scope": [
+          "src/click/core.py",
+          "src/click/termui.py",
+          "src/click/decorators.py"
+        ]
+      },
+      "proposed_api_names": []
+    },
+    "custom-paramtype-for-environment-variable-parsing": {
+      "proposal_sha256": "69ade4b8f6f3518402ea6edd774ff62d4669f0a29df104740747a2ff240c4aad",
+      "draft": {
+        "background": "Click supports environment-backed parameters and lets types customize their conversion.",
+        "problem_statement": "A custom type cannot distinguish raw environment text from values supplied through other input sources during conversion.",
+        "expected_behavior": [
+          "For a non-flag, non-count parameter whose winning input is a nonempty environment variable, an overriding hook receives the full string before splitting. Its return value goes to the parameter callback.",
+          "Existing types without a custom environment converter retain baseline splitting, arity, and flag behavior, including envvar_list_splitter."
+        ],
+        "public_api": [
+          "`click.ParamType.convert_envvar(self, value, param, ctx)` takes a str, a `click.Parameter` or None, and a `click.Context` or None, and returns the converted value."
+        ],
+        "functional_requirements": [
+          "A direct call to the base hook returns the same value as convert with the same input, parameter, and context.",
+          "An overriding hook for a repeated or fixed-arity parameter returns its complete tuple in the same shape as baseline conversion. Its returned elements are not converted again.",
+          "A chosen environment value remains identified as ENVIRONMENT by `click.Context.get_parameter_source`."
+        ],
+        "non_functional_requirements": [
+          "For one parameter resolution with a custom hook and a chosen environment value, the hook is invoked once regardless of tuple length."
+        ],
+        "acceptance_criteria": [
+          "With environment text 'a:b', a custom repeated-option hook receives 'a:b' and can return ('a', 'b') directly to the callback even when the type's existing splitter is whitespace.",
+          "Given both a CLI value 'argv' and a nonempty environment value, the CLI converter receives 'argv' and the environment hook is never called.",
+          "Given empty or absent environment text and a configured default, the command receives the converted default without an environment-hook call.",
+          "A custom hook raising `click.BadParameter` for a nonempty selected environment value produces a parameter error even when a default exists."
+        ],
+        "edge_cases": [
+          "Both explicit envvar names and auto_envvar_prefix supply raw text to the hook when resolved as the winning source.",
+          "A successful custom conversion may return an empty tuple for a repeated option and the source remains ENVIRONMENT."
+        ],
+        "error_handling": [
+          "Propagate `click.BadParameter` from the hook through normal Click parameter error reporting. Under standalone invocation it exits with status 2.",
+          "For a parameter with fixed nargs greater than 1, each returned tuple of values must contain exactly nargs elements. An arity mismatch raises `click.BadParameter`."
+        ],
+        "backward_compatibility": "Types that override only convert receive the same input values as on the baseline, for environment and other sources.",
+        "implementation_constraints": [
+          "The feature changes environment conversion only. CLI input, prompts, default-map values, and regular defaults continue through their baseline conversion paths."
+        ],
+        "out_of_scope": [
+          "Changing flag activation rules or adding built-in types. Custom environment conversion for flag and count options is outside this task."
+        ],
+        "files_in_scope": [
+          "src/click/types.py",
+          "src/click/core.py",
+          "src/click/parser.py"
+        ]
+      },
+      "proposed_api_names": [
+        "ParamType.convert_envvar"
+      ]
+    },
+    "asynchronous-command-support-for-click-commands-and-groups": {
+      "proposal_sha256": "25b7ffb4ae90cec919e05388b8e860df663c117abe3e0f229fc92bd79db376aa",
+      "draft": {
+        "background": "Click invokes command and group callbacks through synchronous entry points.",
+        "problem_statement": "An async def callback produces a coroutine instead of completing the intended command behavior.",
+        "expected_behavior": [
+          "A primary async command or group callback runs to completion before the caller receives its result.",
+          "For mixed groups, the group callback completes before the selected subcommand starts. A synchronous group result callback runs after the subcommand and receives its resolved result."
+        ],
+        "public_api": [
+          "`click.command()`, `click.group()`, `click.Command.invoke`, and `click.Group.invoke` keep their synchronous calling signatures and accept primary async def callbacks."
+        ],
+        "functional_requirements": [
+          "An async callback receives the same parsed arguments and active Click context as its synchronous counterpart, including after suspension.",
+          "For a chained group, await each async subcommand in dispatch order and pass the ordered list of resolved results to the synchronous result callback."
+        ],
+        "non_functional_requirements": [
+          "Each invoked async callback body executes once. Context cleanup registered for the invocation runs once after that callback finishes or raises."
+        ],
+        "acceptance_criteria": [
+          "A callback that suspends and then prints 'done' produces 'done' before a successful CLI invocation exits with status 0.",
+          "When standalone_mode=False, invoking an async command that returns 42 returns the integer 42.",
+          "In a group with an async parent and sync child, output from the parent after suspension precedes output from the child. A sync parent and async child preserve the same ordering.",
+          "A callback that raises `click.Abort` after suspension results in standalone exit status 1."
+        ],
+        "edge_cases": [
+          "Invoking a primary async callback via a synchronous entry point on a thread with a running event loop raises RuntimeError before the callback body runs and produces no unawaited-coroutine warning."
+        ],
+        "error_handling": [
+          "An async `click.ClickException` emits its normal error text and exit code in standalone mode. In non-standalone mode it propagates unchanged.",
+          "An ordinary Python exception in an async callback propagates to the programmatic caller as the same exception object."
+        ],
+        "backward_compatibility": "Synchronous callbacks preserve baseline return values, exit codes, callback ordering, and exception propagation.",
+        "implementation_constraints": [
+          "The feature adds no runtime dependencies and works with the baseline project's supported Python versions."
+        ],
+        "out_of_scope": [
+          "An async entry point, shared-loop guarantees across separate callbacks, and async parameter or result callbacks."
+        ],
+        "files_in_scope": [
+          "src/click/core.py",
+          "src/click/decorators.py",
+          "src/click/__init__.py"
+        ]
+      },
+      "proposed_api_names": []
+    }
+  }
+}

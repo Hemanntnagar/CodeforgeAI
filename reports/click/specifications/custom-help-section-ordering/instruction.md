@@ -1,74 +1,64 @@
 # Custom Help Section Ordering
 
-Currently, click generates help messages with a hardcoded section order (baseline order (Usage (including the usage line), command/group docstring, 'Positional arguments', 'Options', then epilog when present.)). Developers need a way to customize the display order of these sections to prioritize the most relevant documentation for complex CLI applications.
+- Task ID `click-custom-help-section-ordering-08b803cf`
+- Repository `click`
+- Baseline commit `08b803cf32ceb2ae6a772c62d5da42757a897d44`
+- Difficulty **easy**
+- Feature category **Help Formatting**
+
+## Problem statement
+
+An application cannot prioritize specific sections in its help output through command configuration.
 
 ## Background
 
-Click formatting relies on HelpFormatter and Command/Group help generation routines. Providing control over section ordering enhances CLI documentation flexibility without breaking existing defaults.
+Click builds command and group help from a series of sections. Its baseline order is Usage, docstring, Positional arguments, Options, Commands (groups only), and epilog.
 
 ## Expected behavior
 
-- When `help_section_order` is omitted or empty, Command help follows baseline order: Usage (including the usage line), command/group docstring, 'Positional arguments', 'Options', then epilog when present.
-- When `help_section_order` is omitted or empty, Group help follows baseline order: Usage, docstring, 'Positional arguments', 'Options', 'Commands' (subcommands), then epilog when present.
-- Only reorder help sections that are actually emitted; empty sections are skipped without error.
-- Recognized section tokens are case-insensitive matches of: `Usage`, `Docstring`, `Positional arguments`, `Options`, `Commands`, `Epilog` (unknown tokens are ignored).
-- Users can pass a `help_section_order` list parameter to `click.Command` and `click.Group`.
-- When `help_section_order` is specified, help text sections are rendered according to the custom order.
+- Configured sections that would normally be emitted move to the front in the requested order. Remaining emitted sections follow in baseline order.
+- The baseline order is Usage, docstring, Positional arguments, Options, Commands (groups only), and epilog.
 
 ## Public API requirements
 
-- click.Command.__init__(..., help_section_order: list[str] | None = None)
-- click.Group.__init__(..., help_section_order: list[str] | None = None)
+- `click.Command(..., help_section_order: list[str] | None = None)` accepts the optional keyword.
+- `click.Group(..., help_section_order: list[str] | None = None)` accepts the same keyword.
 
 ## Functional requirements
 
-- Add a `help_section_order` parameter to `click.Command` and `click.Group` initialization accepting a list of section name strings or None.
-- When `help_section_order` is absent or None, fall back to the standard default section order (baseline order (Usage (including the usage line), command/group docstring, 'Positional arguments', 'Options', then epilog when present.)).
-- Any sections present in the help output that are not explicitly mentioned in `help_section_order` must be appended to the end in their default relative order.
-- Ensure that `HelpFormatter` or section-rendering mechanisms respect the reordered sequence when building help text.
-- Map user-provided section names to Click's existing help sections without introducing new section titles.
+- Recognize the tokens Usage, Docstring, Positional arguments, Options, Commands, and Epilog case-insensitively. Arguments is an alias for Positional arguments.
+- For repeated tokens or aliases for the same section, honor the first occurrence.
 
 ## Non-functional requirements
 
-- Do not introduce noticeable performance overhead during help text generation.
-- Maintain clean and readable code structure adhering to type hints and existing style conventions.
+- At a fixed terminal width, the text of each emitted section is identical before and after reordering, excluding blank lines between sections.
 
 ## Acceptance criteria
 
-- A new `help_section_order` parameter is available on `click.Command` and `click.Group`.
-- Providing `help_section_order=['Arguments', 'Options']` renders arguments before options in the generated help message.
-- Omitting `help_section_order` preserves the default section order (baseline order (Usage (including the usage line), command/group docstring, 'Positional arguments', 'Options', then epilog when present.)).
-- Unlisted sections appear automatically at the end in their standard relative order.
-- A test case demonstrates a command with options, arguments, and subcommands verifying the custom section order.
+- Given a group that emits all six sections and order ['commands', 'Arguments'], its help displays Commands, Positional arguments, Usage, docstring, Options, and epilog in that sequence.
+- Given a standalone command and order ['Options', 'OPTIONS', 'Unknown'], help displays Options once before Usage.
+- Omitting the keyword, passing None, and passing an empty list each produces identical help output.
 
 ## Error handling
 
-- Invalid types passed to `help_section_order` (such as non-list iterables where a list/sequence is expected) should raise standard TypeError or ValueError if type checks fail.
-- Missing or unrecognized section names inside `help_section_order` must not raise exceptions and should gracefully be ignored.
-
-## Backward compatibility
-
-All existing commands and groups without `help_section_order` will continue to render using the exact default section order and formatting behavior as before.
-
-## Implementation constraints
-
-- Preserve all unrelated command parsing, execution, and formatting behavior.
-- Modify only designated files in scope.
+- Ignore unknown strings while applying the recognized entries in the same list.
 
 ## Edge cases
 
-- An empty list provided for `help_section_order` reverts entirely to the default order.
-- Unknown section names in `help_section_order` are safely ignored while valid sections are processed.
-- Duplicate section names in `help_section_order` are treated as unique based on their first occurrence.
-- Commands or groups missing parameters or subcommands result in empty sections that do not cause rendering errors or exceptions.
+- Listing Commands for a standalone command or Positional arguments for a command without documented arguments emits no heading for that absent section.
+
+## Implementation constraints
+
+- The option changes help section ordering only. The same argv invokes the same callback with the same parsed arguments regardless of the configured order.
 
 ## Out of scope
 
-- Customizing section headers or renaming existing section titles.
-- Adding support for custom section ordering in third-party extensions not derived from standard Command or Group.
+- Renaming emitted section headings or adding new section types.
+
+## Backward compatibility
+
+Help without a configured order retains the baseline text and section order at the same width.
 
 ## Working set
 
-Modify the existing project in `/app`. Files expected to change include: src/click/core.py, src/click/formatting.py.
-
-Do not add unrelated features. Existing public behavior must keep working unless this task explicitly changes it.
+Work in `/app`. Relevant baseline files include `src/click/core.py`, `src/click/formatting.py`

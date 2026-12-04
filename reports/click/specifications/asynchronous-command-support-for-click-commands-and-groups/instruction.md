@@ -1,70 +1,65 @@
 # Asynchronous Command Support for Click Commands and Groups
 
-Extend click.Command and click.Group to natively support asynchronous callback functions (defined with async def), allowing seamless execution of coroutine-based commands and handlers within the event loop without requiring manual asyncio.run() boilerplate inside every callback.
+- Task ID `click-asynchronous-command-support-for-click-commands-and-groups-08b803cf`
+- Repository `click`
+- Baseline commit `08b803cf32ceb2ae6a772c62d5da42757a897d44`
+- Difficulty **hard**
+- Feature category **Extensibility**
+
+## Problem statement
+
+An async def callback produces a coroutine instead of completing the intended command behavior.
 
 ## Background
 
-Modern Python applications and CLI tools frequently interact with asynchronous libraries (such as HTTP clients, database drivers, or async APIs). Currently, developers must manually wrap their asynchronous command logic using asyncio.run(), which complicates error handling, signal management, and parameter passing. Natively supporting async def callbacks in Click commands and groups removes this boilerplate and aligns Click with modern asynchronous application architectures.
+Click invokes command and group callbacks through synchronous entry points.
 
 ## Expected behavior
 
-- When a command callback is defined with `async def`, invoking the command runs the coroutine to completion and returns the same exit code semantics as sync commands.
-- When a callback remains a normal `def`, behavior is byte-for-byte compatible with the baseline commit.
-- Both click.Command and click.Group detect whether their primary callback or group callback is defined using async def via inspect.iscoroutinefunction().
-- When an asynchronous command or group callback is invoked during execution, Click automatically runs the coroutine within an event loop using asyncio.run() or by integrating with the active loop.
-- Context passing, parameter parsing, exception handling, and result callbacks function identically for asynchronous commands as they do for synchronous ones.
+- A primary async command or group callback runs to completion before the caller receives its result.
+- For mixed groups, the group callback completes before the selected subcommand starts. A synchronous group result callback runs after the subcommand and receives its resolved result.
 
 ## Public API requirements
 
-- click.Command.invoke / click.Group.invoke: transparently await coroutine callbacks.
-- @click.command() and @click.group(): accept async def callables without extra wrapper boilerplate.
+- `click.command()`, `click.group()`, `click.Command.invoke`, and `click.Group.invoke` keep their synchronous calling signatures and accept primary async def callbacks.
 
 ## Functional requirements
 
-- Inspect command and group callbacks to determine if they are coroutine functions using inspect.iscoroutinefunction().
-- Invoke coroutine callbacks within an active or newly initialized event loop using asyncio.run() or equivalent loop management.
-- Preserve all existing context handling, parameter passing, and result callback execution order for both synchronous and asynchronous callbacks.
+- An async callback receives the same parsed arguments and active Click context as its synchronous counterpart, including after suspension.
+- For a chained group, await each async subcommand in dispatch order and pass the ordered list of resolved results to the synchronous result callback.
 
 ## Non-functional requirements
 
-- Maintain full backward compatibility with all existing synchronous command and group callbacks.
-- Ensure minimal overhead when detecting and invoking coroutine functions.
-- Async support must not change exit codes or exception types for sync commands.
+- Each invoked async callback body executes once. Context cleanup registered for the invocation runs once after that callback finishes or raises.
 
 ## Acceptance criteria
 
-- click.Command and click.Group correctly identify async def callbacks using inspect.iscoroutinefunction().
-- Invoking an async command executes the coroutine successfully and returns expected exit codes and output.
-- A test suite successfully covers execution of async commands, async group callbacks, and mixed sync/async subcommand groups.
+- A callback that suspends and then prints 'done' produces 'done' before a successful CLI invocation exits with status 0.
+- When standalone_mode=False, invoking an async command that returns 42 returns the integer 42.
+- In a group with an async parent and sync child, output from the parent after suspension precedes output from the child. A sync parent and async child preserve the same ordering.
+- A callback that raises `click.Abort` after suspension results in standalone exit status 1.
 
 ## Error handling
 
-- Exceptions raised inside async callbacks, such as click.ClickException or click.Abort, must correctly propagate out of the event loop and translate into the correct CLI exit codes.
-- Standard Python exceptions raised within async coroutines must be handled identically to synchronous command exceptions.
-
-## Backward compatibility
-
-Standard synchronous callbacks must continue to execute without any modification or behavioral regression.
-
-## Implementation constraints
-
-- Preserve all unrelated command parsing, help formatting, and option processing behaviors.
-- Modify only the specified target files without altering unrelated core subsystems.
-- Do not require callers to wrap coroutine callbacks manually when using standard synchronous entrypoints.
+- An async `click.ClickException` emits its normal error text and exit code in standalone mode. In non-standalone mode it propagates unchanged.
+- An ordinary Python exception in an async callback propagates to the programmatic caller as the same exception object.
 
 ## Edge cases
 
-- Invoking an asynchronous command within an already running event loop without raising loop re-entrancy failures or handling it gracefully.
-- Mixing synchronous subcommands within an asynchronous parent group, and vice-versa.
-- Interaction with custom context managers or scopes that span across the asynchronous invocation boundary.
+- Invoking a primary async callback via a synchronous entry point on a thread with a running event loop raises RuntimeError before the callback body runs and produces no unawaited-coroutine warning.
+
+## Implementation constraints
+
+- The feature adds no runtime dependencies and works with the baseline project's supported Python versions.
 
 ## Out of scope
 
-- Rewriting the entire Click testing runner to be asynchronous by default.
-- Adding native async support for parameters or custom types outside of commands and groups.
+- An async entry point, shared-loop guarantees across separate callbacks, and async parameter or result callbacks.
+
+## Backward compatibility
+
+Synchronous callbacks preserve baseline return values, exit codes, callback ordering, and exception propagation.
 
 ## Working set
 
-Modify the existing project in `/app`. Files expected to change include: src/click/core.py, src/click/decorators.py, src/click/__init__.py.
-
-Do not add unrelated features. Existing public behavior must keep working unless this task explicitly changes it.
+Work in `/app`. Relevant baseline files include `src/click/core.py`, `src/click/decorators.py`, `src/click/__init__.py`

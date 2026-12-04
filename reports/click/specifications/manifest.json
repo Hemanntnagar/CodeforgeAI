@@ -1,39 +1,25 @@
 {
   "repository": "click",
+  "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
   "tasks": [
     {
-      "slug": "custom-help-section-ordering",
       "task_id": "click-custom-help-section-ordering-08b803cf",
-      "quality_passed": true,
-      "issue_count": 0,
       "path": "reports/click/specifications/custom-help-section-ordering"
     },
     {
-      "slug": "configurable-default-command-for-groups-via-context-settings",
       "task_id": "click-configurable-default-command-for-groups-via-context-settings-08b803cf",
-      "quality_passed": true,
-      "issue_count": 0,
       "path": "reports/click/specifications/configurable-default-command-for-groups-via-context-settings"
     },
     {
-      "slug": "interactive-command-selection-for-groups",
       "task_id": "click-interactive-command-selection-for-groups-08b803cf",
-      "quality_passed": true,
-      "issue_count": 0,
       "path": "reports/click/specifications/interactive-command-selection-for-groups"
     },
     {
-      "slug": "custom-paramtype-for-environment-variable-parsing",
       "task_id": "click-custom-paramtype-for-environment-variable-parsing-08b803cf",
-      "quality_passed": true,
-      "issue_count": 0,
       "path": "reports/click/specifications/custom-paramtype-for-environment-variable-parsing"
     },
     {
-      "slug": "asynchronous-command-support-for-click-commands-and-groups",
       "task_id": "click-asynchronous-command-support-for-click-commands-and-groups-08b803cf",
-      "quality_passed": true,
-      "issue_count": 0,
       "path": "reports/click/specifications/asynchronous-command-support-for-click-commands-and-groups"
     }
   ]

@@ -2,40 +2,83 @@
 
 Today's date: 4 December 2026.
 
+## Phase 4 complete — independent verifier generation
+
+Generated six independent pytest cases for Click’s accepted **Custom Help Section
+Ordering** task at `08b803cf32ceb2ae6a772c62d5da42757a897d44`. The
+[manifest](independent_tests/click/click-custom-help-section-ordering-08b803cf/5bb1d6796a387c2724f0fdead9edeabbf2cc6d31ee08a8be0418a783282c8b10/manifest.json)
+maps all **3 of 3** acceptance criteria to named cases, records six expected
+pytest discoveries, and lists staging paths and command arguments for an
+isolated checkout. The tests also cover absent sections, alias precedence, and
+unchanged callback behavior. The suite and plan are under `independent_tests/`,
+separate from solutions and upstream checkouts.
+
+The generator accepts only the quality-approved task specification and retrieves
+source, test conventions, public API information, and documentation from the
+specified Git commit. It uses a structured AI plan and renders pytest for Click,
+Vitest for Zod, or native C++ with CTest for JsonCpp. The compiler rejects empty
+suites, missing assertions and criterion mappings, malformed expressions and
+emitted syntax, unknown imports or API names, private member access, literal-only
+assertions, self-comparisons, and operations outside the supported public API
+surface. Fixed imports and an expression allowlist constrain file, network, and
+process access. Static checks cannot prove semantic relevance or detect every
+always-passing assertion, and TypeScript and C++ validation here checks syntax
+without type-checking or linking.
+
+**Verification on 4 December 2026:** 67 project tests passed, including 20
+Phase 4 tests. The Click suite passed static validation. Zod and JsonCpp adapter
+outputs were checked with synthetic plans. Generated test execution and actual
+discovery are **NOT_RUN**. Docker daemon access was denied in this session, so
+the generator performed static validation only. Live provider generation stopped
+at the missing `GEMINI_API_KEY`. The published Click bundle used a reviewed
+specification-only plan and the AI generation path was exercised with a mock.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m codeforge repo verifier click custom-help-section-ordering --reviewed
+PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_independent_verifiers.py
+```
+
+Omit `--reviewed` to generate a new plan using the configured AI provider.
+Published bundles are content-addressed, so an identical plan and manifest
+resolve to the same location.
+
 ## Phase 3 complete — automatic requirement generation
 
-Structured task specifications now exist for **all five accepted Click features**. Each bundle lives under `reports/click/specifications/<slug>/` as:
+Regenerated five JSON specifications and five Markdown instructions from the accepted
+Click report at `08b803cf32ceb2ae6a772c62d5da42757a897d44`. All five passed
+the quality gate with zero issues. The [manifest](reports/click/specifications/manifest.json)
+lists the task IDs and bundle paths.
 
-| Slug | Task ID | Quality gate |
+| Feature | Difficulty | Resolved behavior |
 | --- | --- | --- |
-| `custom-help-section-ordering` | `click-custom-help-section-ordering-08b803cf` | passed (0 issues) |
-| `configurable-default-command-for-groups-via-context-settings` | `click-configurable-default-command-for-groups-via-context-settings-08b803cf` | passed |
-| `interactive-command-selection-for-groups` | `click-interactive-command-selection-for-groups-08b803cf` | passed |
-| `custom-paramtype-for-environment-variable-parsing` | `click-custom-paramtype-for-environment-variable-parsing-08b803cf` | passed |
-| `asynchronous-command-support-for-click-commands-and-groups` | `click-asynchronous-command-support-for-click-commands-and-groups-08b803cf` | passed |
+| Custom help section ordering | Easy | Section tokens, alias handling, duplicate precedence, and the baseline order |
+| Configurable default command | Easy | Explicit command and help precedence, remaining argument handling, and configuration errors |
+| Interactive command selection | Medium | TTY gating, exact-name precedence, numbered choices, retry, and cancellation |
+| Environment variable conversion | Medium | Raw input to custom hooks, tuple shape, source precedence, and baseline conversion for existing types |
+| Asynchronous command and group callbacks | Hard | Synchronous invocation semantics, callback order, error propagation, and running-loop rejection |
 
-Every bundle includes `specification.json` (full Pydantic schema + quality report) and `instruction.md` (agent-facing, no hidden-test or solution leakage). Manifest: `reports/click/specifications/manifest.json`.
+The requirements engine in `src/codeforge/generators/` validates complete drafts
+with Pydantic, binds task metadata to the accepted report and pinned analyzer, and
+checks working-set paths against that revision. Reviewed Click drafts are bound
+to both the baseline commit and the exact proposal. Other proposals can use the
+configured AI provider with bounded quality retries and feature-specific analyzer
+context. Provider retries were verified with a test double. The Click batch used
+reviewed drafts and made no live provider calls.
 
-### Engine (`src/codeforge/generators/`)
-
-- **`engine.py`** — `RequirementGenerationEngine` + `generate_all_specifications()` with metadata merge, ambiguity resolution, deduplication, and bounded AI retries.
-- **`spec_models.py`** — `RequirementDraft`, `QualityIssue`, `QualityReport`.
-- **`quality.py`** — contradiction, vagueness, duplicate, implementation-lock, and API reference checks.
-- **`ambiguity.py`** — deterministic clarifications (help section baseline order, default group command, interactive TTY rules, env-var conversion, async behavior).
-- **`instruction.py`** — shared Markdown renderer (also used by Harbor packaging).
-- **`requirements.py`** — thin adapter used by the downstream pipeline.
-
-Extended **`RequirementSpec`** in `models.py` covers task ID, repository, baseline commit, difficulty, category, expected behavior, functional / non-functional requirements, error handling, implementation constraints, and out-of-scope items (legacy `constraints` / `non_goals` JSON still loads).
-
-### How to regenerate Phase 3 only
+The quality gate checks for missing expected behavior, vague criteria, duplicate
+requirements, common contradictions, unnecessary implementation restrictions, and
+qualified API references absent from the analyzer index or the intended API
+additions. These checks are heuristic and do not prove semantic consistency.
+The five Click contracts were also inspected against the pinned source.
 
 ```sh
 PYTHONPATH=src .venv/bin/python -m codeforge repo requirements click
+PYTHONPATH=src .venv/bin/python -m pytest -q
 ```
 
-Gemini returned **HTTP 503** on several calls during the latest run; the engine fell back to structured drafts from `accepted_features.json`, then applied ambiguity fixes and quality gates. No solutions or hidden tests were generated in this phase.
-
-**Unit tests:** 33 passed (2026-12-04), including `tests/test_requirement_generation.py`.
+**Verification on 4 December 2026:** 47 project tests passed. The generated
+JSON and Markdown were inspected. Phase 3 produced only specifications and
+generator unit tests. Existing Harbor packages were outside this run.
 
 ## Validated Harbor tasks (unchanged from prior work)
 
@@ -119,9 +162,8 @@ PYTHONPATH=src .venv/bin/python -m pytest -q
 The existing accepted feature inventory remains in
 `reports/click/accepted_features.json` (2 easy, 2 medium, 1 hard).
 
-## Next phases (not started here)
+## Next phases
 
-- Phase 4: independent hidden tests from requirement specs (no patch in prompt).
 - Phase 5+: reference solutions, Harbor packaging refresh, Docker gates, healing.
 ## 4 December 2026 — checkout reconciliation and Click recovery
 

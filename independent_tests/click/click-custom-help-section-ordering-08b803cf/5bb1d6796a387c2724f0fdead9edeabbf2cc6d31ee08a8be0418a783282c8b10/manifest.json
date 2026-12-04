@@ -1,0 +1,137 @@
+{
+  "acceptance_criterion_coverage": {
+    "AC-1": {
+      "criterion": "Given a group that emits all six sections and order ['commands', 'Arguments'], its help displays Commands, Positional arguments, Usage, docstring, Options, and epilog in that sequence.",
+      "tests": [
+        "group_moves_commands_and_arguments_first"
+      ]
+    },
+    "AC-2": {
+      "criterion": "Given a standalone command and order ['Options', 'OPTIONS', 'Unknown'], help displays Options once before Usage.",
+      "tests": [
+        "duplicates_and_unknown_tokens_preserve_one_options_heading"
+      ]
+    },
+    "AC-3": {
+      "criterion": "Omitting the keyword, passing None, and passing an empty list each produces identical help output.",
+      "tests": [
+        "none_empty_and_omitted_order_preserve_help"
+      ]
+    }
+  },
+  "baseline_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "execution": {
+    "discovery_argv": [
+      "python",
+      "-m",
+      "pytest",
+      "--collect-only",
+      "-q",
+      "_codeforge_verifier/test_independent.py"
+    ],
+    "reason": "Phase 4 uses static validation only.",
+    "setup_argv": [
+      [
+        "python",
+        "-m",
+        "pip",
+        "install",
+        "-e",
+        ".",
+        "pytest"
+      ]
+    ],
+    "staging": {
+      "test_independent.py": "_codeforge_verifier/test_independent.py"
+    },
+    "status": "NOT_RUN",
+    "test_argv": [
+      "python",
+      "-m",
+      "pytest",
+      "-q",
+      "_codeforge_verifier/test_independent.py"
+    ],
+    "working_directory": "isolated copy of the pinned baseline repository"
+  },
+  "expected_discovery": {
+    "count": 6,
+    "tests": [
+      {
+        "categories": [
+          "positive",
+          "integration"
+        ],
+        "criteria": [
+          "AC-1"
+        ],
+        "name": "group_moves_commands_and_arguments_first",
+        "selector": "_codeforge_verifier/test_independent.py::test_group_moves_commands_and_arguments_first"
+      },
+      {
+        "categories": [
+          "negative",
+          "error_handling",
+          "edge_case"
+        ],
+        "criteria": [
+          "AC-2"
+        ],
+        "name": "duplicates_and_unknown_tokens_preserve_one_options_heading",
+        "selector": "_codeforge_verifier/test_independent.py::test_duplicates_and_unknown_tokens_preserve_one_options_heading"
+      },
+      {
+        "categories": [
+          "boundary",
+          "backward_compatibility"
+        ],
+        "criteria": [
+          "AC-3"
+        ],
+        "name": "none_empty_and_omitted_order_preserve_help",
+        "selector": "_codeforge_verifier/test_independent.py::test_none_empty_and_omitted_order_preserve_help"
+      },
+      {
+        "categories": [
+          "edge_case",
+          "negative"
+        ],
+        "criteria": [],
+        "name": "absent_sections_stay_absent",
+        "selector": "_codeforge_verifier/test_independent.py::test_absent_sections_stay_absent"
+      },
+      {
+        "categories": [
+          "positive",
+          "edge_case"
+        ],
+        "criteria": [],
+        "name": "argument_aliases_use_the_first_occurrence",
+        "selector": "_codeforge_verifier/test_independent.py::test_argument_aliases_use_the_first_occurrence"
+      },
+      {
+        "categories": [
+          "backward_compatibility",
+          "integration"
+        ],
+        "criteria": [],
+        "name": "configured_order_preserves_callback_result",
+        "selector": "_codeforge_verifier/test_independent.py::test_configured_order_preserves_callback_result"
+      }
+    ]
+  },
+  "file_sha256": {
+    "plan.json": "a1ec0dfd76369ad1960989d4fbd30bc20c8c67327484a9a41e35e1b33dec40e1",
+    "test_independent.py": "c4d18d47226b1649b5e81a14018fb7b9e8d5e767183457630df2f95dfd2add85"
+  },
+  "generation": {
+    "method": "reviewed_specification_only_plan"
+  },
+  "repository": "click",
+  "schema_version": 1,
+  "specification_sha256": "bbe1c54df9145a97281b2a2db4d426c2b5c5cd16b7a7803206a6a3a86103010c",
+  "static_validation": {
+    "status": "PASSED"
+  },
+  "task_id": "click-custom-help-section-ordering-08b803cf"
+}

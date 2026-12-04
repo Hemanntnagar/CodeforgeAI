@@ -1,70 +1,67 @@
 # Configurable Default Command for Groups via Context Settings
 
-Allow developers to specify a default subcommand name in `context_settings` for `click.Group` so that invoking the group without any arguments or subcommands automatically executes the specified default subcommand instead of raising a missing command error or showing help.
+- Task ID `click-configurable-default-command-for-groups-via-context-settings-08b803cf`
+- Repository `click`
+- Baseline commit `08b803cf32ceb2ae6a772c62d5da42757a897d44`
+- Difficulty **easy**
+- Feature category **Commands**
+
+## Problem statement
+
+A group with a primary action cannot declare that action as the default through context settings.
 
 ## Background
 
-Many command-line applications have a primary action that should run by default when the main group is invoked without a subcommand (e.g., `myapp` acting as an alias for `myapp status` or `myapp run`). Currently, developers must implement custom dispatching logic in the group's callback or override `invoke`. Allowing a `default_command` key in `context_settings` makes this pattern declarative and straightforward.
+A Click group routes remaining arguments to a named subcommand after parsing group options.
 
 ## Expected behavior
 
-- When a Group defines `context_settings['default_command']` and the user invokes the group without a subcommand token, Click dispatches that subcommand with the remaining argv.
-- An explicit subcommand name on the command line always overrides the default.
-- When `--help` / `-h` is passed, help is shown and the default subcommand is not run.
-- A `default_command` key within `context_settings` for `click.Group` is recognized and validated.
-- If `default_command` is provided and no subcommand is explicitly invoked by the user, the group dispatches and executes the specified subcommand using the remaining arguments.
+- When no tokens remain after parsing group options, dispatch the configured command before applying no_args_is_help or invoke_without_command.
+- A recognized explicit command takes precedence. For an unrecognized first remaining token, dispatch the default and pass all remaining tokens to it.
 
 ## Public API requirements
 
-- click.Group
-- context_settings
+- `click.Group` and `click.group()` accept `context_settings={'default_command': 'run'}`. Omitting the key or setting it to None disables default dispatch.
 
 ## Functional requirements
 
-- Recognize `default_command` inside `context_settings` for `click.Group` instances.
-- If no subcommand name is found in the invocation arguments and `default_command` is specified in `context_settings`, treat `default_command` as the invoked subcommand.
-- Ensure the default subcommand receives the correct context and parameter arguments as if it had been called explicitly.
+- The selected subcommand sees the same parent context, invoked subcommand name, and arguments as in an equivalent explicit invocation.
+- A group-level help flag recognized by the group displays group help and bypasses default dispatch.
 
 ## Non-functional requirements
 
-- Maintain high performance during group invocation and subcommand dispatching lookup.
-- Ensure minimal overhead when `default_command` is not specified.
+- The caller's context settings mapping remains equal to its initial contents after invocation.
 
 ## Acceptance criteria
 
-- A new `default_command` key or parameter is recognized within `context_settings` for `click.Group`.
-- If `default_command` is provided and no subcommand is explicitly invoked by the user, the group dispatches and executes the specified subcommand using the remaining arguments.
-- The default subcommand receives the correct context and parameter arguments as if it had been called explicitly.
-- A test case verifies that a group configured with `context_settings={'default_command': 'run'}` correctly executes the `run` subcommand when the group is invoked without arguments.
+- Given default 'run' and no remaining tokens, invocation executes run once even when no_args_is_help is True.
+- Given a default run that takes one positional argument, invoking the group with 'report.txt' yields the same argument and context as invoking 'run report.txt'.
+- Given default 'run' and explicit registered command 'status', invocation executes status and never executes run.
+- Invoking with the group help flag displays group help and invokes neither callback.
 
 ## Error handling
 
-- Raise `NoSuchCommand` if the configured `default_command` does not exist in the group during dispatch.
-- Raise appropriate usage or missing argument errors if arguments fail validation for the default command.
-- If `default_command` names a missing subcommand, raise `click.NoSuchCommand` with the configured name.
-
-## Backward compatibility
-
-Existing `click.Group` and `context_settings` behaviors must remain completely unchanged when `default_command` is not provided.
-
-## Implementation constraints
-
-- Modify `src/click/core.py` to support checking and dispatching `default_command` from `context_settings` inside `click.Group`.
-- Preserve all unrelated command group behavior and formatting hooks.
+- If fallback selects a missing configured name, raise `click.NoSuchCommand` identifying that name.
+- At group construction, a non-string value other than None raises TypeError. An empty string raises ValueError.
+- Invalid arguments to a selected default subcommand produce the same error as an explicit invocation with those arguments.
 
 ## Edge cases
 
-- The specified `default_command` does not exist in the group (should raise a `NoSuchCommand` error when invoked).
-- The user provides explicit subcommands or arguments that override the default command behavior (explicitly provided subcommand takes precedence).
-- Interaction with `no_args_is_help=True` or help flags where explicit command configurations or help flags take precedence over or correctly coordinate with the default command.
+- Options belonging only to the default command may follow a group-level -- separator. Before the separator, unrecognized group options produce baseline parse errors.
+- A child group with no default setting retains its baseline behavior even if its parent sets a default.
+
+## Implementation constraints
+
+- When chain=True, a configured default is rejected with ValueError at group construction.
 
 ## Out of scope
 
-- Adding a `default_command` parameter directly to the `click.group` decorator signature (beyond accepting it via `context_settings`).
-- Automatic alias generation or fuzzy matching for default commands.
+- Changing command-name matching, completion candidates, or the behavior of chained dispatch.
+
+## Backward compatibility
+
+Groups without a configured default retain baseline dispatch, help, and parse errors for the same argv.
 
 ## Working set
 
-Modify the existing project in `/app`. Files expected to change include: src/click/core.py.
-
-Do not add unrelated features. Existing public behavior must keep working unless this task explicitly changes it.
+Work in `/app`. Relevant baseline files include `src/click/core.py`

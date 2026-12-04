@@ -2,7 +2,16 @@
 
 
 def render_instruction_md(spec):
-    blocks = [f"# {spec.title}", spec.problem_statement, "## Background", spec.background]
+    blocks = [f"# {spec.title}"]
+    if spec.task_id:
+        blocks.append("\n".join([
+            f"- Task ID `{spec.task_id}`",
+            f"- Repository `{spec.repository}`",
+            f"- Baseline commit `{spec.baseline_commit}`",
+            f"- Difficulty **{spec.difficulty}**",
+            f"- Feature category **{spec.feature_category}**",
+        ]))
+    blocks.extend(["## Problem statement", spec.problem_statement, "## Background", spec.background])
     for title, values in (
         ("Expected behavior", spec.expected_behavior),
         ("Public API requirements", spec.public_api),
@@ -19,6 +28,6 @@ def render_instruction_md(spec):
     blocks.extend([
         "## Backward compatibility", spec.backward_compatibility,
         "## Working set",
-        "Work in `/app`. Expected files: " + ", ".join(f"`{path}`" for path in spec.files_in_scope),
+        "Work in `/app`. Relevant baseline files include " + ", ".join(f"`{path}`" for path in spec.files_in_scope),
     ])
     return "\n\n".join(blocks) + "\n"
