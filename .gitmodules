@@ -1,0 +1,9 @@
+[submodule "repositories/click"]
+	path = repositories/click
+	url = https://github.com/pallets/click.git
+[submodule "repositories/zod"]
+	path = repositories/zod
+	url = https://github.com/colinhacks/zod.git
+[submodule "repositories/jsoncpp"]
+	path = repositories/jsoncpp
+	url = https://github.com/open-source-parsers/jsoncpp.git
