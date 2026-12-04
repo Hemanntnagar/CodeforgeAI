@@ -1,16 +1,21 @@
-const state = { selected: null, tab: "instruction.md" };
+const state = { selected: null, tab: "instruction.md", detailRequest: 0 };
+
+function escapeHTML(value) {
+  const entities = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
+  return String(value).replace(/[&<>"']/g, (character) => entities[character]);
+}
 
 async function getJSON(url, options) {
   const response = await fetch(url, options);
   if (!response.ok) {
-    const text = await response.text();
-    throw new Error(text || response.statusText);
+    const body = await response.json().catch(() => ({}));
+    throw new Error(body.error || response.statusText);
   }
   return response.json();
 }
 
 function metricCard(label, value) {
-  return `<article class="card"><span>${label}</span><strong>${value}</strong></article>`;
+  return `<article class="card"><span>${escapeHTML(label)}</span><strong>${escapeHTML(value)}</strong></article>`;
 }
 
 function renderMetrics(status) {
@@ -27,8 +32,8 @@ function renderMetrics(status) {
 }
 
 function gateSummary(task) {
-  const gates = task.validation && task.validation.gates;
-  if (!gates) return "—";
+  const gates = task.validation?.gates?.filter((gate) => !gate.name.includes("-setup-"));
+  if (!gates?.length) return "—";
   const passed = gates.filter((g) => g.passed).length;
   return `${passed}/${gates.length}`;
 }
@@ -42,23 +47,25 @@ function renderTasks(tasks) {
   body.innerHTML = tasks.map((task) => {
     const selected = state.selected && state.selected.repository === task.repository && state.selected.slug === task.slug;
     const zip = task.status === "validated"
-      ? `<a href="/api/tasks/${task.repository}/${task.slug}/download">Download zip</a>`
+      ? `<a href="/api/tasks/${escapeHTML(task.repository)}/${escapeHTML(task.slug)}/download" download="${escapeHTML(task.slug)}.zip">Download ZIP</a>`
       : "—";
     const klass = task.status === "validated" ? "pass" : task.status.includes("fail") ? "fail" : "pending";
-    return `<tr data-repo="${task.repository}" data-slug="${task.slug}" aria-selected="${selected}">
-      <td>${task.repository}</td>
-      <td>${task.feature.title}</td>
-      <td>${task.difficulty}</td>
-      <td class="${klass}">${task.status}</td>
+    return `<tr data-repo="${escapeHTML(task.repository)}" data-slug="${escapeHTML(task.slug)}" aria-selected="${selected}">
+      <td>${escapeHTML(task.repository)}</td>
+      <td><button type="button" data-task>${escapeHTML(task.feature.title)}</button></td>
+      <td>${escapeHTML(task.difficulty)}</td>
+      <td class="${klass}">${escapeHTML(task.status)}</td>
       <td>${gateSummary(task)}</td>
       <td>${zip}</td>
     </tr>`;
   }).join("");
   body.querySelectorAll("tr[data-repo]").forEach((row) => {
-    row.addEventListener("click", () => {
+    row.querySelector("[data-task]").addEventListener("click", () => {
       const task = tasks.find((item) => item.repository === row.dataset.repo && item.slug === row.dataset.slug);
       state.selected = task;
-      renderTasks(tasks);
+      body.querySelectorAll("tr[aria-selected]").forEach((item) => {
+        item.setAttribute("aria-selected", String(item === row));
+      });
       loadDetail();
     });
   });
@@ -75,18 +82,34 @@ async function loadDetail() {
   empty.hidden = true;
   detail.hidden = false;
   document.getElementById("detail-title").textContent = state.selected.feature.title;
+  const gateResults = document.getElementById("gate-results");
+  const validation = state.selected.validation;
+  const results = (validation.gates || []).filter((gate) => !gate.name.includes("-setup-"))
+    .map((gate) => `${gate.name}: ${gate.passed ? "passed" : "failed"} (expected ${gate.expected}, observed ${gate.observed})`);
+  for (const [name, gate] of Object.entries(validation.harbor || {})) {
+    results.push(`${name}: ${gate.passed ? "passed" : "failed"}${gate.reward == null ? "" : ` (reward ${gate.reward})`}`);
+  }
+  gateResults.replaceChildren(...results.map((result) => {
+    const item = document.createElement("li");
+    item.textContent = result;
+    return item;
+  }));
+  const request = ++state.detailRequest;
   const file = await getJSON(`/api/tasks/${state.selected.repository}/${state.selected.slug}/files/${state.tab}`).catch((err) => ({ content: err.message }));
+  if (request !== state.detailRequest) return;
   document.getElementById("file-view").textContent = file.content || "";
   const gate = document.getElementById("gate-select").value;
   const log = await getJSON(`/api/logs/${state.selected.repository}/${state.selected.slug}/${gate}`).catch((err) => ({ content: err.message }));
-  document.getElementById("log-view").textContent = log.content || "";
+  if (request !== state.detailRequest) return;
+  const view = document.getElementById("log-view");
+  if (view.textContent !== (log.content || "")) view.textContent = log.content || "";
 }
 
 function renderEvents(events) {
   const list = document.getElementById("events");
   list.innerHTML = events.slice().reverse().slice(0, 40).map((event) => {
     const time = new Date(event.ts * 1000).toLocaleTimeString();
-    return `<li><strong>${event.stage}</strong> · ${event.message} <time>${time}</time></li>`;
+    return `<li><strong>${escapeHTML(event.stage)}</strong> · ${escapeHTML(event.message)} <time>${time}</time></li>`;
   }).join("") || "<li>No pipeline events yet.</li>";
 }
 
@@ -98,9 +121,20 @@ async function refresh() {
       : "Backend connected";
     document.getElementById("health").className = "health ok";
     renderMetrics(status);
-    renderTasks(status.tasks || []);
-    if (status.run && status.run.error) {
-      document.getElementById("run-status").textContent = status.run.error;
+    const tasks = status.tasks || [];
+    const signature = JSON.stringify(tasks);
+    if (signature !== state.taskSignature) {
+      renderTasks(tasks);
+      state.taskSignature = signature;
+    }
+    const run = status.run || {};
+    document.querySelector("#run-form button").disabled = Boolean(run.running);
+    document.getElementById("run-status").textContent = run.error ||
+      (run.running ? `Running ${run.repository}…` : run.result ? "Validation target reached." : "");
+    if (state.selected) {
+      state.selected = tasks.find((task) => task.repository === state.selected.repository
+        && task.slug === state.selected.slug) || null;
+      loadDetail();
     }
   } catch (err) {
     document.getElementById("health").textContent = "Backend unavailable";
@@ -136,7 +170,7 @@ document.querySelectorAll(".tabs button").forEach((button) => {
   button.addEventListener("click", () => {
     state.tab = button.dataset.tab;
     document.querySelectorAll(".tabs button").forEach((item) => {
-      item.setAttribute("aria-selected", String(item === button));
+      item.setAttribute("aria-pressed", String(item === button));
     });
     loadDetail();
   });

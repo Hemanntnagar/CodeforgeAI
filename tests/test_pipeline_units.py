@@ -107,3 +107,21 @@ def test_generated_tests_schema():
         source="def test_feature():\n    assert True\n",
     )
     assert "assert" in tests.source
+
+
+def test_validated_status_requires_all_core_gates(tmp_path):
+    from codeforge.packaging.harbor import task_fingerprint
+    from codeforge.pipeline import _validated
+
+    names = ["build", "noop", "oracle", "regression", "mutation", "repeat-1", "repeat-2"]
+    validation = {
+        "passed": True,
+        "harbor_lint": {"passed": True},
+        "harbor_oracle": {"passed": True},
+        "harbor_nop": {"passed": True},
+        "gates": [{"name": name, "passed": True} for name in names],
+    }
+    record = {"status": "validated", "validation": validation, "fingerprint": task_fingerprint(tmp_path)}
+    assert _validated(record, tmp_path)
+    validation["gates"].pop()
+    assert not _validated(record, tmp_path)

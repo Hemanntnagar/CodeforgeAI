@@ -2,7 +2,7 @@
 
 **Event:** Innodata AI Hackathon 2026, Challenge 01 — Coding Task Factory  
 **Harbor:** 0.25.0 (`schema_version = "1.4"`)  
-**Deadline context:** registration/submission 6 December 2026 11:59 PM IST
+**Public submission date:** 6 December 2026
 
 ## What to submit
 
@@ -20,7 +20,7 @@ This repository maps those needs to Harbor packages and five Docker gates (no-op
 
 ## Designated local snapshots
 
-Click is the primary public example used in related write-ups (`pallets/click` at `08b803cf32ceb2ae6a772c62d5da42757a897d44`). Zod and JsonCpp are additional adapters in `configs/repositories.yaml`.
+Click is the repository used for the verified sample (`pallets/click` at `08b803cf32ceb2ae6a772c62d5da42757a897d44`). Zod and JsonCpp are additional adapters in `configs/repositories.yaml`.
 
 ## Evidence locations
 
@@ -35,3 +35,11 @@ Click is the primary public example used in related write-ups (`pallets/click` a
 | `PROJECT_STATUS.md` | Count of **actually** validated tasks |
 
 If a stage was blocked (LLM HTTP 429, Docker daemon down), say so in `PROJECT_STATUS.md` instead of inventing pass counts.
+
+## Verified milestone
+
+The public Coding Task Factory track calls for a reusable pipeline with realistic requirements, reference implementations, and tests that cover the feature and regressions. The public page identifies source code, samples, evidence, and a demo as submission materials. The team-specific kit and portal checklist were unavailable in this workspace. The 15-task difficulty matrix is this project's explicit delivery target. [Official Innodata challenge page](https://hack2skill.com/event/innodata/?sectionid=6aee108b9be15aea67016065)
+
+The installed Harbor CLI reported 0.25.0. The Click package uses task schema 1.4 and passed the release's lint and Docker execution paths. The verified task uses a shared verifier so it can inspect the agent's patched repository. The task manifest disables runtime network access. [Harbor v0.25.0 release](https://github.com/harbor-framework/harbor/releases/tag/v0.25.0)
+
+The verified sample is Click's **Custom Help Section Ordering**. Include its ZIP, the solution patch and verifier in the package, and the fresh Docker and Harbor evidence. The recorded result is one easy Click task and zero generated, validated tasks for Zod and JsonCpp. The live demo can inspect that task's gate outcomes, show the patch and logs, and download the exact package. Live task generation requires a configured Gemini credential. [Sample package](../tasks/click/custom-help-section-ordering.zip) · [Recheck evidence](../evidence/click/recheck/)

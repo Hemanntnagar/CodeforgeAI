@@ -20,7 +20,7 @@ class Adapter:
         command = {
             "python": "python -m pytest -q -p no:cacheprovider /tests/test_feature.py",
             "typescript": "cp /tests/codeforge.feature.test.ts packages/zod/src/codeforge.feature.test.ts"
-                          " || exit 70; nub run test",
+                          " || exit 70; nub exec --node vitest run packages/zod/src/codeforge.feature.test.ts",
             "cpp": "c++ -std=c++17 -Iinclude /tests/test_feature.cpp "
                    "src/lib_json/json_reader.cpp src/lib_json/json_value.cpp "
                    "src/lib_json/json_writer.cpp -o /tmp/codeforge-test || exit 70; /tmp/codeforge-test",

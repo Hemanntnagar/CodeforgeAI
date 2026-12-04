@@ -1,0 +1,162 @@
+{
+  "passed": true,
+  "gates": [
+    {
+      "name": "build",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 1.5959267919970443,
+      "log_path": null
+    },
+    {
+      "name": "noop-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.24141829200380016,
+      "log_path": null
+    },
+    {
+      "name": "noop-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.12772720798966475,
+      "log_path": null
+    },
+    {
+      "name": "noop",
+      "passed": true,
+      "expected": "10",
+      "observed": "10",
+      "duration_sec": 1.0229932910006028,
+      "log_path": "evidence/click/recheck/noop.log"
+    },
+    {
+      "name": "oracle-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.07167516600748058,
+      "log_path": null
+    },
+    {
+      "name": "oracle-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.07486199999402743,
+      "log_path": null
+    },
+    {
+      "name": "oracle",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.5969185419962741,
+      "log_path": "evidence/click/recheck/oracle.log"
+    },
+    {
+      "name": "regression-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.12039962499693502,
+      "log_path": null
+    },
+    {
+      "name": "regression-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.12425141700077802,
+      "log_path": null
+    },
+    {
+      "name": "regression",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 5.4628478750091745,
+      "log_path": "evidence/click/recheck/regression.log"
+    },
+    {
+      "name": "mutation-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.07006025000009686,
+      "log_path": null
+    },
+    {
+      "name": "mutation-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.07172875000105705,
+      "log_path": null
+    },
+    {
+      "name": "mutation",
+      "passed": true,
+      "expected": "10",
+      "observed": "10",
+      "duration_sec": 0.44934837499749847,
+      "log_path": "evidence/click/recheck/mutation.log"
+    },
+    {
+      "name": "repeat-1-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.12247954099439085,
+      "log_path": null
+    },
+    {
+      "name": "repeat-1-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.0739493750006659,
+      "log_path": null
+    },
+    {
+      "name": "repeat-1",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.4861634169938043,
+      "log_path": "evidence/click/recheck/repeat-1.log"
+    },
+    {
+      "name": "repeat-2-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.07086200000776444,
+      "log_path": null
+    },
+    {
+      "name": "repeat-2-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.038631083007203415,
+      "log_path": null
+    },
+    {
+      "name": "repeat-2",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.44197991701366846,
+      "log_path": "evidence/click/recheck/repeat-2.log"
+    }
+  ],
+  "heal_attempts": 0,
+  "harbor_lint": null,
+  "harbor_oracle": null,
+  "harbor_nop": null,
+  "fingerprint": "d3e9c4d4222a0a6ab0e5c27513e63f06a99b4899e168478a8335e1df432ae361"
+}

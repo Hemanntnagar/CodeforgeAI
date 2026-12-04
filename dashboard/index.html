@@ -12,7 +12,6 @@
     <div>
       <p class="eyebrow">Innodata Frontier AI Hackathon · Coding Task Factory</p>
       <h1>CodeForgeAI</h1>
-      <p class="lede">Live pipeline status from the local backend. Counts are read from generated reports, not placeholders.</p>
     </div>
     <p id="health" class="health" role="status">Connecting…</p>
   </header>
@@ -70,11 +69,12 @@
         <p id="detail-empty">Select a task to inspect instruction, patch, tests, and logs.</p>
         <div id="detail" hidden>
           <h3 id="detail-title"></h3>
-          <div class="tabs" role="tablist">
-            <button type="button" role="tab" aria-selected="true" data-tab="instruction.md">Instruction</button>
-            <button type="button" role="tab" aria-selected="false" data-tab="feature.patch">Patch</button>
-            <button type="button" role="tab" aria-selected="false" data-tab="test.sh">Verifier</button>
-            <button type="button" role="tab" aria-selected="false" data-tab="task.toml">task.toml</button>
+          <ul id="gate-results"></ul>
+          <div class="tabs" role="group" aria-label="Task files">
+            <button type="button" aria-pressed="true" data-tab="instruction.md">Instruction</button>
+            <button type="button" aria-pressed="false" data-tab="feature.patch">Patch</button>
+            <button type="button" aria-pressed="false" data-tab="test.sh">Verifier</button>
+            <button type="button" aria-pressed="false" data-tab="task.toml">task.toml</button>
           </div>
           <pre id="file-view" tabindex="0"></pre>
         </div>
@@ -85,10 +85,12 @@
           Gate log
           <select id="gate-select">
             <option value="oracle">oracle</option>
+            <option value="build">build</option>
             <option value="noop">no-op</option>
             <option value="regression">regression</option>
             <option value="mutation">mutation</option>
             <option value="repeat-1">repeat-1</option>
+            <option value="repeat-2">repeat-2</option>
           </select>
         </label>
         <pre id="log-view" class="log" aria-live="polite" tabindex="0"></pre>

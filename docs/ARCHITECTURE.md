@@ -45,3 +45,7 @@ Git clone (pinned HEAD)
 ## Dashboard
 
 `codeforge.api` serves `dashboard/` and `/api/*`. `/api/status` is `collect_status()` over files on disk.
+
+The CLI and dashboard use the same pipeline. A per-repository lock keeps concurrent local processes from publishing to the same task paths. Reports and checkpoints are atomically replaced. The dashboard reads report summaries and serves only allowlisted task files and gate logs over loopback.
+
+Direct Docker gates use fresh containers with networking and host bind mounts disabled. Harbor independently runs the same package with its Oracle and Nop agents. Build stages can fetch upstream dependencies, so dependency sources and image resolution remain part of build reproducibility.

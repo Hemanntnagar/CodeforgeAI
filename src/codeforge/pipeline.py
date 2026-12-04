@@ -1,7 +1,9 @@
 """Orchestrate discovery through Docker and Harbor validation."""
 
+import fcntl
 import json
 import os
+import re
 import subprocess
 import tempfile
 from collections import Counter
@@ -10,7 +12,7 @@ from pathlib import Path
 from codeforge.adapters import get_adapter
 from codeforge.analyzer.repository import RepositoryAnalyzer
 from codeforge.checkpoint import load_checkpoint, save_checkpoint
-from codeforge.discovery.features import Feature, FeatureBatch, FeatureDiscovery
+from codeforge.discovery.features import Feature, FeatureDiscovery
 from codeforge.discovery.regeneration import execute, save_reports
 from codeforge.events import emit
 from codeforge.generators.artifacts import generate_mutation, generate_solution, generate_tests
@@ -44,8 +46,12 @@ def _report(task, **extra):
 
 def _validated(record, directory):
     validation = record.get("validation") or {}
+    gates = {gate["name"]: gate.get("passed") for gate in validation.get("gates") or []}
+    required_gates = {"build", "noop", "oracle", "regression", "mutation", "repeat-1", "repeat-2"}
     return (
         record.get("status") == "validated"
+        and required_gates <= gates.keys()
+        and all(gates.values())
         and validation.get("passed")
         and all((validation.get(check) or {}).get("passed") for check in REWARD_CHECKS)
         and directory.is_dir()
@@ -67,12 +73,15 @@ def collect_status():
             else:
                 status = "verification_stale"
         # Tests, solutions, and log excerpts are served through explicit detail routes.
-        gates = (record.get("validation") or {}).get("gates") or []
+        validation = record.get("validation") or {}
+        gates = validation.get("gates") or []
+        harbor = {check: {key: validation[check].get(key) for key in ("passed", "reward")}
+                  for check in REWARD_CHECKS if validation.get(check) is not None}
         tasks.append({
             "repository": repository, "slug": slug, "status": status,
             "feature": {"title": record["feature"]["title"]}, "difficulty": record["difficulty"],
             "validation": {"gates": [{key: gate[key] for key in ("name", "passed", "expected", "observed")}
-                                     for gate in gates]},
+                                     for gate in gates], "harbor": harbor},
         })
     return {"harbor_version": get_settings().harbor_version, "tasks": tasks,
             "task_count": len(tasks), "validated_count": sum(row["validated"] for row in summaries.values()),
@@ -100,7 +109,7 @@ def _harbor_checks(directory, jobs):
     return lint, run_agent(directory, "oracle", jobs, timeout), run_agent(directory, "nop", jobs, timeout)
 
 
-def _saved_features(analyzer, ai, *, refresh=False):
+def _saved_features(analyzer, get_provider, *, refresh=False):
     name = analyzer.repository
     folder = ROOT / "reports" / name
     accepted = folder / "accepted_features.json"
@@ -108,6 +117,7 @@ def _saved_features(analyzer, ai, *, refresh=False):
         payload = json.loads(accepted.read_text())
         if payload.get("commit") == analyzer.commit and not payload.get("unfilled_slots"):
             return [Feature.model_validate(row["feature"]) for row in payload["features"]]
+    ai = get_provider()
     emit("discovery", "Discovering feature candidates", repository=name)
     discovery = FeatureDiscovery(name, analyzer=analyzer, ai=ai)
     failure = "No discovery attempt executed"
@@ -150,7 +160,6 @@ def _generate_task(task, analyzer, ai):
     settings = get_settings()
     adapter = get_adapter(analyzer.config["adapter"])
     plan = adapter.spec(analyzer.config)
-    report_dir = ROOT / "reports" / task.repository
     final = ROOT / "tasks" / task.repository / task.slug
     final.parent.mkdir(parents=True, exist_ok=True)
     _task_stage(task, "requirements", "Preparing public requirements")
@@ -171,6 +180,7 @@ def _generate_task(task, analyzer, ai):
                 _task_stage(task, "tests", "Generating independent feature tests")
                 try:
                     task.tests = generate_tests(ai, task.requirements, context, adapter, plan, test_feedback)
+                    save_checkpoint(task.repository, task.model_dump(), task.slug)
                 except AIResponseError:
                     test_feedback = "Return a complete test file matching the requested JSON schema."
                     raise
@@ -183,6 +193,7 @@ def _generate_task(task, analyzer, ai):
                     solution_feedback, previous=previous,
                 )
                 mutation = None
+                save_checkpoint(task.repository, task.model_dump(), task.slug)
             if mutation is None:
                 mutation = generate_mutation(
                     ai, task.requirements, task.solution, original, modified, mutation_feedback,
@@ -214,7 +225,7 @@ def _generate_task(task, analyzer, ai):
                             f"Baseline verifier returned {failed['noop'].observed}. "
                             "Use executable behavioral checks that reject absence of the feature."
                         )
-                    if any(name != "noop" and name != "mutation" for name in failed):
+                    elif any(name != "mutation" for name in failed):
                         solution_feedback = "\n".join(
                             f"{name}\n{gate.log_excerpt}" for name, gate in failed.items()
                             if name not in {"noop", "mutation"}
@@ -229,6 +240,9 @@ def _generate_task(task, analyzer, ai):
                         mutation = None
                     task.error = "Docker validation failed"
                     _report(task)
+                    save_checkpoint(task.repository, task.model_dump(), task.slug)
+                    if attempt < settings.generation.heal_retries:
+                        emit("heal", f"Retry {attempt + 1} scheduled", repository=task.repository, slug=task.slug)
                     continue
                 emit("harbor", "Running Harbor lint and reference/no-op trials",
                      repository=task.repository, slug=task.slug)
@@ -240,9 +254,13 @@ def _generate_task(task, analyzer, ai):
                     raise RuntimeError("Harbor lint or reward verification failed")
                 if final.exists():
                     raise FileExistsError(f"Package already exists: {final}")
+                archive = zip_task(directory)
+                verification = ROOT / "validation" / task.repository / task.slug
+                verification.mkdir(parents=True, exist_ok=True)
+                mutation_file.replace(verification / "mutation.patch")
                 directory.replace(final)
                 task.task_dir = str(final.relative_to(ROOT))
-                zip_task(final)
+                archive.replace(final.with_suffix(".zip"))
                 task.status = "validated"
                 task.error = None
                 _report(task, fingerprint=task_fingerprint(final))
@@ -261,20 +279,41 @@ def _generate_task(task, analyzer, ai):
 
 
 def run_pipeline(repository, *, limit=5, analyzer=None, ai=None, refresh=False):
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", repository):
+        raise ValueError("Invalid repository identity")
+    locks = ROOT / ".cache" / "run-locks"
+    locks.mkdir(parents=True, exist_ok=True)
+    with (locks / f"{repository}.lock").open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            raise RuntimeError(f"A pipeline run for {repository} is already active.") from None
+        return _run_pipeline(repository, limit=limit, analyzer=analyzer, ai=ai, refresh=refresh)
+
+
+def _run_pipeline(repository, *, limit, analyzer, ai, refresh):
     settings = get_settings()
     if not 1 <= limit <= settings.tasks_per_repo:
         raise ValueError(f"Task limit must be between 1 and {settings.tasks_per_repo}")
     analyzer = analyzer or RepositoryAnalyzer(repository)
+    if analyzer.repository != repository:
+        raise ValueError("Analyzer repository does not match the requested identity")
     emit("analysis", "Analyzing committed source, tests, documentation, and history",
          repository=repository, commit=analyzer.commit)
     analyzer.save_report()
-    ai = ai or _provider()
+
+    def get_provider():
+        nonlocal ai
+        if ai is None:
+            ai = _provider()
+        return ai
+
     version = harbor_cmd("--version")
     if version["returncode"] != 0 or version["stdout"].strip() != settings.harbor_version:
         raise RuntimeError(f"Harbor {settings.harbor_version} is required")
     if settings.validation.docker_network != "none":
         raise ValueError("Generated code must be validated with Docker networking disabled")
-    features = _saved_features(analyzer, ai, refresh=refresh)
+    features = _saved_features(analyzer, get_provider, refresh=refresh)
     slugs = [slugify(feature.title) for feature in features]
     if len(set(slugs)) != len(slugs):
         raise ValueError("Feature titles collide after filesystem normalization")
@@ -287,6 +326,9 @@ def run_pipeline(repository, *, limit=5, analyzer=None, ai=None, refresh=False):
             if data["commit"] == analyzer.commit and _validated(data, final):
                 tasks.append(PipelineTask.model_validate(data))
                 continue
+        if final.exists():
+            raise FileExistsError(f"Existing package requires revalidation or archival: {final}")
+        provider = get_provider()
         task = PipelineTask(repository=repository, commit=analyzer.commit, slug=slug,
                             difficulty=feature.difficulty, feature=feature)
         checkpoint = load_checkpoint(repository, slug)
@@ -294,7 +336,7 @@ def run_pipeline(repository, *, limit=5, analyzer=None, ai=None, refresh=False):
             saved = PipelineTask.model_validate(checkpoint)
             task.tests, task.solution = saved.tests, saved.solution
         try:
-            _generate_task(task, analyzer, ai)
+            _generate_task(task, analyzer, provider)
         except (AIRequestError, RuntimeError, OSError, ValueError, subprocess.SubprocessError) as exc:
             task.status = "generation_failed"
             task.error = str(exc)

@@ -46,7 +46,7 @@ tr[aria-selected="true"] { background: #1e2a36; }
 @media (max-width: 800px) { .split { grid-template-columns: 1fr; } }
 .tabs { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .tabs button { background: var(--panel); color: var(--ink); }
-.tabs button[aria-selected="true"] { background: var(--accent); color: #042015; }
+.tabs button[aria-pressed="true"] { background: var(--accent); color: #042015; }
 pre { padding: 12px; overflow: auto; max-height: 360px; white-space: pre-wrap; }
 .log { min-height: 200px; }
 .events { list-style: none; padding: 0; }

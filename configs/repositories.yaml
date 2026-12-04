@@ -34,7 +34,7 @@ repositories:
     url: https://github.com/open-source-parsers/jsoncpp.git
     path: repositories/jsoncpp
     source_dir: src
-    test_dir: test
+    test_dir: src/test_lib_json
     install_command: null
     build_command: "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJSONCPP_WITH_TESTS=ON && cmake --build build --parallel 2"
     test_command: "ctest --test-dir build --output-on-failure"

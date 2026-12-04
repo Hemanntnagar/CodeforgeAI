@@ -75,3 +75,13 @@ The current checkout lacks the analyzer, adapters, requirement engine, CLI, vali
 | Click | 1 easy | 5 |
 | Zod | 0 | 5 |
 | JsonCpp | 0 | 5 |
+
+## 4 December 2026 — CLI, dashboard, and independent Click recheck
+
+- The current checkout does contain the analyzer, adapters, requirement engine, and validation code. The missing CLI and dashboard API have now been restored, and the project test suite passes (34 tests, including a guard for incomplete validation evidence).
+- Harbor 0.25.0 lint, Oracle, and Nop were executed again on the tracked Click package. Lint returned zero findings. Oracle received 1.0 and Nop received 0.0, both with zero trial exceptions. Fresh Docker runs also passed the no-op, oracle, regression, mutation, and two repeat gates. The regression count was 2,628 passed, 24 skipped, 31,000 deselected, and one xfailed. See [recheck evidence](evidence/click/recheck/).
+- The CLI returned a complete result for `run click --limit 1`. Full generation attempts for Click, Zod, and JsonCpp stopped at the missing `GEMINI_API_KEY` prerequisite. Current count is **Click 1 easy, Zod 0, JsonCpp 0**. Fourteen tasks remain.
+- The dashboard API served real status, events, logs, the reference patch, and the validated ZIP. A local generation request returned HTTP 202. The browser preview timed out. A live Gemini generation run remains unverified.
+- The HTTPS GitHub input cloned Click into a temporary directory and analyzed source, tests, and history at the pinned commit.
+- The current Zod submodule is `9758cb66f47e82328f80ca59974dad0707f9ed48`. Earlier Zod evidence names `d40c329910436e528d3c26cb1b9179e05abebf05`; it is historical evidence for that revision.
+- Baseline checks for the other repositories produced no generated tasks. Both Docker builds exceeded the preflight deadline. The Zod log also records an HTTP decoding error fetching `recheck-jar`. JsonCpp's corrected analyzer indexes five C++ test files. A separate native build from its Git archive passed all three CTest suites using the macOS SDK's C++ headers. See [Zod Docker output](evidence/zod/current-docker-build-tail.log), [JsonCpp Docker output](evidence/jsoncpp/current-docker-build-tail.log), and [JsonCpp native CTest output](evidence/jsoncpp/current-native-baseline.log).

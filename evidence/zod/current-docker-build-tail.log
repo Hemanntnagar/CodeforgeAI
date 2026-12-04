@@ -1,0 +1,22 @@
+#11 1308.6 ██████████████░ 1093/1093 pkgs · 261.5 MB · 856 kB/s
+#11 1310.0 WARN still waiting on 1 registry metadata request (longest: packument drizzle-orm, 219s) code=WARN_NUB_SLOW_METADATA
+#11 1310.7 ██████████████░ 1093/1093 pkgs · 261.5 MB · 851 kB/s
+#11 1312.6 ██████████████░ 1093/1093 pkgs · 261.5 MB · 845 kB/s
+#11 1314.6 ██████████████░ 1093/1093 pkgs · 261.5 MB · 840 kB/s
+#11 1316.7 ██████████████░ 1093/1093 pkgs · 261.5 MB · 834 kB/s
+#11 1318.7 ██████████████░ 1093/1093 pkgs · 261.5 MB · 829 kB/s
+#11 1320.0 WARN still waiting on 1 registry metadata request (longest: packument drizzle-orm, 229s) code=WARN_NUB_SLOW_METADATA
+#11 1320.7 ██████████████░ 1093/1093 pkgs · 261.5 MB · 824 kB/s
+#11 1322.7 ██████████████░ 1093/1093 pkgs · 261.5 MB · 819 kB/s
+#11 1324.7 ██████████████░ 1093/1093 pkgs · 261.5 MB · 814 kB/s
+#11 1326.7 ██████████████░ 1093/1093 pkgs · 261.5 MB · 809 kB/s
+#11 1328.7 ██████████████░ 1093/1093 pkgs · 261.5 MB · 804 kB/s
+#11 1330.1 WARN still waiting on 1 registry metadata request (longest: packument drizzle-orm, 239s) code=WARN_NUB_SLOW_METADATA
+#11 1330.7 ██████████████░ 1093/1093 pkgs · 261.5 MB · 799 kB/s
+#11 1332.7 ██████████████░ 1093/1093 pkgs · 261.5 MB · 794 kB/s
+#11 1335.0 ██████████████░ 1093/1093 pkgs · 261.5 MB · 789 kB/s
+#11 1337.6   × stream error for recheck-jar@4.6.0-beta.3: HTTP error: error decoding
+#11 1337.6   │ response body
+#11 1337.6   │ chain: recheck@4.6.0-beta.3 > recheck-jar@4.6.0-beta.3
+#11 1337.6 
+ERROR: failed to build: failed to solve: Canceled: context canceled
