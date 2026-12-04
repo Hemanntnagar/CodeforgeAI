@@ -11,7 +11,7 @@ class GitSource:
 
     def git(self, *args):
         return subprocess.check_output(
-            ["git", "--no-optional-locks", "-C", str(self.path), *args],
+            ["git", "--no-optional-locks", "--no-replace-objects", "-C", str(self.path), *args],
             text=True, errors="replace", timeout=60,
         ).rstrip("\n")
 
@@ -19,7 +19,7 @@ class GitSource:
     def read_text(self, path):
         # Preserve final newlines so the blob can be converted to a Git patch.
         return subprocess.check_output(
-            ["git", "--no-optional-locks", "-C", str(self.path), "show",
+            ["git", "--no-optional-locks", "--no-replace-objects", "-C", str(self.path), "show",
              f"{self.commit}:{path}"], text=True, errors="replace", timeout=60,
         )
 

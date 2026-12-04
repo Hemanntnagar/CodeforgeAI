@@ -1,15 +1,22 @@
-"""Analyze the tracked source, docs, tests, dependency manifests, and history."""
+"""Index tracked repository content at a fixed Git revision."""
 
 import json
 from collections import Counter
 from dataclasses import asdict
 from functools import cached_property
-from pathlib import Path
+from pathlib import Path, PurePosixPath
 
 from codeforge.analyzer.context import ContextRetrievalEngine
 from codeforge.analyzer.git_source import GitSource
+from codeforge.analyzer.index import (
+    MANIFESTS, build_index, documentation_index, package_exports, resolve_dependencies, test_links,
+)
 from codeforge.analyzer.parsers import parse_source
 from codeforge.settings import ROOT, repositories
+
+
+EXTENSIONS = {"python": {".py", ".pyi"}, "typescript": {".ts", ".tsx", ".mts", ".cts"},
+              "cpp": {".h", ".hh", ".hpp", ".hxx", ".c", ".cc", ".cpp", ".cxx", ".inl"}}
 
 
 class RepositoryAnalyzer:
@@ -19,9 +26,14 @@ class RepositoryAnalyzer:
         self.repo_path = (ROOT / self.config["path"]).resolve()
         if not (self.repo_path / ".git").exists():
             raise ValueError(f"{repository} checkout missing. Initialize the Git submodules.")
-        self.commit = commit or GitSource(self.repo_path, "HEAD").git("rev-parse", "HEAD")
-        self.commit = GitSource(self.repo_path, self.commit).git(
-            "rev-parse", "--verify", "--end-of-options", f"{self.commit}^{{commit}}"
+        if commit is None and config is None:
+            entry = GitSource(ROOT, "HEAD").git(
+                "ls-tree", "HEAD", "--", self.config["path"]
+            )
+            if entry.startswith("160000 commit "):
+                commit = entry.split("\t", 1)[0].split()[-1]
+        self.commit = GitSource(self.repo_path, "HEAD").git(
+            "rev-parse", "--verify", "--end-of-options", f"{commit or 'HEAD'}^{{commit}}"
         )
         self.git_source = GitSource(self.repo_path, self.commit)
 
@@ -29,44 +41,72 @@ class RepositoryAnalyzer:
         return self.git_source.git(*args)
 
     @cached_property
+    def blobs(self):
+        entries = self.git("ls-tree", "-r", "-z", self.commit).split("\0")
+        return {path: metadata.split()[-1] for entry in entries
+                if entry.startswith(("100644 blob ", "100755 blob "))
+                for metadata, path in [entry.split("\t", 1)]}
+
+    @cached_property
     def files(self):
-        tracked = self.git("ls-tree", "-r", "-z", self.commit).split("\0")
-        return {entry.split("\t", 1)[1] for entry in tracked
-                if entry.startswith(("100644 blob ", "100755 blob "))}
+        return set(self.blobs)
+
+    def _history(self):
+        limit = "100"
+        rows = self.git("log", "-n", limit, "--format=%H%x00%cs%x00%s", self.commit).splitlines()
+        commits = []
+        for row in rows:
+            oid, date, subject = row.split("\0", 2)
+            commits.append({"commit": oid, "date": date, "subject": subject})
+        changed = self.git("log", "-n", limit, "--format=", "--name-only", "-z", self.commit)
+        touched = Counter(path for path in changed.split("\0") if path in self.files)
+        return commits, [{"path": path, "changes": count} for path, count in touched.most_common(30)]
 
     @cached_property
     def _report(self):
         language = self.config["language"]
-        extensions = {"python": {".py"}, "typescript": {".ts", ".tsx"},
-                      "cpp": {".h", ".hpp", ".c", ".cpp", ".inl"}}
-        source_root = self.config["source_dir"].rstrip("/") + "/"
-        test_root = self.config["test_dir"].rstrip("/") + "/"
+        source_root = self.config["source_dir"].rstrip("/")
+        if source_root == ".":
+            source_root = ""
+        test_root = self.config["test_dir"].rstrip("/")
+        source_roots = [source_root]
+        if language == "cpp":
+            source_roots.append("include")
         source, tests, docs, manifests = [], [], [], []
         for path in sorted(self.files):
-            name = Path(path).name.lower()
-            suffix = Path(path).suffix.lower()
-            test = path.startswith(test_root) and (
-                language != "typescript" or ".test." in path or "/tests/" in path
+            local = PurePosixPath(path)
+            name = local.name.lower()
+            suffix = local.suffix.lower()
+            test = (not test_root or path.startswith(test_root + "/")) and (
+                language != "typescript"
+                or any(part in {"tests", "__tests__"} for part in local.parts[:-1])
+                or any(marker in name for marker in (".test.", ".spec."))
             )
-            if suffix in extensions[language]:
+            if suffix in EXTENSIONS[language]:
                 if test:
                     tests.append(path)
-                elif path.startswith(source_root) or (language == "cpp" and path.startswith("include/")):
+                elif any(not root or path.startswith(root + "/") for root in source_roots):
                     source.append(path)
-            if suffix in {".md", ".rst", ".mdx"}:
+            if suffix in {".md", ".rst", ".mdx", ".adoc"} or name == "readme":
                 docs.append(path)
-            if name in {"pyproject.toml", "package.json", "cmakelists.txt", "meson.build",
-                        "pnpm-lock.yaml", "nub-lock.yaml", "uv.lock"}:
+            if name in MANIFESTS:
                 manifests.append(path)
-        symbols, dependencies, parsing = [], {}, {}
-        for path in source:
-            parsed = parse_source(language, path, self.git_source.read_text(path))
-            symbols.extend({"path": path, **asdict(symbol)} for symbol in parsed.symbols)
-            if parsed.imports:
-                dependencies[path] = parsed.imports
-            parsing[path] = {"parser": parsed.parser, "fallback": parsed.fallback}
-        public = [item for item in symbols if not item["name"].startswith("_")]
+
+        annotations = self.config.get("cpp_annotation_macros", ())
+        parsed = {path: parse_source(language, path, self.git_source.read_text(path),
+                                     cpp_annotations=annotations) for path in source + tests}
+        symbols = [{"path": path, **asdict(symbol)}
+                   for path in source for symbol in parsed[path].symbols]
+        public = [item for item in symbols if item["public"]]
+        packages = package_exports(manifests, self.git_source.read_text) if language == "typescript" else {}
+        dependencies = {
+            path: list(resolve_dependencies(language, path, result.imports, self.files,
+                                            source_root, packages))
+            for path, result in parsed.items() if result.imports
+        }
+        history, hotspots = self._history()
         counts = Counter(path.split("/", 1)[0] for path in self.files)
+        directories = Counter(str(PurePosixPath(path).parent) for path in self.files)
         return {
             "repository": self.repository, "language": language, "commit": self.commit,
             "source_files": source, "source_file_count": len(source),
@@ -74,25 +114,33 @@ class RepositoryAnalyzer:
             "documentation": docs, "documentation_count": len(docs),
             "symbols": symbols, "public_api": public,
             "api_files": sorted({item["path"] for item in public}),
-            "structure": dict(counts), "dependencies": dependencies, "parsing": parsing,
-            "test_mapping": {str(Path(path).parent): [test for test in tests
-                             if Path(test).parent == Path(path).parent] for path in tests},
-            "documentation_index": docs, "build_system": {
-                "manifests": manifests,
-                **{key: self.config.get(key) for key in
-                   ("install_command", "build_command", "test_command")},
-            },
+            "structure": dict(sorted(counts.items())),
+            "directory_file_counts": dict(sorted(directories.items())),
+            "tracked_file_count": len(self.files),
+            "dependencies": dependencies,
+            "parsing": {path: {"parser": result.parser, "fallback": result.fallback,
+                               "syntax_errors": result.syntax_errors}
+                        for path, result in parsed.items()},
+            "test_mapping": test_links(tests, source, dependencies, parsed),
+            "documentation_index": documentation_index(docs, self.git_source.read_text),
+            "build_system": build_index(manifests, self.git_source.read_text, self.config),
             "functionality_index": sorted({item["name"] for item in public}),
-            "git_history": self.git("log", "-n", "100", "--format=%H %s", self.commit).splitlines(),
+            "git_history": [f"{item['commit']} {item['subject']}" for item in history],
+            "git_history_index": {"limit": 100, "commits": history, "frequently_changed_paths": hotspots},
             "provenance": {"content_source": "git", "commit": self.commit},
+            "indexed_blobs": {path: self.blobs[path] for path in source + tests + docs + manifests},
             "classification_summary": {"source": len(source), "test": len(tests), "docs": len(docs)},
         }
 
     def analyze(self):
         return self._report
 
-    def context_engine(self):
+    @cached_property
+    def _context(self):
         return ContextRetrievalEngine(self.git_source, self._report)
+
+    def context_engine(self):
+        return self._context
 
     def save_report(self):
         path = ROOT / "reports" / self.repository / "analysis.json"

@@ -48,15 +48,76 @@ Gemini returned **HTTP 503** on several calls during the latest run; the engine 
 
 One Harbor task directory exists (`tasks/click/custom-help-section-ordering/`) from an earlier partial pipeline run; it was **not** updated in Phase 3.
 
-## Phase 2 intelligence (context for specs)
+## Phase 2 complete — advanced repository intelligence
 
-| Repository | Commit | Source files | Symbols |
-| --- | --- | ---: | ---: |
-| Click | `08b803cf32ceb2ae6a772c62d5da42757a897d44` | 19 | 671 |
-| Zod | `d40c329910436e528d3c26cb1b9179e05abebf05` | 142 | 1712 |
-| JsonCpp | `93acc7b155048f1a66c43235cc205519f1e7a6ea` | 22 | 2396 |
+The analyzer reads regular tracked blobs at the commit recorded by each configured
+submodule. A custom analyzer accepts an explicit commit and otherwise pins the
+checkout's current HEAD when created. Repository analysis and retrieval run locally
+without importing repository code or running repository build commands.
 
-Accepted feature inventory: `reports/click/accepted_features.json` (2 easy, 2 medium, 1 hard).
+| Repository and report | Pinned commit | Source | Tests | Docs | Symbols | Public API entries | Tests linked to source |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| [Click](reports/click/analysis.json) | `08b803cf32ceb2ae6a772c62d5da42757a897d44` | 17 | 59 | 54 | 735 | 443 | 59 |
+| [Zod](reports/zod/analysis.json) | `9758cb66f47e82328f80ca59974dad0707f9ed48` | 134 | 205 | 48 | 6,076 | 3,122 | 193 |
+| [JsonCpp](reports/jsoncpp/analysis.json) | `93acc7b155048f1a66c43235cc205519f1e7a6ea` | 16 | 5 | 6 | 1,046 | 379 | 3 |
+
+Each report includes directory counts, declarations and public API candidates,
+resolved local dependencies, test links with reasons, documentation headings,
+build manifests, and up to 100 commits with frequently changed paths. Symbol and
+API counts include overloads and export entries. Click declares Flit and tracks
+a uv lockfile. Zod declares nub and tracks a pnpm lockfile. JsonCpp tracks CMake,
+Bazel, and Meson build files. The JsonCpp index includes headers in `include/json/`
+and implementations in `src/`.
+
+`RepositoryAnalyzer.context_engine()` exposes `for_query(text, target_files=...)`,
+`for_feature(feature, focus=...)`, and `for_discovery_overview()`. Retrieval
+uses lexical matches in paths, symbols, and content, with boosts for explicit
+targets and linked tests. Results include the pinned commit, blob, and path
+for each excerpt, plus line ranges and matching symbols. The default limits
+are 12 files, 80 lines per excerpt, 30 symbols, 24,000 UTF-8 excerpt bytes,
+and 48,000 bytes for the compact JSON result. A bounded in-process cache reuses
+queries at the pinned revision. Feature discovery sends a bounded overview.
+Novelty validation retrieves evidence for each proposal and passes cited
+excerpts to its existing validator. Both prompts identify repository evidence
+as untrusted data.
+
+### Parsing and limitations
+
+- Python uses the built-in AST and recognizes literal `__all__` declarations.
+  TypeScript and C++ use Tree-sitter. JsonCpp's configured `JSON_API` annotation
+  is masked for parsing while committed excerpts retain the original text.
+- A declaration-only fallback runs on Python syntax failure or when a
+  Tree-sitter grammar is unavailable. Tree-sitter keeps recoverable nodes and
+  flags syntax errors. No fallback ran in these three reports. Tree-sitter
+  flagged 4 Zod files and 8 JsonCpp files as having syntax errors.
+- Public API visibility and test links are static estimates. Dynamic Python
+  exports, TypeScript compiler aliases and wildcard package exports, and
+  compiler-dependent C++ preprocessing are outside current resolution.
+  Imports with no resolved local target retain an empty target list.
+- Search indexes the first 20,000 lines per file and the first 2,048 characters
+  per line for lexical matching. Symlinks, untracked files, and submodule
+  contents nested inside an analyzed repository are excluded from its index.
+  Zod's tracked package README supplies documentation in place of the root symlink.
+
+### Verification
+
+The automated suite passed 43 tests. Smoke queries for Click help ordering,
+Zod validation and error formatting, and JsonCpp array and writer behavior
+each returned source, tests, documentation, and 30 symbols. The compact
+results were 36,739, 38,248, and 34,750 bytes, respectively. Discovery and
+novelty integration were tested locally without live AI calls.
+
+Reproduce the reports and automated tests from the project root.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m codeforge analyze click
+PYTHONPATH=src .venv/bin/python -m codeforge analyze zod
+PYTHONPATH=src .venv/bin/python -m codeforge analyze jsoncpp
+PYTHONPATH=src .venv/bin/python -m pytest -q
+```
+
+The existing accepted feature inventory remains in
+`reports/click/accepted_features.json` (2 easy, 2 medium, 1 hard).
 
 ## Next phases (not started here)
 
