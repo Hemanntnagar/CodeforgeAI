@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "tasks/click/custom-help-section-ordering"
+    },
+    "trial_name": "custom-help-section-ordering__ZHMQxeh",
+    "trials_dir": "evidence/click/harbor/2026-12-04__20-26-35",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "5a890512-4c21-4bae-8684-fa177b2e9dd0"
+}

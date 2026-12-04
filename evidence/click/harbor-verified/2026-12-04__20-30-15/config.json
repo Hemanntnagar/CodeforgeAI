@@ -1,0 +1,15 @@
+{
+    "job_name": "2026-12-04__20-30-15",
+    "jobs_dir": "evidence/click/harbor-verified",
+    "n_concurrent_trials": 1,
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "tasks/click/custom-help-section-ordering"
+        }
+    ]
+}

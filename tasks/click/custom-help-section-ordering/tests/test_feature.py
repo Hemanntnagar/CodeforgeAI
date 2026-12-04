@@ -18,11 +18,7 @@ def test_default_help_section_order():
     args_idx = output.index("Positional arguments:")
     options_idx = output.index("Options:")
 
-    # Default order: Usage, Options, Arguments (note click's default order puts Options before Positional arguments)
-    # Wait, let's check standard click output or observed facts:
-    # observed_help_headings: ['Usage:', 'Positional arguments:', 'Options:', 'Commands:']
-    # Actually standard click order is Usage, Options, Positional arguments, Commands.
-    assert usage_idx < options_idx < args_idx
+    assert usage_idx < args_idx < options_idx
 
 
 def test_custom_help_section_order_arguments_before_options():
@@ -87,7 +83,7 @@ def test_empty_list_help_section_order():
     args_idx = output.index("Positional arguments:")
 
     # Should revert to default order
-    assert usage_idx < options_idx < args_idx
+    assert usage_idx < args_idx < options_idx
 
 
 def test_unknown_sections_ignored():
@@ -159,3 +155,29 @@ def test_empty_command_sections():
     assert "Positional arguments:" not in result.output
     assert "Commands:" not in result.output
     assert "Options:" in result.output
+
+
+def test_help_text_sections_and_case_insensitive_aliases():
+    @click.command(
+        help_section_order=["ePiLoG", "OPTIONS", "ARGUMENTS", "Positional arguments"],
+        epilog="Closing marker",
+    )
+    @click.argument("arg", help="An argument")
+    def cli(arg):
+        """Opening marker."""
+
+    result = CliRunner().invoke(cli, ["--help"])
+    assert result.exit_code == 0
+    markers = ["Closing marker", "Options:", "Positional arguments:", "Usage:", "Opening marker"]
+    assert [result.output.index(marker) for marker in markers] == sorted(
+        result.output.index(marker) for marker in markers
+    )
+    assert result.output.count("Positional arguments:") == 1
+
+
+def test_invalid_order_raises_type_error():
+    import pytest
+
+    for invalid in ("Usage", [1]):
+        with pytest.raises(TypeError):
+            click.Command("cli", help_section_order=invalid)

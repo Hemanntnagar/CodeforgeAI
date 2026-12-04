@@ -1,0 +1,125 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 402B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/6] FROM docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#4 CACHED
+
+#5 [internal] load build context
+#5 transferring context: 31B done
+#5 DONE 0.0s
+
+#6 [2/6] RUN apt-get update     && apt-get install -y --no-install-recommends patch bash less     && rm -rf /var/lib/apt/lists/*
+#6 1.176 Hit:1 http://deb.debian.org/debian trixie InRelease
+#6 1.411 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]
+#6 2.097 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]
+#6 2.383 Get:4 http://deb.debian.org/debian trixie/main arm64 Packages [9615 kB]
+#6 4.072 Get:5 http://deb.debian.org/debian trixie-updates/main arm64 Packages [1108 B]
+#6 4.250 Get:6 http://deb.debian.org/debian-security trixie-security/main arm64 Packages [316 kB]
+#6 4.999 Fetched 10.0 MB in 5s (2099 kB/s)
+#6 4.999 Reading package lists...
+#6 5.559 Reading package lists...
+#6 6.080 Building dependency tree...
+#6 6.180 Reading state information...
+#6 6.363 bash is already the newest version (5.2.37-2+b10).
+#6 6.363 bash set to manually installed.
+#6 6.363 Suggested packages:
+#6 6.363   ed diffutils-doc
+#6 6.398 The following NEW packages will be installed:
+#6 6.399   less patch
+#6 6.456 0 upgraded, 2 newly installed, 0 to remove and 6 not upgraded.
+#6 6.456 Need to get 285 kB of archives.
+#6 6.456 After this operation, 788 kB of additional disk space will be used.
+#6 6.456 Get:1 http://deb.debian.org/debian trixie/main arm64 less arm64 668-1 [156 kB]
+#6 6.505 Get:2 http://deb.debian.org/debian trixie/main arm64 patch arm64 2.8-2+deb13u1 [128 kB]
+#6 6.634 debconf: unable to initialize frontend: Dialog
+#6 6.634 debconf: (TERM is not set, so the dialog frontend is not usable.)
+#6 6.634 debconf: falling back to frontend: Readline
+#6 6.634 debconf: unable to initialize frontend: Readline
+#6 6.634 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/aarch64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/aarch64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/aarch64-linux-gnu/perl-base /usr/lib/aarch64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 2.)
+#6 6.634 debconf: falling back to frontend: Teletype
+#6 6.638 debconf: unable to initialize frontend: Teletype
+#6 6.638 debconf: (This frontend requires a controlling tty.)
+#6 6.638 debconf: falling back to frontend: Noninteractive
+#6 7.124 Fetched 285 kB in 0s (3054 kB/s)
+#6 7.138 Selecting previously unselected package less.
+#6 7.138 (Reading database ... (Reading database ... 5%(Reading database ... 10%(Reading database ... 15%(Reading database ... 20%(Reading database ... 25%(Reading database ... 30%(Reading database ... 35%(Reading database ... 40%(Reading database ... 45%(Reading database ... 50%(Reading database ... 55%(Reading database ... 60%(Reading database ... 65%(Reading database ... 70%(Reading database ... 75%(Reading database ... 80%(Reading database ... 85%(Reading database ... 90%(Reading database ... 95%(Reading database ... 100%(Reading database ... 5654 files and directories currently installed.)
+#6 7.149 Preparing to unpack .../archives/less_668-1_arm64.deb ...
+#6 7.151 Unpacking less (668-1) ...
+#6 7.171 Selecting previously unselected package patch.
+#6 7.172 Preparing to unpack .../patch_2.8-2+deb13u1_arm64.deb ...
+#6 7.173 Unpacking patch (2.8-2+deb13u1) ...
+#6 7.191 Setting up less (668-1) ...
+#6 7.201 Setting up patch (2.8-2+deb13u1) ...
+#6 DONE 7.2s
+
+#7 [3/6] WORKDIR /app
+#7 DONE 0.0s
+
+#8 [4/6] COPY repo.tar /tmp/repo.tar
+#8 DONE 0.0s
+
+#9 [5/6] RUN tar -xf /tmp/repo.tar -C /app && rm /tmp/repo.tar
+#9 DONE 0.1s
+
+#10 [6/6] RUN python -m pip install --no-cache-dir -e . pytest==9.2.0
+#10 1.064 Obtaining file:///app
+#10 1.069   Installing build dependencies: started
+#10 2.629   Installing build dependencies: finished with status 'done'
+#10 2.630   Checking if build backend supports build_editable: started
+#10 2.705   Checking if build backend supports build_editable: finished with status 'done'
+#10 2.706   Getting requirements to build editable: started
+#10 2.768   Getting requirements to build editable: finished with status 'done'
+#10 2.769   Preparing editable metadata (pyproject.toml): started
+#10 2.819   Preparing editable metadata (pyproject.toml): finished with status 'done'
+#10 3.602 Collecting pytest==9.2.0
+#10 4.111   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+#10 4.325 Collecting iniconfig>=2 (from pytest==9.2.0)
+#10 4.526   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+#10 4.755 Collecting packaging>=24 (from pytest==9.2.0)
+#10 4.986   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)
+#10 5.236 Collecting pluggy<2,>=1.6 (from pytest==9.2.0)
+#10 5.451   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+#10 5.953 Collecting pygments>=2.15 (from pytest==9.2.0)
+#10 6.176   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+#10 6.406 Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+#10 8.369 Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+#10 8.585 Downloading packaging-26.4-py3-none-any.whl (140 kB)
+#10 9.174 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+#10 9.386 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+#10 11.47    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 686.7 kB/s eta 0:00:00
+#10 11.49 Building wheels for collected packages: click
+#10 11.49   Building editable for click (pyproject.toml): started
+#10 11.58   Building editable for click (pyproject.toml): finished with status 'done'
+#10 11.58   Created wheel for click: filename=click-8.6.0.dev0-py3-none-any.whl size=3114 sha256=feac4c6209bce6ab525acf3d0a46e4bb5cb4b665330c81af2b63051edd755b21
+#10 11.58   Stored in directory: /tmp/pip-ephem-wheel-cache-ht02gb2u/wheels/54/1b/b7/aa63e25c8f14f4f2ae7b04e6097bdecb770e455c5c1ee0a600
+#10 11.58 Successfully built click
+#10 11.59 Installing collected packages: pygments, pluggy, packaging, iniconfig, click, pytest
+#10 12.38 Successfully installed click-8.6.0.dev0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0
+#10 12.38 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.
+#10 13.18 
+#10 13.18 [notice] A new release of pip is available: 25.0.1 -> 26.3
+#10 13.18 [notice] To update, run: pip install --upgrade pip
+#10 DONE 13.3s
+
+#11 exporting to image
+#11 exporting layers
+#11 exporting layers 0.7s done
+#11 exporting manifest sha256:289d09f894b673894136c195a61175ae1d5a3601198008b4a113ec197a82a434 done
+#11 exporting config sha256:aa8c0913de68b9fad4fb5567d2eb6407bd4b99243e219907ac4b450d122b1dd8 done
+#11 exporting attestation manifest sha256:fad43e6ea832189f8b165abf786411f334294951c9ba7ebde7fdaf3b201c8b6b done
+#11 exporting manifest list sha256:e4d431203b71e554919bb408dff02f199d68dd21034a6b6d883a98609ce5ca03 done
+#11 naming to docker.io/codeforge/validation:c4a898234fccd9b9c9ff39d2efdc59ba16adbc415951db2f5dd448bedd43e674 done
+#11 unpacking to docker.io/codeforge/validation:c4a898234fccd9b9c9ff39d2efdc59ba16adbc415951db2f5dd448bedd43e674
+#11 unpacking to docker.io/codeforge/validation:c4a898234fccd9b9c9ff39d2efdc59ba16adbc415951db2f5dd448bedd43e674 0.2s done
+#11 DONE 0.9s

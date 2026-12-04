@@ -1,14 +1,6 @@
 --- a/src/click/core.py
 +++ b/src/click/core.py
-@@ -1055,6 +1055,7 @@
-     no_args_is_help: bool
-     hidden: bool
-     deprecated: bool | str
-+    help_section_order: list[str] | None
- 
-     def __init__(
-         self,
-@@ -1070,6 +1071,7 @@
+@@ -1070,6 +1070,7 @@
          no_args_is_help: bool = False,
          hidden: bool = False,
          deprecated: bool | str = False,
@@ -16,45 +8,69 @@
      ) -> None:
          #: the name the command thinks it has.  Upon registering a command
          #: on a :class:`Group` the group will default the command name
-@@ -1099,6 +1101,7 @@
+@@ -1099,6 +1100,12 @@
          self.no_args_is_help = no_args_is_help
          self.hidden = hidden
          self.deprecated = deprecated
++        if help_section_order is not None and (
++            not isinstance(help_section_order, list)
++            or any(not isinstance(section, str) for section in help_section_order)
++        ):
++            raise TypeError("help_section_order must be a list of strings or None")
 +        self.help_section_order = help_section_order
  
      def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
          return {
-@@ -1294,8 +1297,31 @@
+@@ -1292,11 +1299,35 @@
+         -   :meth:`format_options`
+         -   :meth:`format_epilog`
          """
++        if self.help_section_order:
++            sections = self._help_sections()
++            aliases = {"arguments": "positional arguments"}
++            requested = (
++                aliases.get(token.casefold(), token.casefold())
++                for token in self.help_section_order
++            )
++            for name in dict.fromkeys([*requested, *sections]):
++                render = sections.get(name)
++                if render is not None:
++                    render(ctx, formatter)
++            return
++
          self.format_usage(ctx, formatter)
          self.format_help_text(ctx, formatter)
--        self.format_arguments(ctx, formatter)
--        self.format_options(ctx, formatter)
-+
-+        sections = {
-+            "options": lambda: self.format_options(ctx, formatter),
-+            "arguments": lambda: self.format_arguments(ctx, formatter),
-+        }
-+        if hasattr(self, "format_commands"):
-+            sections["commands"] = lambda: self.format_commands(ctx, formatter)
-+
-+        default_order = list(sections.keys())
-+        order = self.help_section_order if self.help_section_order else default_order
-+        seen = set()
-+        final_order = []
-+        for s in order:
-+            s_lower = s.lower()
-+            if s_lower in sections and s_lower not in seen:
-+                seen.add(s_lower)
-+                final_order.append(s_lower)
-+        for s_lower in default_order:
-+            if s_lower not in seen:
-+                seen.add(s_lower)
-+                final_order.append(s_lower)
-+
-+        for s_lower in final_order:
-+            sections[s_lower]()
-+
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
          self.format_epilog(ctx, formatter)
++
++    def _help_sections(
++        self,
++    ) -> dict[str, t.Callable[[Context, HelpFormatter], None]]:
++        return {
++            "usage": self.format_usage,
++            "docstring": self.format_help_text,
++            "positional arguments": self.format_arguments,
++            "options": self.format_options,
++            "epilog": self.format_epilog,
++        }
  
      def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the help text to the formatter if it exists."""
+@@ -1997,6 +2028,16 @@
+     def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:
+         super().format_options(ctx, formatter)
+         self.format_commands(ctx, formatter)
++
++    def _help_sections(
++        self,
++    ) -> dict[str, t.Callable[[Context, HelpFormatter], None]]:
++        sections = super()._help_sections()
++        epilog = sections.pop("epilog")
++        sections["options"] = super().format_options
++        sections["commands"] = self.format_commands
++        sections["epilog"] = epilog
++        return sections
+ 
+     def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Extra format methods for multi methods that adds all the commands

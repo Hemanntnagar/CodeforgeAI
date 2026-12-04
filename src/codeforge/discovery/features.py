@@ -4,7 +4,6 @@ from pathlib import Path
 from pydantic import BaseModel, Field
 from typing import Literal
 
-from codeforge.analyzer.repository import RepositoryAnalyzer
 from codeforge.providers.llm import AIProvider
 
 
@@ -28,10 +27,12 @@ class FeatureBatch(BaseModel):
 
 class FeatureDiscovery:
 
-    def __init__(self, repo_name):
+    def __init__(self, repo_name, *, analyzer=None, ai=None):
+        from codeforge.analyzer.repository import RepositoryAnalyzer
+
         self.repo_name = repo_name
-        self.analyzer = RepositoryAnalyzer(repo_name)
-        self.ai = AIProvider()
+        self.analyzer = analyzer or RepositoryAnalyzer(repo_name)
+        self.ai = ai or AIProvider()
 
     def collect_context(self):
 
@@ -40,7 +41,7 @@ class FeatureDiscovery:
 
         context = {
             "analysis": {
-                key: analysis[key]
+                key: analysis[key][:160] if isinstance(analysis[key], list) else analysis[key]
                 for key in (
                     "repository", "language", "commit", "provenance",
                     "source_file_count", "test_file_count", "documentation_count",
@@ -57,7 +58,7 @@ class FeatureDiscovery:
 
         return context
 
-    def discover(self):
+    def discover(self, *, feedback=""):
 
         context = self.collect_context()
 
@@ -99,6 +100,8 @@ Each feature must contain:
 - acceptance_criteria
 - edge_cases
 
+Previous attempt feedback: {feedback}
+
 Repository context:
 
 {json.dumps(context, indent=2)}
@@ -115,8 +118,7 @@ Repository context:
         ]:
             raise ValueError("Incorrect difficulty distribution")
 
-        valid_files = set(context["analysis"]["source_files"])
-        valid_files.update(context["analysis"]["test_files"])
+        valid_files = set(self.analyzer.analyze()["source_files"])
 
         for feature in features:
             for filename in feature.target_files:

@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import json
+import hashlib
 import os
 import re
 import shutil
 import stat
 import subprocess
+import tempfile
 from pathlib import Path
 
 from codeforge.adapters import get_adapter
@@ -35,12 +37,12 @@ def task_toml(task: PipelineTask) -> str:
     harbor = settings.harbor
     name = f"codeforge/{task.repository}-{task.slug}"
     description = (task.requirements.problem_statement[:240] if task.requirements else task.feature.description)
-    description = description.replace("\n", " ").replace('"', '\\"')
+    description = json.dumps(" ".join(description.split()), ensure_ascii=False)
     return f"""schema_version = "{harbor.schema_version}"
 
 [task]
 name = "{name}"
-description = "{description}"
+description = {description}
 keywords = ["{task.repository}", "{task.difficulty}", "codeforge"]
 
 [metadata]
@@ -69,25 +71,32 @@ network_mode = "no-network"
 """
 
 
-def write_task(task: PipelineTask) -> Path:
+def write_task(task: PipelineTask, *, analyzer=None, destination=None) -> Path:
     if task.tests is None or task.solution is None or task.requirements is None:
         raise ValueError("Task is incomplete")
-    analyzer = RepositoryAnalyzer(task.repository)
+    analyzer = analyzer or RepositoryAnalyzer(task.repository, commit=task.commit)
     adapter = get_adapter(analyzer.config["adapter"])
     spec = adapter.spec(analyzer.config)
-    dest = ROOT / "tasks" / task.repository / task.slug
+    if task.commit != analyzer.commit or task.tests.filename != spec.filename:
+        raise ValueError("Task baseline or verifier filename does not match its adapter")
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]*", task.repository) or not re.fullmatch(
+        r"[a-z0-9][a-z0-9-]*", task.slug
+    ):
+        raise ValueError("Invalid task identity")
+    dest = Path(destination) if destination else ROOT / "tasks" / task.repository / task.slug
     if dest.exists():
-        shutil.rmtree(dest)
+        raise FileExistsError(dest)
     env_dir = dest / "environment"
     tests_dir = dest / "tests"
     solution_dir = dest / "solution"
     for directory in (env_dir, tests_dir, solution_dir):
         directory.mkdir(parents=True)
 
-    archive = subprocess.check_output(
-        ["git", "-C", str(analyzer.repo_path), "archive", "--format=tar", analyzer.commit]
-    )
-    (env_dir / "repo.tar").write_bytes(archive)
+    with (env_dir / "repo.tar").open("wb") as archive:
+        subprocess.run(
+            ["git", "-C", str(analyzer.repo_path), "archive", "--format=tar", analyzer.commit],
+            stdout=archive, check=True, timeout=180,
+        )
 
     image = analyzer.config["docker_image"]
     try:
@@ -95,7 +104,7 @@ def write_task(task: PipelineTask) -> Path:
     except DockerUnavailable:
         pass
     (env_dir / "Dockerfile").write_text(
-        adapter.dockerfile(base_image=image, extra_packages=[]),
+        adapter.dockerfile(base_image=image, extra_packages=[], config=analyzer.config),
         encoding="utf-8",
     )
     (dest / "instruction.md").write_text(instruction_markdown(task), encoding="utf-8")
@@ -112,14 +121,17 @@ def write_task(task: PipelineTask) -> Path:
         "the original clone is not modified.\n",
         encoding="utf-8",
     )
-    task.task_dir = str(dest.relative_to(ROOT))
+    task.task_dir = str(dest.relative_to(ROOT)) if dest.is_relative_to(ROOT) else str(dest)
     return dest
 
 
 def harbor_cmd(*args: str, timeout: int = 120) -> dict:
     executable = shutil.which("harbor") or str(Path.home() / ".local/bin/harbor")
+    # Oracle and Nop need Docker, but do not need model or cloud credentials.
+    allowed = {"PATH", "HOME", "USER", "TMPDIR", "DOCKER_HOST", "DOCKER_CONTEXT",
+               "DOCKER_CONFIG", "TERM", "LANG", "LC_ALL"}
     proc = subprocess.run(
-        [executable, *args],
+        [executable, *args], env={key: value for key, value in os.environ.items() if key in allowed},
         capture_output=True,
         text=True,
         encoding="utf-8",
@@ -140,19 +152,47 @@ def lint_task(task_dir: Path) -> dict:
 
 def run_agent(task_dir: Path, agent: str, jobs_dir: Path, timeout: int) -> dict:
     jobs_dir.mkdir(parents=True, exist_ok=True)
+    name = f"{agent}-{os.urandom(8).hex()}"
     result = harbor_cmd(
         "run",
         "-p", str(task_dir),
         "-a", agent,
         "-o", str(jobs_dir),
+        "--job-name", name,
         "-n", "1",
         "-y",
         timeout=timeout,
     )
-    result["jobs_dir"] = str(jobs_dir)
+    result["jobs_dir"] = str(jobs_dir / name)
+    trials = list((jobs_dir / name).glob("*/result.json"))
+    result["passed"] = False
+    if result["returncode"] == 0 and len(trials) == 1:
+        trial = json.loads(trials[0].read_text())
+        reward = (trial.get("verifier_result") or {}).get("rewards", {}).get("reward")
+        result["reward"] = reward
+        result["trial"] = str(trials[0])
+        result["passed"] = (
+            trial.get("exception_info") is None
+            and (trial.get("agent_info") or {}).get("name") == agent
+            and reward == {"oracle": 1, "nop": 0}[agent]
+        )
     return result
 
 
+def task_fingerprint(task_dir: Path) -> str:
+    digest = hashlib.sha256()
+    for path in sorted(task_dir.rglob("*")):
+        if path.is_file():
+            digest.update(path.relative_to(task_dir).as_posix().encode() + b"\0")
+            with path.open("rb") as handle:
+                digest.update(hashlib.file_digest(handle, "sha256").digest())
+    return digest.hexdigest()
+
+
 def zip_task(task_dir: Path) -> Path:
-    archive = shutil.make_archive(str(task_dir), "zip", root_dir=task_dir.parent, base_dir=task_dir.name)
-    return Path(archive)
+    with tempfile.TemporaryDirectory(dir=task_dir.parent) as scratch:
+        archive = shutil.make_archive(
+            str(Path(scratch) / task_dir.name), "zip",
+            root_dir=task_dir.parent, base_dir=task_dir.name,
+        )
+        return Path(archive).replace(task_dir.with_suffix(".zip"))

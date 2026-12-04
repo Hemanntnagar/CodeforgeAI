@@ -1,0 +1,11 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1306,7 +1306,7 @@
+                 aliases.get(token.casefold(), token.casefold())
+                 for token in self.help_section_order
+             )
+-            for name in dict.fromkeys([*requested, *sections]):
++            for name in sections:
+                 render = sections.get(name)
+                 if render is not None:
+                     render(ctx, formatter)

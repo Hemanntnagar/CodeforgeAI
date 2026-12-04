@@ -1,0 +1,10 @@
+{
+    "job_name": "2026-12-04__20-27-52",
+    "jobs_dir": "evidence/click/harbor-oracle",
+    "n_concurrent_trials": 1,
+    "tasks": [
+        {
+            "path": "tasks/click/custom-help-section-ordering"
+        }
+    ]
+}

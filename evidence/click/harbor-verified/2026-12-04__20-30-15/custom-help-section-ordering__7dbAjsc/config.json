@@ -1,0 +1,11 @@
+{
+    "task": {
+        "path": "tasks/click/custom-help-section-ordering"
+    },
+    "trial_name": "custom-help-section-ordering__7dbAjsc",
+    "trials_dir": "evidence/click/harbor-verified/2026-12-04__20-30-15",
+    "agent": {
+        "name": "nop"
+    },
+    "job_id": "740cceb9-6e68-4778-bbc3-0745d700e69e"
+}

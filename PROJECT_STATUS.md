@@ -62,3 +62,16 @@ Accepted feature inventory: `reports/click/accepted_features.json` (2 easy, 2 me
 
 - Phase 4: independent hidden tests from requirement specs (no patch in prompt).
 - Phase 5+: reference solutions, Harbor packaging refresh, Docker gates, healing.
+## 4 December 2026 — checkout reconciliation and Click recovery
+
+The current checkout lacks the analyzer, adapters, requirement engine, CLI, validation engine and dashboard API named in the historical notes above. The historical 33-test result is not reproducible in this checkout. The tracked Click package and its failed oracle log are available. Docker 29.9.3 is reachable with approved local daemon access, and the installed Harbor CLI reports 0.25.0. No Gemini credential was available in the process environment or workspace `.env` at inspection.
+
+### First Click task validated
+
+`custom-help-section-ordering` is the first fully gated task. The repaired reference and verifier produced 10 passing feature tests on the oracle and both repeats. The pinned upstream regression suite reported 2,628 passed, 24 skipped, 31,000 deselected by upstream configuration, and 1 xfailed. The no-op baseline and a behavioral mutant that ignores the requested order both failed the feature verifier as expected. Harbor 0.25.0 lint returned an empty findings list, and separate Docker trials recorded Oracle reward 1.0 and Nop reward 0.0, with zero trial exceptions. See `evidence/click/docker-validation.json`, `evidence/click/harbor-verified/`, and `logs/click/custom-help-section-ordering/`.
+
+| Repository | Fully validated | Target |
+| --- | ---: | ---: |
+| Click | 1 easy | 5 |
+| Zod | 0 | 5 |
+| JsonCpp | 0 | 5 |

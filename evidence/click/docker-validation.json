@@ -1,0 +1,180 @@
+{
+  "passed": true,
+  "gates": [
+    {
+      "name": "build",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 22.633763334000832,
+      "log_excerpt": "internal] load build definition from Dockerfile\n#1 transferring dockerfile: 402B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\n#2 DONE 0.0s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/6] FROM docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\n#4 resolve docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done\n#4 CACHED\n\n#5 [internal] load build context\n#5 transferring context: 31B done\n#5 DONE 0.0s\n\n#6 [2/6] RUN apt-get update     && apt-get install -y --no-install-recommends patch bash less     && rm -rf /var/lib/apt/lists/*\n#6 1.176 Hit:1 http://deb.debian.org/debian trixie InRelease\n#6 1.411 Get:2 http://deb.debian.org/debian trixie-updates InRelease [47.3 kB]\n#6 2.097 Get:3 http://deb.debian.org/debian-security trixie-security InRelease [43.4 kB]\n#6 2.383 Get:4 http://deb.debian.org/debian trixie/main arm64 Packages [9615 kB]\n#6 4.072 Get:5 http://deb.debian.org/debian trixie-updates/main arm64 Packages [1108 B]\n#6 4.250 Get:6 http://deb.debian.org/debian-security trixie-security/main arm64 Packages [316 kB]\n#6 4.999 Fetched 10.0 MB in 5s (2099 kB/s)\n#6 4.999 Reading package lists...\n#6 5.559 Reading package lists...\n#6 6.080 Building dependency tree...\n#6 6.180 Reading state information...\n#6 6.363 bash is already the newest version (5.2.37-2+b10).\n#6 6.363 bash set to manually installed.\n#6 6.363 Suggested packages:\n#6 6.363   ed diffutils-doc\n#6 6.398 The following NEW packages will be installed:\n#6 6.399   less patch\n#6 6.456 0 upgraded, 2 newly installed, 0 to remove and 6 not upgraded.\n#6 6.456 Need to get 285 kB of archives.\n#6 6.456 After this operation, 788 kB of additional disk space will be used.\n#6 6.456 Get:1 http://deb.debian.org/debian trixie/main arm64 less arm64 668-1 [156 kB]\n#6 6.505 Get:2 http://deb.debian.org/debian trixie/main arm64 patch arm64 2.8-2+deb13u1 [128 kB]\n#6 6.634 debconf: unable to initialize frontend: Dialog\n#6 6.634 debconf: (TERM is not set, so the dialog frontend is not usable.)\n#6 6.634 debconf: falling back to frontend: Readline\n#6 6.634 debconf: unable to initialize frontend: Readline\n#6 6.634 debconf: (Can't locate Term/ReadLine.pm in @INC (you may need to install the Term::ReadLine module) (@INC entries checked: /etc/perl /usr/local/lib/aarch64-linux-gnu/perl/5.40.1 /usr/local/share/perl/5.40.1 /usr/lib/aarch64-linux-gnu/perl5/5.40 /usr/share/perl5 /usr/lib/aarch64-linux-gnu/perl-base /usr/lib/aarch64-linux-gnu/perl/5.40 /usr/share/perl/5.40 /usr/local/lib/site_perl) at /usr/share/perl5/Debconf/FrontEnd/Readline.pm line 8, <STDIN> line 2.)\n#6 6.634 debconf: falling back to frontend: Teletype\n#6 6.638 debconf: unable to initialize frontend: Teletype\n#6 6.638 debconf: (This frontend requires a controlling tty.)\n#6 6.638 debconf: falling back to frontend: Noninteractive\n#6 7.124 Fetched 285 kB in 0s (3054 kB/s)\n#6 7.138 Selecting previously unselected package less.\r\n#6 7.138 (Reading database ... \r(Reading database ... 5%\r(Reading database ... 10%\r(Reading database ... 15%\r(Reading database ... 20%\r(Reading database ... 25%\r(Reading database ... 30%\r(Reading database ... 35%\r(Reading database ... 40%\r(Reading database ... 45%\r(Reading database ... 50%\r(Reading database ... 55%\r(Reading database ... 60%\r(Reading database ... 65%\r(Reading database ... 70%\r(Reading database ... 75%\r(Reading database ... 80%\r(Reading database ... 85%\r(Reading database ... 90%\r(Reading database ... 95%\r(Reading database ... 100%\r(Reading database ... 5654 files and directories currently installed.)\r\n#6 7.149 Preparing to unpack .../archives/less_668-1_arm64.deb ...\r\n#6 7.151 Unpacking less (668-1) ...\r\n#6 7.171 Selecting previously unselected package patch.\r\n#6 7.172 Preparing to unpack .../patch_2.8-2+deb13u1_arm64.deb ...\r\n#6 7.173 Unpacking patch (2.8-2+deb13u1) ...\r\n#6 7.191 Setting up less (668-1) ...\r\n#6 7.201 Setting up patch (2.8-2+deb13u1) ...\r\n#6 DONE 7.2s\n\n#7 [3/6] WORKDIR /app\n#7 DONE 0.0s\n\n#8 [4/6] COPY repo.tar /tmp/repo.tar\n#8 DONE 0.0s\n\n#9 [5/6] RUN tar -xf /tmp/repo.tar -C /app && rm /tmp/repo.tar\n#9 DONE 0.1s\n\n#10 [6/6] RUN python -m pip install --no-cache-dir -e . pytest==9.2.0\n#10 1.064 Obtaining file:///app\n#10 1.069   Installing build dependencies: started\n#10 2.629   Installing build dependencies: finished with status 'done'\n#10 2.630   Checking if build backend supports build_editable: started\n#10 2.705   Checking if build backend supports build_editable: finished with status 'done'\n#10 2.706   Getting requirements to build editable: started\n#10 2.768   Getting requirements to build editable: finished with status 'done'\n#10 2.769   Preparing editable metadata (pyproject.toml): started\n#10 2.819   Preparing editable metadata (pyproject.toml): finished with status 'done'\n#10 3.602 Collecting pytest==9.2.0\n#10 4.111   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)\n#10 4.325 Collecting iniconfig>=2 (from pytest==9.2.0)\n#10 4.526   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)\n#10 4.755 Collecting packaging>=24 (from pytest==9.2.0)\n#10 4.986   Downloading packaging-26.4-py3-none-any.whl.metadata (3.5 kB)\n#10 5.236 Collecting pluggy<2,>=1.6 (from pytest==9.2.0)\n#10 5.451   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)\n#10 5.953 Collecting pygments>=2.15 (from pytest==9.2.0)\n#10 6.176   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)\n#10 6.406 Downloading pytest-9.2.0-py3-none-any.whl (411 kB)\n#10 8.369 Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)\n#10 8.585 Downloading packaging-26.4-py3-none-any.whl (140 kB)\n#10 9.174 Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)\n#10 9.386 Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)\n#10 11.47    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 686.7 kB/s eta 0:00:00\n#10 11.49 Building wheels for collected packages: click\n#10 11.49   Building editable for click (pyproject.toml): started\n#10 11.58   Building editable for click (pyproject.toml): finished with status 'done'\n#10 11.58   Created wheel for click: filename=click-8.6.0.dev0-py3-none-any.whl size=3114 sha256=feac4c6209bce6ab525acf3d0a46e4bb5cb4b665330c81af2b63051edd755b21\n#10 11.58   Stored in directory: /tmp/pip-ephem-wheel-cache-ht02gb2u/wheels/54/1b/b7/aa63e25c8f14f4f2ae7b04e6097bdecb770e455c5c1ee0a600\n#10 11.58 Successfully built click\n#10 11.59 Installing collected packages: pygments, pluggy, packaging, iniconfig, click, pytest\n#10 12.38 Successfully installed click-8.6.0.dev0 iniconfig-2.3.1 packaging-26.4 pluggy-1.7.0 pygments-2.21.0 pytest-9.2.0\n#10 12.38 WARNING: Running pip as the 'root' user can result in broken permissions and conflicting behaviour with the system package manager, possibly rendering your system unusable. It is recommended to use a virtual environment instead: https://pip.pypa.io/warnings/venv. Use the --root-user-action option if you know what you are doing and want to suppress this warning.\n#10 13.18 \n#10 13.18 [notice] A new release of pip is available: 25.0.1 -> 26.3\n#10 13.18 [notice] To update, run: pip install --upgrade pip\n#10 DONE 13.3s\n\n#11 exporting to image\n#11 exporting layers\n#11 exporting layers 0.7s done\n#11 exporting manifest sha256:289d09f894b673894136c195a61175ae1d5a3601198008b4a113ec197a82a434 done\n#11 exporting config sha256:aa8c0913de68b9fad4fb5567d2eb6407bd4b99243e219907ac4b450d122b1dd8 done\n#11 exporting attestation manifest sha256:fad43e6ea832189f8b165abf786411f334294951c9ba7ebde7fdaf3b201c8b6b done\n#11 exporting manifest list sha256:e4d431203b71e554919bb408dff02f199d68dd21034a6b6d883a98609ce5ca03 done\n#11 naming to docker.io/codeforge/validation:c4a898234fccd9b9c9ff39d2efdc59ba16adbc415951db2f5dd448bedd43e674 done\n#11 unpacking to docker.io/codeforge/validation:c4a898234fccd9b9c9ff39d2efdc59ba16adbc415951db2f5dd448bedd43e674\n#11 unpacking to docker.io/codeforge/validation:c4a898234fccd9b9c9ff39d2efdc59ba16adbc415951db2f5dd448bedd43e674 0.2s done\n#11 DONE 0.9s\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/build.log"
+    },
+    {
+      "name": "noop-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.17841516599582974,
+      "log_excerpt": "c42e0f388a38ba49614189f380ce8c794c4af2b583b6373e63f2f4afa48f0a1e\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/noop-setup-create.log"
+    },
+    {
+      "name": "noop-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.07090937500470318,
+      "log_excerpt": "",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/noop-setup-cp.log"
+    },
+    {
+      "name": "noop",
+      "passed": true,
+      "expected": "10",
+      "observed": "10",
+      "duration_sec": 0.5455962909909431,
+      "log_excerpt": ".FFFFFFFF.                                                               [100%]\n=================================== FAILURES ===================================\n___________ test_custom_help_section_order_arguments_before_options ____________\n/tests/test_feature.py:25: in test_custom_help_section_order_arguments_before_options\n    @click.command(help_section_order=[\"Usage\", \"Positional arguments\", \"Options\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:244: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'\n____________ test_custom_help_section_order_group_with_subcommands _____________\n/tests/test_feature.py:45: in test_custom_help_section_order_group_with_subcommands\n    @click.group(help_section_order=[\"Commands\", \"Options\", \"Positional arguments\", \"Usage\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:244: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/core.py:1766: in __init__\n    super().__init__(name, **kwargs)\nE   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'\n______________________ test_empty_list_help_section_order ______________________\n/tests/test_feature.py:70: in test_empty_list_help_section_order\n    @click.command(help_section_order=[])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:244: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'\n________________________ test_unknown_sections_ignored _________________________\n/tests/test_feature.py:90: in test_unknown_sections_ignored\n    @click.command(help_section_order=[\"UnknownSection\", \"Options\", \"Positional arguments\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:244: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'\n__________________ test_duplicate_sections_treated_as_unique ___________________\n/tests/test_feature.py:108: in test_duplicate_sections_treated_as_unique\n    @click.command(help_section_order=[\"Options\", \"Options\", \"Positional arguments\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:244: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'\n____________________ test_missing_sections_appended_at_end _____________________\n/tests/test_feature.py:127: in test_missing_sections_appended_at_end\n    @click.command(help_section_order=[\"Positional arguments\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:244: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'\n_________________________ test_empty_command_sections __________________________\n/tests/test_feature.py:148: in test_empty_command_sections\n    @click.command(help_section_order=[\"Positional arguments\", \"Options\", \"Commands\"])\n     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nsrc/click/decorators.py:244: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'\n_____________ test_help_text_sections_and_case_insensitive_aliases _____________\n/tests/test_feature.py:161: in test_help_text_sections_and_case_insensitive_aliases\n    @click.command(\nsrc/click/decorators.py:244: in decorator\n    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)\n          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nE   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'\n=========================== short test summary info ============================\nFAILED ../tests/test_feature.py::test_custom_help_section_order_arguments_before_options\nFAILED ../tests/test_feature.py::test_custom_help_section_order_group_with_subcommands\nFAILED ../tests/test_feature.py::test_empty_list_help_section_order - TypeErr...\nFAILED ../tests/test_feature.py::test_unknown_sections_ignored - TypeError: C...\nFAILED ../tests/test_feature.py::test_duplicate_sections_treated_as_unique - ...\nFAILED ../tests/test_feature.py::test_missing_sections_appended_at_end - Type...\nFAILED ../tests/test_feature.py::test_empty_command_sections - TypeError: Com...\nFAILED ../tests/test_feature.py::test_help_text_sections_and_case_insensitive_aliases\n8 failed, 2 passed in 0.14s\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/noop.log"
+    },
+    {
+      "name": "oracle-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.07102895900607109,
+      "log_excerpt": "199884ea01b2fc2d29553ff88c6bf334d993fd805b5906d5762bce1e2d41331b\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/oracle-setup-create.log"
+    },
+    {
+      "name": "oracle-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.03874112501216587,
+      "log_excerpt": "",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/oracle-setup-cp.log"
+    },
+    {
+      "name": "oracle",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.43161300000792835,
+      "log_excerpt": "patching file src/click/core.py\n..........                                                               [100%]\n10 passed in 0.08s\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/oracle.log"
+    },
+    {
+      "name": "regression-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.07070324999222066,
+      "log_excerpt": "f58880bcf36ab48bb5b847d96c4664892fc99420ebf05f14ddebe29e268851be\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/regression-setup-create.log"
+    },
+    {
+      "name": "regression-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.0707439170073485,
+      "log_excerpt": "",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/regression-setup-cp.log"
+    },
+    {
+      "name": "regression",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 4.708001666003838,
+      "log_excerpt": "patching file src/click/core.py\n........................................................................ [  2%]\n........................................................................ [  5%]\n........................................................................ [  8%]\n........................................................................ [ 10%]\n..................................................x..................... [ 13%]\n........................................................................ [ 16%]\n........................................................................ [ 18%]\n........................................................................ [ 21%]\n........................................................................ [ 24%]\n........................................................................ [ 27%]\n........................................................................ [ 29%]\n........................................................................ [ 32%]\n........................................................................ [ 35%]\n........................................................................ [ 37%]\n........................................................................ [ 40%]\n........................................................................ [ 43%]\n........................................................................ [ 46%]\n........................................................................ [ 48%]\n........................................................................ [ 51%]\n........................................................................ [ 54%]\n........................................................................ [ 56%]\n........................................................................ [ 59%]\n........................................................................ [ 62%]\n..........................................................ssssssssssssss [ 65%]\nsssssss..................ss............................................. [ 67%]\n........................................................................ [ 70%]\n........................................................................ [ 73%]\n.......................................................s................ [ 75%]\n........................................................................ [ 78%]\n........................................................................ [ 81%]\n........................................................................ [ 84%]\n........................................................................ [ 86%]\n........................................................................ [ 89%]\n........................................................................ [ 92%]\n........................................................................ [ 94%]\n........................................................................ [ 97%]\n.............................................................            [100%]\n2628 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.60s\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/regression.log"
+    },
+    {
+      "name": "mutation-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.06945450000057463,
+      "log_excerpt": "330d94bbd7039648d20ad797d7fd761162a351546b44ba8b4ecaf8669897ae6c\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/mutation-setup-create.log"
+    },
+    {
+      "name": "mutation-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.03790141599893104,
+      "log_excerpt": "",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/mutation-setup-cp.log"
+    },
+    {
+      "name": "mutation",
+      "passed": true,
+      "expected": "10",
+      "observed": "10",
+      "duration_sec": 0.44700037500297185,
+      "log_excerpt": "patching file src/click/core.py\npatching file src/click/core.py\n..F.FFF.F.                                                               [100%]\n=================================== FAILURES ===================================\n____________ test_custom_help_section_order_group_with_subcommands _____________\n/tests/test_feature.py:66: in test_custom_help_section_order_group_with_subcommands\n    assert commands_idx < options_idx < args_idx < usage_idx\nE   assert 157 < 81\n________________________ test_unknown_sections_ignored _________________________\n/tests/test_feature.py:104: in test_unknown_sections_ignored\n    assert options_idx < args_idx\nE   assert 63 < 26\n__________________ test_duplicate_sections_treated_as_unique ___________________\n/tests/test_feature.py:121: in test_duplicate_sections_treated_as_unique\n    assert options_idx < args_idx\nE   assert 63 < 26\n____________________ test_missing_sections_appended_at_end _____________________\n/tests/test_feature.py:143: in test_missing_sections_appended_at_end\n    assert args_idx < usage_idx\nE   assert 26 < 0\n_____________ test_help_text_sections_and_case_insensitive_aliases _____________\n/tests/test_feature.py:172: in test_help_text_sections_and_case_insensitive_aliases\n    assert [result.output.index(marker) for marker in markers] == sorted(\nE   assert [137, 87, 45, 0, 28] == [0, 28, 45, 87, 137]\nE     \nE     At index 0 diff: 137 != 0\nE     Use -v to get more diff\n=========================== short test summary info ============================\nFAILED ../tests/test_feature.py::test_custom_help_section_order_group_with_subcommands\nFAILED ../tests/test_feature.py::test_unknown_sections_ignored - assert 63 < 26\nFAILED ../tests/test_feature.py::test_duplicate_sections_treated_as_unique - ...\nFAILED ../tests/test_feature.py::test_missing_sections_appended_at_end - asse...\nFAILED ../tests/test_feature.py::test_help_text_sections_and_case_insensitive_aliases\n5 failed, 5 passed in 0.08s\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/mutation.log"
+    },
+    {
+      "name": "repeat-1-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.0697562499990454,
+      "log_excerpt": "a12940d4bb4b5a218970e1aa81a146607f8c15d3f6d740fd5fdf33f3de4458bc\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/repeat-1-setup-create.log"
+    },
+    {
+      "name": "repeat-1-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.03912829200271517,
+      "log_excerpt": "",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/repeat-1-setup-cp.log"
+    },
+    {
+      "name": "repeat-1",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.3883344999921974,
+      "log_excerpt": "patching file src/click/core.py\n..........                                                               [100%]\n10 passed in 0.07s\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/repeat-1.log"
+    },
+    {
+      "name": "repeat-2-setup-create",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.07030033400224056,
+      "log_excerpt": "b1de51c6fb3569d48b91d80f9b43fa1aaaaed0c77dae1aab1c73725a9d9dba24\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/repeat-2-setup-create.log"
+    },
+    {
+      "name": "repeat-2-setup-cp",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.03994383299141191,
+      "log_excerpt": "",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/repeat-2-setup-cp.log"
+    },
+    {
+      "name": "repeat-2",
+      "passed": true,
+      "expected": "0",
+      "observed": "0",
+      "duration_sec": 0.4931710000091698,
+      "log_excerpt": "patching file src/click/core.py\n..........                                                               [100%]\n10 passed in 0.06s\n",
+      "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-help-section-ordering/repeat-2.log"
+    }
+  ],
+  "heal_attempts": 0,
+  "harbor_lint": null,
+  "harbor_oracle": null,
+  "harbor_nop": null
+}

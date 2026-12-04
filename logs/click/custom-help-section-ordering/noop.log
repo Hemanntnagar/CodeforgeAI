@@ -1,12 +1,7 @@
-exit=0 reward=0 duration=0.50s
-FFFFFFFF                                                                 [100%]
+.FFFFFFFF.                                                               [100%]
 =================================== FAILURES ===================================
-_______________________ test_default_help_section_order ________________________
-/tests/test_feature.py:25: in test_default_help_section_order
-    assert usage_idx < options_idx < args_idx
-E   assert 63 < 26
 ___________ test_custom_help_section_order_arguments_before_options ____________
-/tests/test_feature.py:29: in test_custom_help_section_order_arguments_before_options
+/tests/test_feature.py:25: in test_custom_help_section_order_arguments_before_options
     @click.command(help_section_order=["Usage", "Positional arguments", "Options"])
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src/click/decorators.py:244: in decorator
@@ -14,7 +9,7 @@ src/click/decorators.py:244: in decorator
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'
 ____________ test_custom_help_section_order_group_with_subcommands _____________
-/tests/test_feature.py:49: in test_custom_help_section_order_group_with_subcommands
+/tests/test_feature.py:45: in test_custom_help_section_order_group_with_subcommands
     @click.group(help_section_order=["Commands", "Options", "Positional arguments", "Usage"])
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src/click/decorators.py:244: in decorator
@@ -24,7 +19,7 @@ src/click/core.py:1766: in __init__
     super().__init__(name, **kwargs)
 E   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'
 ______________________ test_empty_list_help_section_order ______________________
-/tests/test_feature.py:74: in test_empty_list_help_section_order
+/tests/test_feature.py:70: in test_empty_list_help_section_order
     @click.command(help_section_order=[])
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src/click/decorators.py:244: in decorator
@@ -32,7 +27,7 @@ src/click/decorators.py:244: in decorator
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'
 ________________________ test_unknown_sections_ignored _________________________
-/tests/test_feature.py:94: in test_unknown_sections_ignored
+/tests/test_feature.py:90: in test_unknown_sections_ignored
     @click.command(help_section_order=["UnknownSection", "Options", "Positional arguments"])
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src/click/decorators.py:244: in decorator
@@ -40,7 +35,7 @@ src/click/decorators.py:244: in decorator
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'
 __________________ test_duplicate_sections_treated_as_unique ___________________
-/tests/test_feature.py:112: in test_duplicate_sections_treated_as_unique
+/tests/test_feature.py:108: in test_duplicate_sections_treated_as_unique
     @click.command(help_section_order=["Options", "Options", "Positional arguments"])
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src/click/decorators.py:244: in decorator
@@ -48,7 +43,7 @@ src/click/decorators.py:244: in decorator
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'
 ____________________ test_missing_sections_appended_at_end _____________________
-/tests/test_feature.py:131: in test_missing_sections_appended_at_end
+/tests/test_feature.py:127: in test_missing_sections_appended_at_end
     @click.command(help_section_order=["Positional arguments"])
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src/click/decorators.py:244: in decorator
@@ -56,15 +51,21 @@ src/click/decorators.py:244: in decorator
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'
 _________________________ test_empty_command_sections __________________________
-/tests/test_feature.py:152: in test_empty_command_sections
+/tests/test_feature.py:148: in test_empty_command_sections
     @click.command(help_section_order=["Positional arguments", "Options", "Commands"])
      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 src/click/decorators.py:244: in decorator
     cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 E   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'
+_____________ test_help_text_sections_and_case_insensitive_aliases _____________
+/tests/test_feature.py:161: in test_help_text_sections_and_case_insensitive_aliases
+    @click.command(
+src/click/decorators.py:244: in decorator
+    cmd = cls(name=cmd_name, callback=f, params=params, **attrs)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E   TypeError: Command.__init__() got an unexpected keyword argument 'help_section_order'
 =========================== short test summary info ============================
-FAILED ../tests/test_feature.py::test_default_help_section_order - assert 63 ...
 FAILED ../tests/test_feature.py::test_custom_help_section_order_arguments_before_options
 FAILED ../tests/test_feature.py::test_custom_help_section_order_group_with_subcommands
 FAILED ../tests/test_feature.py::test_empty_list_help_section_order - TypeErr...
@@ -72,6 +73,5 @@ FAILED ../tests/test_feature.py::test_unknown_sections_ignored - TypeError: C...
 FAILED ../tests/test_feature.py::test_duplicate_sections_treated_as_unique - ...
 FAILED ../tests/test_feature.py::test_missing_sections_appended_at_end - Type...
 FAILED ../tests/test_feature.py::test_empty_command_sections - TypeError: Com...
-8 failed in 0.14s
-
-
+FAILED ../tests/test_feature.py::test_help_text_sections_and_case_insensitive_aliases
+8 failed, 2 passed in 0.14s

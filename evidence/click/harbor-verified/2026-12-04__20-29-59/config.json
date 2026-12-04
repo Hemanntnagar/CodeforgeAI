@@ -1,0 +1,10 @@
+{
+    "job_name": "2026-12-04__20-29-59",
+    "jobs_dir": "evidence/click/harbor-verified",
+    "n_concurrent_trials": 1,
+    "tasks": [
+        {
+            "path": "tasks/click/custom-help-section-ordering"
+        }
+    ]
+}
