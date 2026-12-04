@@ -1,0 +1,961 @@
+{
+  "repository": "click",
+  "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "max_regeneration_attempts": 3,
+  "max_ai_retries": 4,
+  "run_id": "51b0ab7d4f19460b8ce695b1f0dfd4cc",
+  "target": {
+    "easy": 2,
+    "medium": 2,
+    "hard": 1
+  },
+  "accepted_counts": {
+    "easy": 2,
+    "medium": 2,
+    "hard": 1
+  },
+  "unfilled_slots": [],
+  "novelty_scope": "Local commit and sampled Git history only. Semantic judgments require human review.",
+  "originals": [
+    {
+      "slot": 1,
+      "attempt": 0,
+      "feature": {
+        "title": "Custom Help Section Ordering",
+        "description": "Allow users to define a custom order for sections (e.g., 'Options', 'Arguments', 'Commands') in the generated help message, providing greater flexibility in presenting CLI documentation.",
+        "difficulty": "easy",
+        "category": "Help Formatting",
+        "motivation": "CLI tools often have specific needs for how their help messages are structured. By allowing customization of section order, developers can prioritize information most relevant to their users, improving discoverability and user experience for complex commands or groups.",
+        "target_files": [
+          "src/click/core.py",
+          "src/click/formatting.py"
+        ],
+        "acceptance_criteria": [
+          "A new `help_section_order` parameter (e.g., `list[str]`) is added to `click.Command` and `click.Group`.",
+          "When `help_section_order` is provided, the `HelpFormatter` renders sections in the specified order.",
+          "If `help_section_order` is not provided, the default section order (e.g., 'Usage', 'Options', 'Arguments', 'Commands') is maintained.",
+          "Sections not explicitly listed in `help_section_order` should still appear, appended to the end in their default relative order.",
+          "A test case demonstrates a command with options, arguments, and subcommands, verifying that the help output reflects a custom section order (e.g., Arguments before Options)."
+        ],
+        "edge_cases": [
+          "An empty list is provided for `help_section_order` (should revert to default order).",
+          "The list contains unknown section names (should be ignored, and other valid sections processed).",
+          "The list contains duplicate section names (should be treated as unique, first occurrence dictates order).",
+          "A command or group has no parameters or subcommands, so some sections are naturally empty (should not cause errors)."
+        ]
+      },
+      "verdict": {
+        "classification": "novel",
+        "confidence": 0.9,
+        "reason": "The proposal introduces a new parameter `help_section_order` to customize the rendering order of help sections in `click.Command` and `click.Group`. There are no existing features or prior proposals for custom section ordering in the provided evidence, making this a defensible and testable behavioral gap.",
+        "method": "semantic",
+        "evidence": [
+          {
+            "kind": "documentation",
+            "path": "docs/documentation.md",
+            "line": 1,
+            "excerpt": "# Help Pages\n\n```{currentmodule} click\n```\n\nClick makes it very easy to document your command line tools. For most things Click automatically generates help pages for you. By design the text is customizable, but the layout is not.\n\n## Help Texts\n\nCommands and options accept help arguments. For commands, the docstring of the function is automatically used if provided.\n\nSimple example:"
+          },
+          {
+            "kind": "documentation",
+            "path": "docs/why.md",
+            "line": 18,
+            "excerpt": "look to see if something else resonates with you.\n\nClick actually implements its own parsing of arguments and does not use `optparse` or `argparse` following the\n`optparse` parsing behavior. The reason it's not based on `argparse` is that `argparse` does not allow proper nesting of\ncommands by design and has some deficiencies when it comes to POSIX compliant argument handling.\n\nClick is designed to be fun and customizable but not overly flexible. For instance, the customizability of help pages is\nconstrained. This constraint is intentional because Click promises multiple Click instances will continue to function as\nintended when strung together.\n\nToo much customizability would break this promise.\n\nClick was written to support the [Flask](https://palletsprojects.com/p/flask/) microframework ecosystem because no tool"
+          },
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 1002,
+            "excerpt": "                            provided.  This option is disabled by default.\n                            If enabled this will add ``--help`` as argument\n                            if no arguments are passed\n    :param hidden: hide this command from help outputs.\n    :param deprecated: If ``True`` or non-empty string, issues a message\n                        indicating that the command is deprecated and highlights\n                        its deprecation in --help. The message can be customized\n                        by using a string as the value.\n\n    .. versionchanged:: 8.2\n        This is the base class for all commands, not ``BaseCommand``.\n        ``deprecated`` can be set to a string as well to customize the\n        deprecation message."
+          },
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 1329,
+            "excerpt": "                formatter.write_dl(opts)\n\n    def format_arguments(self, ctx: Context, formatter: HelpFormatter) -> None:\n        \"\"\"Writes all arguments into the formatter, if at least one is documented.\n\n        An argument with no help gets an empty description, the same way an option\n        with no help does. That keeps the section an exhaustive list of the\n        positional arguments, matching the usage line.\n        \"\"\"\n        args = [param for param in self.get_params(ctx) if isinstance(param, Argument)]\n\n        if any(arg.help is not None for arg in args):\n            with formatter.section(_(\"Positional arguments\")):"
+          },
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 1995,
+            "excerpt": "        return rv\n\n    def format_options(self, ctx: Context, formatter: HelpFormatter) -> None:\n        super().format_options(ctx, formatter)\n        self.format_commands(ctx, formatter)\n\n    def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:\n        \"\"\"Extra format methods for multi methods that adds all the commands\n        after the options.\n        \"\"\"\n        commands = []\n        for subcommand in self.list_commands(ctx):\n            cmd = self.get_command(ctx, subcommand)"
+          }
+        ]
+      }
+    },
+    {
+      "slot": 2,
+      "attempt": 0,
+      "feature": {
+        "title": "Environment Variable Prefix for Options",
+        "description": "Introduce a mechanism to define a common prefix for environment variables that Click options should recognize, in addition to the per-option `envvar` parameter.",
+        "difficulty": "easy",
+        "category": "Configuration",
+        "motivation": "Many applications use a consistent naming convention for their environment variables (e.g., `MYAPP_DEBUG`, `MYAPP_CONFIG_PATH`). This feature allows Click applications to easily integrate with such conventions without requiring `envvar='MYAPP_OPTION_NAME'` for every single option, reducing boilerplate and improving consistency.",
+        "target_files": [
+          "src/click/core.py",
+          "src/click/parser.py",
+          "src/click/decorators.py"
+        ],
+        "acceptance_criteria": [
+          "A new `envvar_prefix` parameter (e.g., `str`) is added to `click.Command` and `click.Group` (via `context_settings`).",
+          "If `envvar_prefix` is set, options without an explicit `envvar` parameter will attempt to read their value from an environment variable named `${ENVVAR_PREFIX}_${OPTION_NAME_UPPERCASE}`.",
+          "An option's explicit `envvar` parameter takes precedence over the `envvar_prefix` mechanism.",
+          "The `envvar_prefix` should be inherited by subcommands/subgroups unless explicitly overridden.",
+          "A test case verifies that an option `my_option` with `envvar_prefix='APP'` correctly reads `APP_MY_OPTION` from the environment."
+        ],
+        "edge_cases": [
+          "An empty string is provided for `envvar_prefix` (should effectively disable the prefix for that context).",
+          "The `envvar_prefix` contains characters that are invalid for environment variable names (should be normalized or raise an error during command definition).",
+          "An option has `envvar=None` (should not use any environment variable, including prefixed ones).",
+          "Nested commands where the parent defines a prefix and a child overrides or clears it."
+        ]
+      },
+      "verdict": {
+        "classification": "duplicate",
+        "confidence": 0.99,
+        "reason": "Click already derives option environment names from auto_envvar_prefix, honors explicit envvars first, and derives child prefixes from the parent. Minor opt-out and normalization differences do not justify the proposed new API.",
+        "method": "deterministic",
+        "evidence": [
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 3737,
+            "excerpt": "        :python:`{ctx.auto_envvar_prefix}_{self.name.upper()}` template.\n\n        :meta private:\n        \"\"\"\n        rv = super().resolve_envvar_value(ctx)\n\n        if rv is not None:\n            return rv\n\n        if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:\n            envvar = f\"{ctx.auto_envvar_prefix}_{self.name.upper()}\"\n            rv = os.environ.get(envvar)\n\n            if rv:\n                return rv\n\n        return None\n\n    def value_from_envvar(self, ctx: Context) -> t.Any:\n        \"\"\"For :class:`Option`, this method processes the raw environment variable\n        string the same way as :func:`Parameter.value_from_envvar` does."
+          },
+          {
+            "kind": "documentation",
+            "path": "docs/commands-and-groups.md",
+            "line": 288,
+            "excerpt": "        greet(auto_envvar_prefix='GREETER')\n\nAnd from the command line:\n\n.. click:run::\n\n    invoke(greet, env={'GREETER_USERNAME': 'john'},\n           auto_envvar_prefix='GREETER')\n```\n\nWhen using `auto_envvar_prefix` with command groups, the command name\nneeds to be included in the environment variable, between the prefix and\nthe parameter name, *i.e.* `PREFIX_COMMAND_VARIABLE`. If you have a\nsubcommand called `run-server` taking an option called `host` and\nthe prefix is `WEB`, then the variable is `WEB_RUN_SERVER_HOST`.\n\n```{eval-rst}\n.. click:example::\n\n   @click.group()\n   @click.option('--debug/--no-debug')"
+          },
+          {
+            "kind": "test",
+            "path": "tests/test_options.py",
+            "line": 970,
+            "excerpt": "    assert not result.exception\n    assert result.output == \"foo|bar\\n\"\n\n    @click.command()\n    @click.option(\"--arg\", nargs=2, multiple=True)\n    def cmd(arg):\n        for item in arg:\n            click.echo(\"|\".join(item))\n\n    result = runner.invoke(\n        cmd, [], auto_envvar_prefix=\"TEST\", env={\"TEST_ARG\": \"x 1 y 2\"}\n    )\n    assert not result.exception\n    assert result.output == \"x|1\\ny|2\\n\"\n\n\ndef test_show_envvar(runner):\n    @click.command()\n    @click.option(\"--arg1\", envvar=\"ARG1\", show_envvar=True)\n    def cmd(arg):\n        pass"
+          }
+        ]
+      }
+    },
+    {
+      "slot": 3,
+      "attempt": 0,
+      "feature": {
+        "title": "Interactive Command Selection for Groups",
+        "description": "Enhance `click.Group` to offer an interactive prompt for selecting a subcommand when no command is provided or when an ambiguous prefix is entered, improving discoverability for CLIs with many subcommands.",
+        "difficulty": "medium",
+        "category": "User Experience",
+        "motivation": "For CLIs with a large number of subcommands, remembering exact names can be difficult. An interactive selection mechanism, similar to fuzzy finders, can significantly improve the user experience by guiding them to the correct command, reducing errors and the need to constantly refer to help documentation.",
+        "target_files": [
+          "src/click/core.py",
+          "src/click/termui.py",
+          "src/click/decorators.py"
+        ],
+        "acceptance_criteria": [
+          "A new `interactive_selection` parameter (e.g., `bool`) is added to `click.Group`.",
+          "If `interactive_selection=True` and no subcommand is provided, Click presents a numbered list of available (non-hidden) subcommands and prompts the user to select one by number or name.",
+          "If `interactive_selection=True` and an ambiguous prefix is provided (e.g., `mycli d` matches `deploy` and `delete`), Click presents the matching subcommands and prompts for clarification.",
+          "User input in the interactive prompt should be validated against available commands.",
+          "Pressing Ctrl+C during the interactive prompt should raise `click.Abort`.",
+          "If the terminal is not interactive (e.g., piped input), the interactive selection should gracefully fall back to standard error reporting (e.g., `Error: Missing command.`).",
+          "A test case verifies that invoking a group without a subcommand (and `interactive_selection=True`) leads to an interactive prompt and successful execution upon selection."
+        ],
+        "edge_cases": [
+          "A group with no subcommands (should immediately raise `MissingCommand` or similar error).",
+          "A group with only one subcommand (should it still prompt or just execute it? Prefer direct execution for simplicity).",
+          "Hidden subcommands should not appear in the interactive selection list.",
+          "User enters invalid input (non-number, out-of-range number, non-matching name) at the prompt (should re-prompt with an error message).",
+          "Interactive selection in a non-TTY environment (e.g., `echo | mycli group`)."
+        ]
+      },
+      "verdict": {
+        "classification": "novel",
+        "confidence": 0.9,
+        "reason": "The proposal introduces an interactive command selection mechanism for click.Group when no subcommand is given or an ambiguous prefix is entered. Reviewing the existing codebase and previous proposals, there is no prior feature or proposal addressing interactive group/subcommand selection. Evidence 1 notes that click embeds no line editor of its own, but interactive prompt features do exist for options (Evidence 11, 12), and group command lookup helpers like _complete_visible_commands exist in src/click/core.py (Evidence 26). Thus, this represents a defensible and testable behavioral gap.",
+        "method": "semantic",
+        "evidence": [
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 3236,
+            "excerpt": "\n        Returns ``(is_flag, flag_needs_value)``, where ``_flag_needs_value`` tells the\n        parser that the value of this option can be omitted: the option then prompts for\n        a value if ``prompt`` is set, and otherwise uses its flag value. The parser uses\n        it to decide whether to treat the next CLI token as the option's value or as a\n        new option. If ``prompt`` is enabled with ``prompt_required=False``, it opens\n        the door for an interactive value, hence the initial condition.\n        \"\"\"\n        needs_value = self.prompt is not None and not self.prompt_required\n\n        if is_flag is None:\n            # Implicitly a flag because flag_value was set.\n            if flag_value is not UNSET:"
+          },
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 3800,
+            "excerpt": "\n        return rv\n\n    def consume_value(\n        self, ctx: Context, opts: cabc.Mapping[str, Parameter]\n    ) -> tuple[t.Any, ParameterSource]:\n        \"\"\"For :class:`Option`, the value can be collected from an interactive prompt\n        if the option is a flag that needs a value (and the :attr:`prompt` property is\n        set).\n\n        Additionally, this method handles flag option that are activated without a\n        value, in which case the :attr:`flag_value` is returned.\n"
+          },
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 1,
+            "excerpt": "from __future__ import annotations\n\nimport collections.abc as cabc\nimport enum\nimport errno\nimport inspect\nimport os\nimport sys\nimport typing as t\nfrom abc import ABC\nfrom abc import abstractmethod\nfrom collections import abc\nfrom collections import Counter\nfrom contextlib import AbstractContextManager\nfrom contextlib import contextmanager\nfrom contextlib import ExitStack\nfrom functools import update_wrapper\nfrom gettext import gettext as _\nfrom gettext import ngettext\nfrom itertools import repeat\nfrom types import FrameType\nfrom types import TracebackType\n\nfrom . import types\nfrom ._utils import FLAG_NEEDS_VALUE\nfrom ._utils import UNSET\nfrom .exceptions import Abort\nfrom .exceptions import BadParameter\nfrom .exceptions import ClickException\nfrom .exceptions import Exit\nfrom .exceptions import MissingParameter\nfrom .exceptions import NoArgsIsHelpError\nfrom .exceptions import NoSuchCommand\nfrom .exceptions import UsageError\nfrom .formatting import HelpFormatter\nfrom .formatting import join_options\nfrom .globals import pop_context\nfrom .globals import push_context\nfrom .parser import _OptionParser\nfrom .parser import _split_opt\nfrom .termui import confirm\nfrom .termui import prompt\nfrom .termui import style\nfrom .utils import _detect_program_name\nfrom .utils import _expand_args\nfrom .utils import _make_default_short_help\nfrom .utils import _PacifyFlushWrapper\nfrom .utils import echo\nfrom .utils import make_str\n\nif t.TYPE_CHECKING:\n    from .shell_completion import CompletionItem\n\nF = t.TypeVar(\"F\", bound=\"t.Callable[..., t.Any]\")\nV = t.TypeVar(\"V\")\n\n# Reserved storage name of the automatic help option. No user parameter is\n# expected to claim it.\n_HELP_OPTION_STORAGE_NAME = \"_click_default_help\"\n\n\ndef _complete_visible_commands(\n    ctx: Context, incomplete: str\n) -> cabc.Iterator[tuple[str, Command]]:\n    \"\"\"List all the subcommands of a group that start with the\n    incomplete value and aren't hidden.\n\n    :param ctx: Invocation context for the group.\n    :param incomplete: Value being completed. May be empty.\n    \"\"\"\n    multi = t.cast(Group, ctx.command)\n\n    for name in multi.list_commands(ctx):\n        if name.startswith(incomplete):\n            command = multi.get_command(ctx, name)\n\n            if command is not None and not command.hidden:\n                yield name, command\n\n"
+          }
+        ]
+      }
+    },
+    {
+      "slot": 4,
+      "attempt": 0,
+      "feature": {
+        "title": "Custom ParamType for Environment Variable Parsing",
+        "description": "Allow `click.ParamType` subclasses to define a dedicated method for parsing values originating from environment variables, distinct from command-line argument parsing.",
+        "difficulty": "medium",
+        "category": "Parameter Types",
+        "motivation": "The string representation and parsing rules for a value might differ significantly depending on whether it comes from a command-line argument or an environment variable. For instance, a list of paths might be space-separated on the command line but colon-separated in an environment variable (`os.pathsep`). This feature provides a clean way for custom types to handle these distinctions, improving robustness and flexibility.",
+        "target_files": [
+          "src/click/types.py",
+          "src/click/core.py",
+          "src/click/parser.py"
+        ],
+        "acceptance_criteria": [
+          "A new method, `convert_envvar(self, value: str, param: Parameter | None, ctx: Context | None) -> _ValueT_co`, is added to the `click.ParamType` base class.",
+          "The default implementation of `convert_envvar` calls the existing `convert` method.",
+          "When a parameter's value is sourced from an environment variable, the `convert_envvar` method of its `ParamType` is called.",
+          "When a parameter's value is sourced from the command line, the `convert` method is called as usual.",
+          "A custom `ParamType` subclass can override `convert_envvar` to implement specific environment variable parsing logic (e.g., using `os.pathsep` for splitting a list of paths).",
+          "A test case demonstrates a custom type with differing `convert` and `convert_envvar` logic, verifying that the correct method is invoked based on the source of the input."
+        ],
+        "edge_cases": [
+          "The `envvar_list_splitter` is also defined for the type (the `convert_envvar` method should receive the raw environment variable string, and the type is responsible for splitting if needed).",
+          "The environment variable is empty or unset (should be handled by the type, potentially returning `None` or raising `BadParameter`).",
+          "Type conversion failures within `convert_envvar` (should raise `BadParameter` with appropriate message).",
+          "Interaction with `default` values when an environment variable is present but invalid."
+        ]
+      },
+      "verdict": {
+        "classification": "novel",
+        "confidence": 0.95,
+        "reason": "The proposal introduces a novel behavioral capability to allow `click.ParamType` subclasses to define a dedicated `convert_envvar` method distinct from command-line argument parsing, addressing a clear behavioral gap where values from environment variables (like colon-separated paths using `os.pathsep`) need separate parsing logic from command-line arguments. This is supported by current type and parameter implementations in src/click/types.py and src/click/core.py.",
+        "method": "semantic",
+        "evidence": [
+          {
+            "kind": "source",
+            "path": "src/click/types.py",
+            "line": 59,
+            "excerpt": "\nclass ParamTypeInfoDict(t.TypedDict):\n    param_type: str\n    name: str\n\n\nclass ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC):\n    \"\"\"Represents the type of a parameter. Validates and converts values\n    from the command line or Python into the correct type.\n\n    To implement a custom type, subclass and implement at least the\n    following:\n"
+          },
+          {
+            "kind": "source",
+            "path": "src/click/types.py",
+            "line": 1,
+            "excerpt": "from __future__ import annotations\n\nimport abc\nimport collections.abc as cabc\nimport enum\nimport os\nimport stat\nimport sys\nimport typing as t\nimport uuid\nfrom datetime import datetime\nfrom gettext import gettext as _\nfrom gettext import ngettext\n\nfrom ._compat import _get_argv_encoding\nfrom ._compat import open_stream\nfrom .exceptions import BadParameter\nfrom .utils import _LazyFile\nfrom .utils import _safecall\nfrom .utils import format_filename\n\nif t.TYPE_CHECKING:\n    import typing_extensions as te\n\n    from .core import Context\n    from .core import Parameter\n    from .shell_completion import CompletionItem\n\n_ValueT = t.TypeVar(\"_ValueT\")\n_ValueT_contra = t.TypeVar(\"_ValueT_contra\", contravariant=True)\n_ValueT_co = t.TypeVar(\"_ValueT_co\", covariant=True)\n\n# The input type parameter of ParamType defaults to Any. TypeVar defaults\n# (PEP 696) landed in typing on Python 3.13, so type checkers get the\n# default from typing_extensions, which is never imported at runtime. On\n# older Pythons the runtime TypeVar carries no default;\n# ParamType.__class_getitem__ fills in the omitted parameter instead.\nif t.TYPE_CHECKING:\n    _InputT_contra = te.TypeVar(\"_InputT_contra\", contravariant=True, default=t.Any)\nelif sys.version_info >= (3, 13):\n    _InputT_contra = t.TypeVar(\"_InputT_contra\", contravariant=True, default=t.Any)\nelse:\n    _InputT_contra = t.TypeVar(\"_InputT_contra\", contravariant=True)\n\n_FloatValueT = t.TypeVar(\"_FloatValueT\", bound=float)\n_FloatValueT_co = t.TypeVar(\"_FloatValueT_co\", bound=float, covariant=True)\n\nif t.TYPE_CHECKING:\n    _PathT_co = te.TypeVar(\n        \"_PathT_co\", covariant=True, default=\"str | bytes | os.PathLike[str]\"\n    )\nelif sys.version_info >= (3, 13):\n    _PathT_co = t.TypeVar(\n        \"_PathT_co\", covariant=True, default=str | bytes | os.PathLike[str]\n    )\nelse:\n    _PathT_co = t.TypeVar(\"_PathT_co\", covariant=True)\n\n\nclass ParamTypeInfoDict(t.TypedDict):\n    param_type: str\n    name: str\n\n\nclass ParamType(t.Generic[_ValueT_co, _InputT_contra], abc.ABC):\n    \"\"\"Represents the type of a parameter. Validates and converts values\n    from the command line or Python into the correct type.\n\n    To implement a custom type, subclass and implement at least the\n    following:\n\n    -   The :attr:`name` class attribute must be set.\n    -   Calling an instance of the type with ``None`` must return\n        ``None``. This is already implemente"
+          }
+        ]
+      }
+    },
+    {
+      "slot": 5,
+      "attempt": 0,
+      "feature": {
+        "title": "Pluggable Command/Group Discovery for Groups",
+        "description": "Enable `click.Group` to dynamically discover and register subcommands and subgroups from specified Python module paths or entry points, rather than requiring explicit decorator registration.",
+        "difficulty": "hard",
+        "category": "Extensibility",
+        "motivation": "For large, modular CLI applications, explicitly registering every subcommand can become cumbersome. Dynamic discovery allows developers to organize commands into separate modules or packages, which are then automatically loaded by a parent group. This promotes better code organization, reduces boilerplate, and facilitates plugin-like architectures for CLIs.",
+        "target_files": [
+          "src/click/core.py",
+          "src/click/decorators.py",
+          "src/click/__init__.py"
+        ],
+        "acceptance_criteria": [
+          "A new `discovery_paths` parameter (e.g., `list[str]`) is added to `click.Group` (via `context_settings` or directly). Each string in the list represents a Python module path (e.g., `my_app.commands`).",
+          "When `Group.list_commands()` or `Group.get_command()` is called, it iterates through `discovery_paths`, imports the modules, and identifies `click.Command` or `click.Group` instances within them.",
+          "Discovered commands/groups are registered and behave identically to explicitly decorated ones (e.g., help messages, invocation, parameter parsing).",
+          "A caching mechanism is implemented to avoid re-scanning/re-importing modules on every command lookup.",
+          "Error handling is robust for unimportable modules, modules without Click commands, or naming conflicts.",
+          "A test suite demonstrates a group discovering commands from a separate module, including nested groups and commands with options/arguments."
+        ],
+        "edge_cases": [
+          "No commands or groups are found in the specified `discovery_paths`.",
+          "Duplicate command names are found across different discovery paths or between discovered and explicitly registered commands (explicitly registered should take precedence, or raise an error).",
+          "Modules in `discovery_paths` contain non-Click objects or raise import errors (should be caught and reported gracefully without crashing the CLI).",
+          "Performance implications for a large number of discovery paths or modules with many objects (caching is crucial).",
+          "Interaction with `CommandCollection`: `discovery_paths` should be an alternative or complementary mechanism.",
+          "How to handle `lazy=True` for discovered commands to avoid eager imports.",
+          "Security considerations: importing arbitrary code from paths should be clearly documented as a potential risk."
+        ]
+      },
+      "verdict": {
+        "classification": "needs_refinement",
+        "confidence": null,
+        "reason": "Model assessment lacked valid supporting evidence or sufficient confidence.",
+        "method": "semantic",
+        "evidence": [
+          {
+            "kind": "documentation",
+            "path": "docs/extending-click.md",
+            "line": 14,
+            "excerpt": "(custom-groups)=\n\n## Custom Groups\n\nYou can customize the behavior of a group beyond the arguments it accepts by subclassing {class}`click.Group`.\n\nThe most common methods to override are {meth}`~click.Group.get_command` and {meth}`~click.Group.list_commands`.\n\nThe following example implements a basic plugin system that loads commands from Python files in a folder. The command is\nlazily loaded to avoid slow startup.\n\n```python\nimport importlib.util"
+          },
+          {
+            "kind": "documentation",
+            "path": "docs/complex.md",
+            "line": 220,
+            "excerpt": "```\n\n## Lazily Loading Subcommands\n\nLarge CLIs and CLIs with slow imports may benefit from deferring the loading of\nsubcommands. The interfaces which support this mode of use are\n{meth}`Group.list_commands` and {meth}`Group.get_command`. A custom\n{class}`Group` subclass can implement a lazy loader by storing extra data such\nthat {meth}`Group.get_command` is responsible for running imports.\n\nSince the primary case for this is a {class}`Group` which loads its subcommands lazily,\nthe following example shows a lazy-group implementation.\n"
+          },
+          {
+            "kind": "documentation",
+            "path": "docs/extending-click.md",
+            "line": 73,
+            "excerpt": "## Command Aliases\n\nMany tools support aliases for commands. For example, you can configure `git` to accept `git ci` as alias for\n`git commit`. Other tools also support auto-discovery for aliases by automatically shortening them.\n\nIt's possible to customize {class}`Group` to provide this functionality. As explained in {ref}`custom-groups`, a group\nprovides two methods: {meth}`~Group.list_commands` and {meth}`~Group.get_command`. In this particular case, you only\nneed to override the latter as you generally don't want to enumerate the aliases on the help page in order to avoid\nconfusion.\n\nThe following example implements a subclass of {class}`Group` that accepts a prefix for a command. If there was a\ncommand called `push`, it would accept `pus` as an alias (so long as it was unique):\n"
+          },
+          {
+            "kind": "documentation",
+            "path": "docs/extending-click.md",
+            "line": 91,
+            "excerpt": "            rv = super().get_command(ctx, cmd_name)\n\n            if rv is not None:\n                return rv\n\n            matches = [\n                x for x in self.list_commands(ctx)\n                if x.startswith(cmd_name)\n            ]\n\n            if not matches:\n                return None\n"
+          },
+          {
+            "kind": "documentation",
+            "path": "CHANGES.md",
+            "line": 1674,
+            "excerpt": "- Introduced {exc}`BadParameter` which can be used to easily perform\n  custom validation with the same error messages as in the type\n  system.\n- Added {func}`progressbar`; a function to show progress bars.\n- Added {func}`get_app_dir`; a function to calculate the home folder\n  for configs.\n- Added transparent handling for ANSI codes into the {func}`echo`\n  function through `colorama`.\n- Added {func}`clear` function.\n- Breaking change: parameter callbacks now get the parameter object\n  passed as second argument. There is legacy support for old callbacks\n  which will warn but still execute the script.\n- Added {func}`style`, {func}`unstyle` and {func}`secho` for ANSI"
+          },
+          {
+            "kind": "api",
+            "path": "src/click/__init__.py",
+            "line": 34,
+            "excerpt": "from .exceptions import ClickException as ClickException\nfrom .exceptions import FileError as FileError\nfrom .exceptions import MissingParameter as MissingParameter\nfrom .exceptions import NoSuchCommand as NoSuchCommand\nfrom .exceptions import NoSuchOption as NoSuchOption\nfrom .exceptions import UsageError as UsageError\nfrom .formatting import HelpFormatter as HelpFormatter\nfrom .formatting import wrap_text as wrap_text\nfrom .globals import get_current_context as get_current_context\nfrom .termui import clear as clear\nfrom .termui import confirm as confirm\nfrom .termui import echo_via_pager as echo_via_pager\nfrom .termui import edit as edit"
+          },
+          {
+            "kind": "api",
+            "path": "src/click/__init__.py",
+            "line": 65,
+            "excerpt": "from .types import Path as Path\nfrom .types import STRING as STRING\nfrom .types import Tuple as Tuple\nfrom .types import UNPROCESSED as UNPROCESSED\nfrom .types import UUID as UUID\nfrom .utils import echo as echo\nfrom .utils import format_filename as format_filename\nfrom .utils import get_app_dir as get_app_dir\nfrom .utils import open_file as open_file\n\n\ndef __getattr__(name: str) -> object:\n    import warnings"
+          },
+          {
+            "kind": "api",
+            "path": "src/click/__init__.py",
+            "line": 13,
+            "excerpt": "from .core import Context as Context\nfrom .core import Group as Group\nfrom .core import Option as Option\nfrom .core import Parameter as Parameter\nfrom .core import ParameterSource as ParameterSource\nfrom .decorators import argument as argument\nfrom .decorators import command as command\nfrom .decorators import confirmation_option as confirmation_option\nfrom .decorators import custom_version_option as custom_version_option\nfrom .decorators import group as group\nfrom .decorators import help_option as help_option\nfrom .decorators import make_pass_decorator as make_pass_decorator\nfrom .decorators import option as option"
+          },
+          {
+            "kind": "api",
+            "path": "src/click/__init__.py",
+            "line": 1,
+            "excerpt": "\"\"\"\nClick is a simple Python module inspired by the stdlib optparse to make\nwriting command line scripts fun. Unlike other modules, it's based\naround a simple API that does not come with too much magic and is\ncomposable.\n\"\"\"\n\nfrom __future__ import annotations\n"
+          },
+          {
+            "kind": "api",
+            "path": "src/click/__init__.py",
+            "line": 78,
+            "excerpt": "\n    if name == \"BaseCommand\":\n        from .core import _BaseCommand\n\n        warnings.warn(\n            \"'BaseCommand' is deprecated and will be removed in Click 9.0. Use\"\n            \" 'Command' instead.\",\n            DeprecationWarning,\n            stacklevel=2,\n        )\n        return _BaseCommand\n\n    if name == \"MultiCommand\":"
+          },
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 67,
+            "excerpt": "\n    :param ctx: Invocation context for the group.\n    :param incomplete: Value being completed. May be empty.\n    \"\"\"\n    multi = t.cast(Group, ctx.command)\n\n    for name in multi.list_commands(ctx):\n        if name.startswith(incomplete):\n            command = multi.get_command(ctx, name)\n\n            if command is not None and not command.hidden:\n                yield name, command\n"
+          },
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 1806,
+            "excerpt": "                    )\n\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n        info_dict = super().to_info_dict(ctx)\n        commands = {}\n\n        for name in self.list_commands(ctx):\n            command = self.get_command(ctx, name)\n\n            if command is None:\n                continue\n\n            sub_ctx = ctx._make_sub_context(command)"
+          },
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 2000,
+            "excerpt": "\n    def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:\n        \"\"\"Extra format methods for multi methods that adds all the commands\n        after the options.\n        \"\"\"\n        commands = []\n        for subcommand in self.list_commands(ctx):\n            cmd = self.get_command(ctx, subcommand)\n            # What is this, the tool lied about a command.  Ignore it\n            if cmd is None:\n                continue\n            if cmd.hidden:\n                continue"
+          },
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 1374,
+            "excerpt": "        :param extra: extra keyword arguments forwarded to the context\n                      constructor.\n\n        .. versionchanged:: 8.0\n            Added the :attr:`context_class` attribute.\n        \"\"\"\n        for key, value in self.context_settings.items():\n            if key not in extra:\n                extra[key] = value\n\n        ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)\n\n        with ctx.scope(cleanup=False):"
+          },
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 885,
+            "excerpt": "        self, callback: Command | t.Callable[..., V], /, *args: t.Any, **kwargs: t.Any\n    ) -> t.Any | V:\n        \"\"\"Invokes a command callback in exactly the way it expects.  There\n        are two ways to invoke this method:\n\n        1.  the first argument can be a callback and all other arguments and\n            keyword arguments are forwarded directly to the function.\n        2.  the first argument is a click command object.  In that case all\n            arguments are forwarded as well but proper click parameters\n            (options and click arguments) must be keyword arguments and Click\n            will fill in defaults.\n\n        .. versionchanged:: 8.0"
+          },
+          {
+            "kind": "test",
+            "path": "tests/typing/typing_aliased_group.py",
+            "line": 9,
+            "excerpt": "\nclass AliasedGroup(click.Group):\n    def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command | None:\n        rv = click.Group.get_command(self, ctx, cmd_name)\n        if rv is not None:\n            return rv\n        matches = [x for x in self.list_commands(ctx) if x.startswith(cmd_name)]\n        if not matches:\n            return None\n        elif len(matches) == 1:\n            return click.Group.get_command(self, ctx, matches[0])\n        ctx.fail(f\"Too many matches: {', '.join(sorted(matches))}\")\n"
+          },
+          {
+            "kind": "test",
+            "path": "tests/test_termui.py",
+            "line": 1518,
+            "excerpt": "\nOn invalid input, Click will output an error message and re-prompt the user.\n\"\"\"\n\nBOOLEAN_FLAG_PROMPT_CASES = [\n    ###\n    ### Test cases with prompt=True explicitly enabled for the flag.\n    ###\n    # Prompt is allowed and the flag has no default, so it prompts.\n    ({\"prompt\": True}, [], \"[y/N]\", \"y\", True),\n    ({\"prompt\": True}, [], \"[y/N]\", \"n\", False),\n    # Empty input default to False.\n    ({\"prompt\": True}, [], \"[y/N]\", \"\", False),"
+          },
+          {
+            "kind": "test",
+            "path": "tests/test_termui.py",
+            "line": 1542,
+            "excerpt": "    ({\"prompt\": True, \"default\": None}, [], \"[y/n]\", \"n\", False),\n    # Random string default is treated as a truthy value, so it prompts with [Y/n].\n    ({\"prompt\": True, \"default\": \"foo\"}, [], \"[Y/n]\", \"\", True),\n    ({\"prompt\": True, \"default\": \"foo\"}, [], \"[Y/n]\", \"y\", True),\n    ({\"prompt\": True, \"default\": \"foo\"}, [], \"[Y/n]\", \"n\", False),\n    ###\n    ### Test cases with required=True explicitly enabled for the flag.\n    ###\n    # A required flag just raises an error unless a default is set.\n    ({\"required\": True}, [], None, None, MissingParameter),\n    ({\"required\": True, \"default\": True}, [], None, None, True),\n    ({\"required\": True, \"default\": False}, [], None, None, False),\n    ({\"required\": True, \"default\": None}, [], None, None, None),"
+          },
+          {
+            "kind": "test",
+            "path": "tests/test_termui.py",
+            "line": 1582,
+            "excerpt": "    ({\"required\": True, \"default\": \"foo\"}, [\"--flag\"], None, None, True),\n    ({\"required\": True, \"default\": \"foo\"}, [\"--no-flag\"], None, None, False),\n]\n\nFLAG_VALUE_PROMPT_CASES = [\n    ###\n    ### Test cases with prompt=True explicitly enabled for the flag.\n    ###\n    # Prompt is allowed and the flag has no default, so it prompts.\n    # But the flag_value is not set, so it defaults to a string.\n    ({\"prompt\": True}, [], \"\", \"\", REPEAT),\n    ({\"prompt\": True}, [], \"\", \"y\", \"y\"),\n    ({\"prompt\": True}, [], \"\", \"n\", \"n\"),"
+          },
+          {
+            "kind": "test",
+            "path": "tests/test_abort_interrupt.py",
+            "line": 1,
+            "excerpt": "\"\"\"A second Ctrl-C while ``Command.main()`` reported an abort or an error used to escape\nas an unhandled traceback: the message and the exit both ran in ``except`` clauses,\noutside every ``try`` that caught ``KeyboardInterrupt``.\n\nThe fix holds one policy, the one the pager already follows: a late interrupt must not\nreplace the intended outcome. In standalone mode the collected exit code wins, for\naborts, errors and success alike, and the message is best effort. Without standalone\nmode the interrupt propagates to the caller. Two settled contracts stay in place: the\nfirst interrupt reaches a non-standalone caller as ``Abort``, and the ``Aborted!``\nmessage stays as it is. A program that wants another message runs with\n``standalone_mode=False`` and prints its own.\n\"\"\"\n"
+          },
+          {
+            "kind": "history",
+            "path": "e38188e9e205005d5af5f9e59df51904c984586a",
+            "line": null,
+            "excerpt": "Drop support for Python 3.10 (#3920)"
+          },
+          {
+            "kind": "history",
+            "path": "a2b9b2f29580aa253fdbc210718f047a1e98b916",
+            "line": null,
+            "excerpt": "Drop support for Python 3.10"
+          },
+          {
+            "kind": "history",
+            "path": "fdb65f4809719580436acb067410cec64433e5de",
+            "line": null,
+            "excerpt": "Add `context_settings` parameter to `CliRunner.invoke` (#3896)"
+          },
+          {
+            "kind": "history",
+            "path": "90a2973f85fffc4d8a20effb2bcdff3f394c5e62",
+            "line": null,
+            "excerpt": "Add `context_settings` parameter to `CliRunner.invoke`"
+          },
+          {
+            "kind": "history",
+            "path": "16da191cb11639a6386178303c1d6ceaa1967bad",
+            "line": null,
+            "excerpt": "Add a standalone application guide for Nuitka (#3897)"
+          },
+          {
+            "kind": "source",
+            "path": "src/click/core.py",
+            "line": 1,
+            "excerpt": "from __future__ import annotations\n\nimport collections.abc as cabc\nimport enum\nimport errno\nimport inspect\nimport os\nimport sys\nimport typing as t\nfrom abc import ABC\nfrom abc import abstractmethod\nfrom collections import abc\nfrom collections import Counter\nfrom contextlib import AbstractContextManager\nfrom contextlib import contextmanager\nfrom contextlib import ExitStack\nfrom functools import update_wrapper\nfrom gettext import gettext as _\nfrom gettext import ngettext\nfrom itertools import repeat\nfrom types import FrameType\nfrom types import TracebackType\n\nfrom . import types\nfrom ._utils import FLAG_NEEDS_VALUE\nfrom ._utils import UNSET\nfrom .exceptions import Abort\nfrom .exceptions import BadParameter\nfrom .exceptions import ClickException\nfrom .exceptions import Exit\nfrom .exceptions import MissingParameter\nfrom .exceptions import NoArgsIsHelpError\nfrom .exceptions import NoSuchCommand\nfrom .exceptions import UsageError\nfrom .formatting import HelpFormatter\nfrom .formatting import join_options\nfrom .globals import pop_context\nfrom .globals import push_context\nfrom .parser import _OptionParser\nfrom .parser import _split_opt\nfrom .termui import confirm\nfrom .termui import prompt\nfrom .termui import style\nfrom .utils import _detect_program_name\nfrom .utils import _expand_args\nfrom .utils import _make_default_short_help\nfrom .utils import _PacifyFlushWrapper\nfrom .utils import echo\nfrom .utils import make_str\n\nif t.TYPE_CHECKING:\n    from .shell_completion import CompletionItem\n\nF = t.TypeVar(\"F\", bound=\"t.Callable[..., t.Any]\")\nV = t.TypeVar(\"V\")\n\n# Reserved storage name of the automatic help option. No user parameter is\n# expected to claim it.\n_HELP_OPTION_STORAGE_NAME = \"_click_default_help\"\n\n\ndef _complete_visible_commands(\n    ctx: Context, incomplete: str\n) -> cabc.Iterator[tuple[str, Command]]:\n    \"\"\"List all the subcommands of a group that start with the\n    incomplete value and aren't hidden.\n\n    :param ctx: Invocation context for the group.\n    :param incomplete: Value being completed. May be empty.\n    \"\"\"\n    multi = t.cast(Group, ctx.command)\n\n    for name in multi.list_commands(ctx):\n        if name.startswith(incomplete):\n            command = multi.get_command(ctx, name)\n\n            if command is not None and not command.hidden:\n                yield name, command\n\n"
+          },
+          {
+            "kind": "api",
+            "path": "src/click/__init__.py",
+            "line": 1,
+            "excerpt": "\"\"\"\nClick is a simple Python module inspired by the stdlib optparse to make\nwriting command line scripts fun. Unlike other modules, it's based\naround a simple API that does not come with too much magic and is\ncomposable.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom .core import Argument as Argument\nfrom .core import Command as Command\nfrom .core import CommandCollection as CommandCollection\nfrom .core import Context as Context\nfrom .core import Group as Group\nfrom .core import Option as Option\nfrom .core import Parameter as Parameter\nfrom .core import ParameterSource as ParameterSource\nfrom .decorators import argument as argument\nfrom .decorators import command as command\nfrom .decorators import confirmation_option as confirmation_option\nfrom .decorators import custom_version_option as custom_version_option\nfrom .decorators import group as group\nfrom .decorators import help_option as help_option\nfrom .decorators import make_pass_decorator as make_pass_decorator\nfrom .decorators import option as option\nfrom .decorators import pass_context as pass_context\nfrom .decorators import pass_obj as pass_obj\nfrom .decorators import password_option as password_option\nfrom .decorators import version_option as version_option\nfrom .exceptions import Abort as Abort\nfrom .exceptions import BadArgumentUsage as BadArgumentUsage\nfrom .exceptions import BadOptionUsage as BadOptionUsage\nfrom .exceptions import BadParameter as BadParameter\nfrom .exceptions import ClickException as ClickException\nfrom .exceptions import FileError as FileError\nfrom .exceptions import MissingParameter as MissingParameter\nfrom .exceptions import NoSuchCommand as NoSuchCommand\nfrom .exceptions import NoSuchOption as NoSuchOption\nfrom .exceptions import UsageError as UsageError\nfrom .formatting import HelpFormatter as HelpFormatter\nfrom .formatting import wrap_text as wrap_text\nfrom .globals import get_current_context as get_current_context\nfrom .termui import clear as clear\nfrom .termui import confirm as confirm\nfrom .termui import echo_via_pager as echo_via_pager\nfrom .termui import edit as edit\nfrom .termui import get_pager_file as get_pager_file\nfrom .termui import getchar as getchar\nfrom .termui import launch as launch\nfrom .termui import pause as pause\nfrom .termui import progressbar as progressbar\nfrom .termui import prompt as prompt\nfrom .termui import secho as secho\nfrom .termui import style a"
+          },
+          {
+            "kind": "api",
+            "path": "examples/complex/complex/commands/__init__.py",
+            "line": 1,
+            "excerpt": ""
+          }
+        ]
+      }
+    }
+  ],
+  "replacements": [
+    {
+      "slot": 2,
+      "attempt": 1,
+      "trigger": {
+        "slot": 2,
+        "attempt": 0,
+        "feature": {
+          "title": "Environment Variable Prefix for Options",
+          "description": "Introduce a mechanism to define a common prefix for environment variables that Click options should recognize, in addition to the per-option `envvar` parameter.",
+          "difficulty": "easy",
+          "category": "Configuration",
+          "motivation": "Many applications use a consistent naming convention for their environment variables (e.g., `MYAPP_DEBUG`, `MYAPP_CONFIG_PATH`). This feature allows Click applications to easily integrate with such conventions without requiring `envvar='MYAPP_OPTION_NAME'` for every single option, reducing boilerplate and improving consistency.",
+          "target_files": [
+            "src/click/core.py",
+            "src/click/parser.py",
+            "src/click/decorators.py"
+          ],
+          "acceptance_criteria": [
+            "A new `envvar_prefix` parameter (e.g., `str`) is added to `click.Command` and `click.Group` (via `context_settings`).",
+            "If `envvar_prefix` is set, options without an explicit `envvar` parameter will attempt to read their value from an environment variable named `${ENVVAR_PREFIX}_${OPTION_NAME_UPPERCASE}`.",
+            "An option's explicit `envvar` parameter takes precedence over the `envvar_prefix` mechanism.",
+            "The `envvar_prefix` should be inherited by subcommands/subgroups unless explicitly overridden.",
+            "A test case verifies that an option `my_option` with `envvar_prefix='APP'` correctly reads `APP_MY_OPTION` from the environment."
+          ],
+          "edge_cases": [
+            "An empty string is provided for `envvar_prefix` (should effectively disable the prefix for that context).",
+            "The `envvar_prefix` contains characters that are invalid for environment variable names (should be normalized or raise an error during command definition).",
+            "An option has `envvar=None` (should not use any environment variable, including prefixed ones).",
+            "Nested commands where the parent defines a prefix and a child overrides or clears it."
+          ]
+        },
+        "verdict": {
+          "classification": "duplicate",
+          "confidence": 0.99,
+          "reason": "Click already derives option environment names from auto_envvar_prefix, honors explicit envvars first, and derives child prefixes from the parent. Minor opt-out and normalization differences do not justify the proposed new API.",
+          "method": "deterministic",
+          "evidence": [
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 3737,
+              "excerpt": "        :python:`{ctx.auto_envvar_prefix}_{self.name.upper()}` template.\n\n        :meta private:\n        \"\"\"\n        rv = super().resolve_envvar_value(ctx)\n\n        if rv is not None:\n            return rv\n\n        if self.allow_from_autoenv and ctx.auto_envvar_prefix is not None and self.name:\n            envvar = f\"{ctx.auto_envvar_prefix}_{self.name.upper()}\"\n            rv = os.environ.get(envvar)\n\n            if rv:\n                return rv\n\n        return None\n\n    def value_from_envvar(self, ctx: Context) -> t.Any:\n        \"\"\"For :class:`Option`, this method processes the raw environment variable\n        string the same way as :func:`Parameter.value_from_envvar` does."
+            },
+            {
+              "kind": "documentation",
+              "path": "docs/commands-and-groups.md",
+              "line": 288,
+              "excerpt": "        greet(auto_envvar_prefix='GREETER')\n\nAnd from the command line:\n\n.. click:run::\n\n    invoke(greet, env={'GREETER_USERNAME': 'john'},\n           auto_envvar_prefix='GREETER')\n```\n\nWhen using `auto_envvar_prefix` with command groups, the command name\nneeds to be included in the environment variable, between the prefix and\nthe parameter name, *i.e.* `PREFIX_COMMAND_VARIABLE`. If you have a\nsubcommand called `run-server` taking an option called `host` and\nthe prefix is `WEB`, then the variable is `WEB_RUN_SERVER_HOST`.\n\n```{eval-rst}\n.. click:example::\n\n   @click.group()\n   @click.option('--debug/--no-debug')"
+            },
+            {
+              "kind": "test",
+              "path": "tests/test_options.py",
+              "line": 970,
+              "excerpt": "    assert not result.exception\n    assert result.output == \"foo|bar\\n\"\n\n    @click.command()\n    @click.option(\"--arg\", nargs=2, multiple=True)\n    def cmd(arg):\n        for item in arg:\n            click.echo(\"|\".join(item))\n\n    result = runner.invoke(\n        cmd, [], auto_envvar_prefix=\"TEST\", env={\"TEST_ARG\": \"x 1 y 2\"}\n    )\n    assert not result.exception\n    assert result.output == \"x|1\\ny|2\\n\"\n\n\ndef test_show_envvar(runner):\n    @click.command()\n    @click.option(\"--arg1\", envvar=\"ARG1\", show_envvar=True)\n    def cmd(arg):\n        pass"
+            }
+          ]
+        }
+      },
+      "result": {
+        "slot": 2,
+        "attempt": 1,
+        "feature": {
+          "title": "Customizable Help Parameter Names via Context Settings",
+          "description": "Allow developers to globally or contextually configure custom names or flags for the built-in help option (e.g., specifying `['-h', '--help-info']` instead of the default `['-h', '--help']`) via context settings or command attributes, avoiding repetitive decoration on every command.",
+          "difficulty": "easy",
+          "category": "Help Formatting",
+          "motivation": "Many projects follow specific CLI style guidelines (such as POSIX compliance or legacy conventions) that require different flags for requesting help. Currently, developers must pass `help_option_names` to every single `@click.command()` decorator or subclass `Command`, leading to boilerplate. Allowing `help_option_names` to be specified in `context_settings` makes it easy to enforce a consistent help flag convention across an entire multi-command application.",
+          "target_files": [
+            "src/click/core.py",
+            "src/click/decorators.py"
+          ],
+          "acceptance_criteria": [
+            "A new `help_option_names` key or parameter is recognized within `context_settings` for `click.Command` and `click.Group`.",
+            "If `help_option_names` is provided in `context_settings`, it overrides the default help option flags (`['--help']`) for that command and its descendant subcommands unless explicitly overridden.",
+            "The generated help text and option parsing correctly recognize the newly configured help option flags.",
+            "A test case verifies that a group configured with `context_settings={'help_option_names': ['-h', '--info']}` correctly triggers help output when `--info` is passed."
+          ],
+          "edge_cases": [
+            "An empty sequence or invalid type is passed to `help_option_names` (should raise a clear `ValueError` or fallback gracefully).",
+            "A subcommand defines its own explicit `help_option_names` that differs from the parent group's context settings (subcommand setting should take precedence).",
+            "Conflicting option names where a user-defined option uses one of the customized help option flags (should raise a duplicate option or usage error during parsing/definition)."
+          ]
+        },
+        "verdict": {
+          "classification": "duplicate",
+          "confidence": 1.0,
+          "reason": "The proposed feature to configure custom help option names via context settings is already fully implemented and tested in the codebase, as seen in evidence 1, 15, 18, and 20.",
+          "method": "semantic",
+          "evidence": [
+            {
+              "kind": "documentation",
+              "path": "docs/documentation.md",
+              "line": 323,
+              "excerpt": "\n   The usage line follows a consistent convention: an element is optional when it is enclosed in square brackets and required when it appears outside them. A required argument appears as `FOO` and an optional one as `[FOO]`, with a variadic argument adding a trailing `...` (so `[FOO]...`). A single pair of brackets can group several tokens, so a chained group renders an extra command and its arguments as one optional, repeatable unit: `[COMMAND2 [ARGS]...]...`. A {class}`Group` that can run without naming a subcommand (`invoke_without_command=True`) also brackets the leading command, showing `[COMMAND]` instead of `COMMAND`. The `[OPTIONS]` placeholder is always bracketed, since adding options is itself optional.\n\n   This mirrors the conventional utility-argument syntax for optional arguments and operands ([POSIX \u00a712.1](https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap12.html), [`man-pages(7)`](https://man7.org/linux/man-pages/man7/man-pages.7.html)), where a bracketed expression followed by `...` denotes zero or more occurrences. A subcommand name is a positional operand, so Click brackets it under the same rule.\n```\n\n## Help Parameter Customization\n\nHelp parameters are automatically added by Click for any command. The default is `--help` but can be overridden by the context setting {attr}`~Context.help_option_names`. Click resolves conflicts automatically: an option reusing one of the help option names takes it over, and the default help parameter is dropped once all its names are taken. A parameter merely named `help`, like `click.argument(\"help\")`, does not disable it: both keep working independently.\n\nThis example changes the default parameters to `-h` and `--help`\ninstead of just `--help`:\n\n```{eval-rst}\n.. click:example::\n\n    import click"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 474,
+              "excerpt": "        #: strongly discouraged because it's not possibly to losslessly\n        #: forward all arguments.\n        #:\n        #: .. versionadded:: 4.0\n        self.ignore_unknown_options = ignore_unknown_options\n\n        if help_option_names is None:\n            if parent is not None:\n                help_option_names = parent.help_option_names\n            else:\n                help_option_names = [\"--help\"]\n\n        #: The names for the help options.\n        self.help_option_names = help_option_names\n\n        if token_normalize_func is None and parent is not None:\n            token_normalize_func = parent.token_normalize_func"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 282,
+              "excerpt": "                             kept on the context.  The default is to inherit\n                             from the command.\n    :param allow_interspersed_args: if this is set to `False` then options\n                                    and arguments cannot be mixed.  The\n                                    default is to inherit from the command.\n    :param ignore_unknown_options: instructs click to ignore options it does\n                                   not know and keeps them for later\n                                   processing.\n    :param help_option_names: optionally a list of strings that define how\n                              the default help parameter is named.  The\n                              default is ``['--help']``.\n    :param token_normalize_func: an optional function that is used to\n                                 normalize tokens (options, choices,\n                                 etc.).  This for instance can be used to\n                                 implement case insensitive behavior.\n    :param color: controls if the terminal supports ANSI colors or not.  The\n                  default is autodetection.  This is only needed if ANSI"
+            },
+            {
+              "kind": "test",
+              "path": "tests/test_formatting.py",
+              "line": 230,
+              "excerpt": "    assert result.output.splitlines() == [\n        \"Usage: cmd [OPTIONS] ARG\",\n        \"\",\n        \"Error: Missing argument 'ARG'.\",\n    ]\n\n\ndef test_formatting_usage_custom_help(runner):\n    @click.command(context_settings=dict(help_option_names=[\"--man\"]))\n    @click.argument(\"arg\")\n    def cmd(arg):\n        click.echo(f\"arg:{arg}\")\n\n    result = runner.invoke(cmd, [])\n    assert result.exit_code == 2\n    assert result.output.splitlines() == [\n        \"Usage: cmd [OPTIONS] ARG\","
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slot": 2,
+      "attempt": 2,
+      "trigger": {
+        "slot": 2,
+        "attempt": 1,
+        "feature": {
+          "title": "Customizable Help Parameter Names via Context Settings",
+          "description": "Allow developers to globally or contextually configure custom names or flags for the built-in help option (e.g., specifying `['-h', '--help-info']` instead of the default `['-h', '--help']`) via context settings or command attributes, avoiding repetitive decoration on every command.",
+          "difficulty": "easy",
+          "category": "Help Formatting",
+          "motivation": "Many projects follow specific CLI style guidelines (such as POSIX compliance or legacy conventions) that require different flags for requesting help. Currently, developers must pass `help_option_names` to every single `@click.command()` decorator or subclass `Command`, leading to boilerplate. Allowing `help_option_names` to be specified in `context_settings` makes it easy to enforce a consistent help flag convention across an entire multi-command application.",
+          "target_files": [
+            "src/click/core.py",
+            "src/click/decorators.py"
+          ],
+          "acceptance_criteria": [
+            "A new `help_option_names` key or parameter is recognized within `context_settings` for `click.Command` and `click.Group`.",
+            "If `help_option_names` is provided in `context_settings`, it overrides the default help option flags (`['--help']`) for that command and its descendant subcommands unless explicitly overridden.",
+            "The generated help text and option parsing correctly recognize the newly configured help option flags.",
+            "A test case verifies that a group configured with `context_settings={'help_option_names': ['-h', '--info']}` correctly triggers help output when `--info` is passed."
+          ],
+          "edge_cases": [
+            "An empty sequence or invalid type is passed to `help_option_names` (should raise a clear `ValueError` or fallback gracefully).",
+            "A subcommand defines its own explicit `help_option_names` that differs from the parent group's context settings (subcommand setting should take precedence).",
+            "Conflicting option names where a user-defined option uses one of the customized help option flags (should raise a duplicate option or usage error during parsing/definition)."
+          ]
+        },
+        "verdict": {
+          "classification": "duplicate",
+          "confidence": 1.0,
+          "reason": "The proposed feature to configure custom help option names via context settings is already fully implemented and tested in the codebase, as seen in evidence 1, 15, 18, and 20.",
+          "method": "semantic",
+          "evidence": [
+            {
+              "kind": "documentation",
+              "path": "docs/documentation.md",
+              "line": 323,
+              "excerpt": "\n   The usage line follows a consistent convention: an element is optional when it is enclosed in square brackets and required when it appears outside them. A required argument appears as `FOO` and an optional one as `[FOO]`, with a variadic argument adding a trailing `...` (so `[FOO]...`). A single pair of brackets can group several tokens, so a chained group renders an extra command and its arguments as one optional, repeatable unit: `[COMMAND2 [ARGS]...]...`. A {class}`Group` that can run without naming a subcommand (`invoke_without_command=True`) also brackets the leading command, showing `[COMMAND]` instead of `COMMAND`. The `[OPTIONS]` placeholder is always bracketed, since adding options is itself optional.\n\n   This mirrors the conventional utility-argument syntax for optional arguments and operands ([POSIX \u00a712.1](https://pubs.opengroup.org/onlinepubs/9699919799/basedefs/V1_chap12.html), [`man-pages(7)`](https://man7.org/linux/man-pages/man7/man-pages.7.html)), where a bracketed expression followed by `...` denotes zero or more occurrences. A subcommand name is a positional operand, so Click brackets it under the same rule.\n```\n\n## Help Parameter Customization\n\nHelp parameters are automatically added by Click for any command. The default is `--help` but can be overridden by the context setting {attr}`~Context.help_option_names`. Click resolves conflicts automatically: an option reusing one of the help option names takes it over, and the default help parameter is dropped once all its names are taken. A parameter merely named `help`, like `click.argument(\"help\")`, does not disable it: both keep working independently.\n\nThis example changes the default parameters to `-h` and `--help`\ninstead of just `--help`:\n\n```{eval-rst}\n.. click:example::\n\n    import click"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 474,
+              "excerpt": "        #: strongly discouraged because it's not possibly to losslessly\n        #: forward all arguments.\n        #:\n        #: .. versionadded:: 4.0\n        self.ignore_unknown_options = ignore_unknown_options\n\n        if help_option_names is None:\n            if parent is not None:\n                help_option_names = parent.help_option_names\n            else:\n                help_option_names = [\"--help\"]\n\n        #: The names for the help options.\n        self.help_option_names = help_option_names\n\n        if token_normalize_func is None and parent is not None:\n            token_normalize_func = parent.token_normalize_func"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 282,
+              "excerpt": "                             kept on the context.  The default is to inherit\n                             from the command.\n    :param allow_interspersed_args: if this is set to `False` then options\n                                    and arguments cannot be mixed.  The\n                                    default is to inherit from the command.\n    :param ignore_unknown_options: instructs click to ignore options it does\n                                   not know and keeps them for later\n                                   processing.\n    :param help_option_names: optionally a list of strings that define how\n                              the default help parameter is named.  The\n                              default is ``['--help']``.\n    :param token_normalize_func: an optional function that is used to\n                                 normalize tokens (options, choices,\n                                 etc.).  This for instance can be used to\n                                 implement case insensitive behavior.\n    :param color: controls if the terminal supports ANSI colors or not.  The\n                  default is autodetection.  This is only needed if ANSI"
+            },
+            {
+              "kind": "test",
+              "path": "tests/test_formatting.py",
+              "line": 230,
+              "excerpt": "    assert result.output.splitlines() == [\n        \"Usage: cmd [OPTIONS] ARG\",\n        \"\",\n        \"Error: Missing argument 'ARG'.\",\n    ]\n\n\ndef test_formatting_usage_custom_help(runner):\n    @click.command(context_settings=dict(help_option_names=[\"--man\"]))\n    @click.argument(\"arg\")\n    def cmd(arg):\n        click.echo(f\"arg:{arg}\")\n\n    result = runner.invoke(cmd, [])\n    assert result.exit_code == 2\n    assert result.output.splitlines() == [\n        \"Usage: cmd [OPTIONS] ARG\","
+            }
+          ]
+        }
+      },
+      "result": {
+        "slot": 2,
+        "attempt": 2,
+        "feature": {
+          "title": "Configurable Default Command for Groups via Context Settings",
+          "description": "Allow developers to specify a default subcommand name in `context_settings` for `click.Group` so that invoking the group without any arguments or subcommands automatically executes the specified default subcommand instead of raising a missing command error or showing help.",
+          "difficulty": "easy",
+          "category": "Commands",
+          "motivation": "Many command-line applications have a primary action that should run by default when the main group is invoked without a subcommand (e.g., `myapp` acting as an alias for `myapp status` or `myapp run`). Currently, developers must implement custom dispatching logic in the group's callback or override `invoke`. Allowing a `default_command` key in `context_settings` makes this pattern declarative and straightforward.",
+          "target_files": [
+            "src/click/core.py"
+          ],
+          "acceptance_criteria": [
+            "A new `default_command` key or parameter is recognized within `context_settings` for `click.Group`.",
+            "If `default_command` is provided and no subcommand is explicitly invoked by the user, the group dispatches and executes the specified subcommand using the remaining arguments.",
+            "The default subcommand receives the correct context and parameter arguments as if it had been called explicitly.",
+            "A test case verifies that a group configured with `context_settings={'default_command': 'run'}` correctly executes the `run` subcommand when the group is invoked without arguments."
+          ],
+          "edge_cases": [
+            "The specified `default_command` does not exist in the group (should raise a `NoSuchCommand` or appropriate error when invoked).",
+            "The user provides explicit subcommands or arguments that override the default command behavior (explicitly provided subcommand takes precedence).",
+            "Interaction with `no_args_is_help=True` (explicit command configurations or help flags should take precedence over or correctly coordinate with the default command)."
+          ]
+        },
+        "verdict": {
+          "classification": "novel",
+          "confidence": 0.95,
+          "reason": "The proposal introduces a mechanism to configure a default command for click.Group via context_settings. There are no prior proposals covering this feature and it addresses a real behavioral gap not currently implemented in click/core.py.",
+          "method": "semantic",
+          "evidence": [
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 1370,
+              "excerpt": "                          the name of the script, for commands below it's\n                          the name of the command.\n        :param args: the arguments to parse as list of strings.\n        :param parent: the parent context if available.\n        :param extra: extra keyword arguments forwarded to the context\n                      constructor.\n\n        .. versionchanged:: 8.0\n            Added the :attr:`context_class` attribute.\n        \"\"\"\n        for key, value in self.context_settings.items():\n            if key not in extra:\n                extra[key] = value\n\n        ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)\n\n        with ctx.scope(cleanup=False):\n            self.parse_args(ctx, args)\n        return ctx\n\n    def parse_args(self, ctx: Context, args: list[str]) -> list[str]:"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 1018,
+              "excerpt": "        all formatting is done when outputting help text, not at init,\n        and is done even if not using the ``@command`` decorator.\n\n    .. versionchanged:: 8.0\n        Added a ``repr`` showing the command name.\n\n    .. versionchanged:: 7.1\n        Added the ``no_args_is_help`` parameter.\n\n    .. versionchanged:: 2.0\n        Added the ``context_settings`` parameter.\n    \"\"\"\n\n    #: The context class to create with :meth:`make_context`.\n    #:\n    #: .. versionadded:: 8.0\n    context_class: type[Context] = Context\n\n    #: the default for the :attr:`Context.allow_extra_args` flag.\n    allow_extra_args = False\n"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 1052,
+              "excerpt": "    short_help: str | None\n    add_help_option: bool\n    _help_option: Option | None\n    no_args_is_help: bool\n    hidden: bool\n    deprecated: bool | str\n\n    def __init__(\n        self,\n        name: str | None,\n        context_settings: cabc.MutableMapping[str, t.Any] | None = None,\n        callback: t.Callable[..., t.Any] | None = None,\n        params: list[Parameter] | None = None,\n        help: str | None = None,\n        epilog: str | None = None,\n        short_help: str | None = None,\n        options_metavar: str | None = \"[OPTIONS]\",\n        add_help_option: bool = True,\n        no_args_is_help: bool = False,\n        hidden: bool = False,\n        deprecated: bool | str = False,"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 979,
+              "excerpt": "        \"\"\"\n        return self._parameter_source.get(name)\n\n\nclass Command:\n    \"\"\"Commands are the basic building block of command line interfaces in\n    Click.  A basic command handles command line parsing and might dispatch\n    more parsing to commands nested below it.\n\n    :param name: the name of the command to use unless a group overrides it.\n    :param context_settings: an optional dictionary with defaults that are\n                             passed to the context object.\n    :param callback: the callback to invoke.  This is optional.\n    :param params: the parameters to register with this command.  This can\n                   be either :class:`Option` or :class:`Argument` objects.\n    :param help: the help string to use for this command.\n    :param epilog: like the help string but it's printed at the end of the\n                   help page after everything else.\n    :param short_help: the short help to use for this command.  This is\n                       shown on the command listing of the parent command.\n    :param add_help_option: by default each command registers a ``--help``"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "slot": 5,
+      "attempt": 1,
+      "trigger": {
+        "slot": 5,
+        "attempt": 0,
+        "feature": {
+          "title": "Pluggable Command/Group Discovery for Groups",
+          "description": "Enable `click.Group` to dynamically discover and register subcommands and subgroups from specified Python module paths or entry points, rather than requiring explicit decorator registration.",
+          "difficulty": "hard",
+          "category": "Extensibility",
+          "motivation": "For large, modular CLI applications, explicitly registering every subcommand can become cumbersome. Dynamic discovery allows developers to organize commands into separate modules or packages, which are then automatically loaded by a parent group. This promotes better code organization, reduces boilerplate, and facilitates plugin-like architectures for CLIs.",
+          "target_files": [
+            "src/click/core.py",
+            "src/click/decorators.py",
+            "src/click/__init__.py"
+          ],
+          "acceptance_criteria": [
+            "A new `discovery_paths` parameter (e.g., `list[str]`) is added to `click.Group` (via `context_settings` or directly). Each string in the list represents a Python module path (e.g., `my_app.commands`).",
+            "When `Group.list_commands()` or `Group.get_command()` is called, it iterates through `discovery_paths`, imports the modules, and identifies `click.Command` or `click.Group` instances within them.",
+            "Discovered commands/groups are registered and behave identically to explicitly decorated ones (e.g., help messages, invocation, parameter parsing).",
+            "A caching mechanism is implemented to avoid re-scanning/re-importing modules on every command lookup.",
+            "Error handling is robust for unimportable modules, modules without Click commands, or naming conflicts.",
+            "A test suite demonstrates a group discovering commands from a separate module, including nested groups and commands with options/arguments."
+          ],
+          "edge_cases": [
+            "No commands or groups are found in the specified `discovery_paths`.",
+            "Duplicate command names are found across different discovery paths or between discovered and explicitly registered commands (explicitly registered should take precedence, or raise an error).",
+            "Modules in `discovery_paths` contain non-Click objects or raise import errors (should be caught and reported gracefully without crashing the CLI).",
+            "Performance implications for a large number of discovery paths or modules with many objects (caching is crucial).",
+            "Interaction with `CommandCollection`: `discovery_paths` should be an alternative or complementary mechanism.",
+            "How to handle `lazy=True` for discovered commands to avoid eager imports.",
+            "Security considerations: importing arbitrary code from paths should be clearly documented as a potential risk."
+          ]
+        },
+        "verdict": {
+          "classification": "needs_refinement",
+          "confidence": null,
+          "reason": "Model assessment lacked valid supporting evidence or sufficient confidence.",
+          "method": "semantic",
+          "evidence": [
+            {
+              "kind": "documentation",
+              "path": "docs/extending-click.md",
+              "line": 14,
+              "excerpt": "(custom-groups)=\n\n## Custom Groups\n\nYou can customize the behavior of a group beyond the arguments it accepts by subclassing {class}`click.Group`.\n\nThe most common methods to override are {meth}`~click.Group.get_command` and {meth}`~click.Group.list_commands`.\n\nThe following example implements a basic plugin system that loads commands from Python files in a folder. The command is\nlazily loaded to avoid slow startup.\n\n```python\nimport importlib.util"
+            },
+            {
+              "kind": "documentation",
+              "path": "docs/complex.md",
+              "line": 220,
+              "excerpt": "```\n\n## Lazily Loading Subcommands\n\nLarge CLIs and CLIs with slow imports may benefit from deferring the loading of\nsubcommands. The interfaces which support this mode of use are\n{meth}`Group.list_commands` and {meth}`Group.get_command`. A custom\n{class}`Group` subclass can implement a lazy loader by storing extra data such\nthat {meth}`Group.get_command` is responsible for running imports.\n\nSince the primary case for this is a {class}`Group` which loads its subcommands lazily,\nthe following example shows a lazy-group implementation.\n"
+            },
+            {
+              "kind": "documentation",
+              "path": "docs/extending-click.md",
+              "line": 73,
+              "excerpt": "## Command Aliases\n\nMany tools support aliases for commands. For example, you can configure `git` to accept `git ci` as alias for\n`git commit`. Other tools also support auto-discovery for aliases by automatically shortening them.\n\nIt's possible to customize {class}`Group` to provide this functionality. As explained in {ref}`custom-groups`, a group\nprovides two methods: {meth}`~Group.list_commands` and {meth}`~Group.get_command`. In this particular case, you only\nneed to override the latter as you generally don't want to enumerate the aliases on the help page in order to avoid\nconfusion.\n\nThe following example implements a subclass of {class}`Group` that accepts a prefix for a command. If there was a\ncommand called `push`, it would accept `pus` as an alias (so long as it was unique):\n"
+            },
+            {
+              "kind": "documentation",
+              "path": "docs/extending-click.md",
+              "line": 91,
+              "excerpt": "            rv = super().get_command(ctx, cmd_name)\n\n            if rv is not None:\n                return rv\n\n            matches = [\n                x for x in self.list_commands(ctx)\n                if x.startswith(cmd_name)\n            ]\n\n            if not matches:\n                return None\n"
+            },
+            {
+              "kind": "documentation",
+              "path": "CHANGES.md",
+              "line": 1674,
+              "excerpt": "- Introduced {exc}`BadParameter` which can be used to easily perform\n  custom validation with the same error messages as in the type\n  system.\n- Added {func}`progressbar`; a function to show progress bars.\n- Added {func}`get_app_dir`; a function to calculate the home folder\n  for configs.\n- Added transparent handling for ANSI codes into the {func}`echo`\n  function through `colorama`.\n- Added {func}`clear` function.\n- Breaking change: parameter callbacks now get the parameter object\n  passed as second argument. There is legacy support for old callbacks\n  which will warn but still execute the script.\n- Added {func}`style`, {func}`unstyle` and {func}`secho` for ANSI"
+            },
+            {
+              "kind": "api",
+              "path": "src/click/__init__.py",
+              "line": 34,
+              "excerpt": "from .exceptions import ClickException as ClickException\nfrom .exceptions import FileError as FileError\nfrom .exceptions import MissingParameter as MissingParameter\nfrom .exceptions import NoSuchCommand as NoSuchCommand\nfrom .exceptions import NoSuchOption as NoSuchOption\nfrom .exceptions import UsageError as UsageError\nfrom .formatting import HelpFormatter as HelpFormatter\nfrom .formatting import wrap_text as wrap_text\nfrom .globals import get_current_context as get_current_context\nfrom .termui import clear as clear\nfrom .termui import confirm as confirm\nfrom .termui import echo_via_pager as echo_via_pager\nfrom .termui import edit as edit"
+            },
+            {
+              "kind": "api",
+              "path": "src/click/__init__.py",
+              "line": 65,
+              "excerpt": "from .types import Path as Path\nfrom .types import STRING as STRING\nfrom .types import Tuple as Tuple\nfrom .types import UNPROCESSED as UNPROCESSED\nfrom .types import UUID as UUID\nfrom .utils import echo as echo\nfrom .utils import format_filename as format_filename\nfrom .utils import get_app_dir as get_app_dir\nfrom .utils import open_file as open_file\n\n\ndef __getattr__(name: str) -> object:\n    import warnings"
+            },
+            {
+              "kind": "api",
+              "path": "src/click/__init__.py",
+              "line": 13,
+              "excerpt": "from .core import Context as Context\nfrom .core import Group as Group\nfrom .core import Option as Option\nfrom .core import Parameter as Parameter\nfrom .core import ParameterSource as ParameterSource\nfrom .decorators import argument as argument\nfrom .decorators import command as command\nfrom .decorators import confirmation_option as confirmation_option\nfrom .decorators import custom_version_option as custom_version_option\nfrom .decorators import group as group\nfrom .decorators import help_option as help_option\nfrom .decorators import make_pass_decorator as make_pass_decorator\nfrom .decorators import option as option"
+            },
+            {
+              "kind": "api",
+              "path": "src/click/__init__.py",
+              "line": 1,
+              "excerpt": "\"\"\"\nClick is a simple Python module inspired by the stdlib optparse to make\nwriting command line scripts fun. Unlike other modules, it's based\naround a simple API that does not come with too much magic and is\ncomposable.\n\"\"\"\n\nfrom __future__ import annotations\n"
+            },
+            {
+              "kind": "api",
+              "path": "src/click/__init__.py",
+              "line": 78,
+              "excerpt": "\n    if name == \"BaseCommand\":\n        from .core import _BaseCommand\n\n        warnings.warn(\n            \"'BaseCommand' is deprecated and will be removed in Click 9.0. Use\"\n            \" 'Command' instead.\",\n            DeprecationWarning,\n            stacklevel=2,\n        )\n        return _BaseCommand\n\n    if name == \"MultiCommand\":"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 67,
+              "excerpt": "\n    :param ctx: Invocation context for the group.\n    :param incomplete: Value being completed. May be empty.\n    \"\"\"\n    multi = t.cast(Group, ctx.command)\n\n    for name in multi.list_commands(ctx):\n        if name.startswith(incomplete):\n            command = multi.get_command(ctx, name)\n\n            if command is not None and not command.hidden:\n                yield name, command\n"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 1806,
+              "excerpt": "                    )\n\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n        info_dict = super().to_info_dict(ctx)\n        commands = {}\n\n        for name in self.list_commands(ctx):\n            command = self.get_command(ctx, name)\n\n            if command is None:\n                continue\n\n            sub_ctx = ctx._make_sub_context(command)"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 2000,
+              "excerpt": "\n    def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:\n        \"\"\"Extra format methods for multi methods that adds all the commands\n        after the options.\n        \"\"\"\n        commands = []\n        for subcommand in self.list_commands(ctx):\n            cmd = self.get_command(ctx, subcommand)\n            # What is this, the tool lied about a command.  Ignore it\n            if cmd is None:\n                continue\n            if cmd.hidden:\n                continue"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 1374,
+              "excerpt": "        :param extra: extra keyword arguments forwarded to the context\n                      constructor.\n\n        .. versionchanged:: 8.0\n            Added the :attr:`context_class` attribute.\n        \"\"\"\n        for key, value in self.context_settings.items():\n            if key not in extra:\n                extra[key] = value\n\n        ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)\n\n        with ctx.scope(cleanup=False):"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 885,
+              "excerpt": "        self, callback: Command | t.Callable[..., V], /, *args: t.Any, **kwargs: t.Any\n    ) -> t.Any | V:\n        \"\"\"Invokes a command callback in exactly the way it expects.  There\n        are two ways to invoke this method:\n\n        1.  the first argument can be a callback and all other arguments and\n            keyword arguments are forwarded directly to the function.\n        2.  the first argument is a click command object.  In that case all\n            arguments are forwarded as well but proper click parameters\n            (options and click arguments) must be keyword arguments and Click\n            will fill in defaults.\n\n        .. versionchanged:: 8.0"
+            },
+            {
+              "kind": "test",
+              "path": "tests/typing/typing_aliased_group.py",
+              "line": 9,
+              "excerpt": "\nclass AliasedGroup(click.Group):\n    def get_command(self, ctx: click.Context, cmd_name: str) -> click.Command | None:\n        rv = click.Group.get_command(self, ctx, cmd_name)\n        if rv is not None:\n            return rv\n        matches = [x for x in self.list_commands(ctx) if x.startswith(cmd_name)]\n        if not matches:\n            return None\n        elif len(matches) == 1:\n            return click.Group.get_command(self, ctx, matches[0])\n        ctx.fail(f\"Too many matches: {', '.join(sorted(matches))}\")\n"
+            },
+            {
+              "kind": "test",
+              "path": "tests/test_termui.py",
+              "line": 1518,
+              "excerpt": "\nOn invalid input, Click will output an error message and re-prompt the user.\n\"\"\"\n\nBOOLEAN_FLAG_PROMPT_CASES = [\n    ###\n    ### Test cases with prompt=True explicitly enabled for the flag.\n    ###\n    # Prompt is allowed and the flag has no default, so it prompts.\n    ({\"prompt\": True}, [], \"[y/N]\", \"y\", True),\n    ({\"prompt\": True}, [], \"[y/N]\", \"n\", False),\n    # Empty input default to False.\n    ({\"prompt\": True}, [], \"[y/N]\", \"\", False),"
+            },
+            {
+              "kind": "test",
+              "path": "tests/test_termui.py",
+              "line": 1542,
+              "excerpt": "    ({\"prompt\": True, \"default\": None}, [], \"[y/n]\", \"n\", False),\n    # Random string default is treated as a truthy value, so it prompts with [Y/n].\n    ({\"prompt\": True, \"default\": \"foo\"}, [], \"[Y/n]\", \"\", True),\n    ({\"prompt\": True, \"default\": \"foo\"}, [], \"[Y/n]\", \"y\", True),\n    ({\"prompt\": True, \"default\": \"foo\"}, [], \"[Y/n]\", \"n\", False),\n    ###\n    ### Test cases with required=True explicitly enabled for the flag.\n    ###\n    # A required flag just raises an error unless a default is set.\n    ({\"required\": True}, [], None, None, MissingParameter),\n    ({\"required\": True, \"default\": True}, [], None, None, True),\n    ({\"required\": True, \"default\": False}, [], None, None, False),\n    ({\"required\": True, \"default\": None}, [], None, None, None),"
+            },
+            {
+              "kind": "test",
+              "path": "tests/test_termui.py",
+              "line": 1582,
+              "excerpt": "    ({\"required\": True, \"default\": \"foo\"}, [\"--flag\"], None, None, True),\n    ({\"required\": True, \"default\": \"foo\"}, [\"--no-flag\"], None, None, False),\n]\n\nFLAG_VALUE_PROMPT_CASES = [\n    ###\n    ### Test cases with prompt=True explicitly enabled for the flag.\n    ###\n    # Prompt is allowed and the flag has no default, so it prompts.\n    # But the flag_value is not set, so it defaults to a string.\n    ({\"prompt\": True}, [], \"\", \"\", REPEAT),\n    ({\"prompt\": True}, [], \"\", \"y\", \"y\"),\n    ({\"prompt\": True}, [], \"\", \"n\", \"n\"),"
+            },
+            {
+              "kind": "test",
+              "path": "tests/test_abort_interrupt.py",
+              "line": 1,
+              "excerpt": "\"\"\"A second Ctrl-C while ``Command.main()`` reported an abort or an error used to escape\nas an unhandled traceback: the message and the exit both ran in ``except`` clauses,\noutside every ``try`` that caught ``KeyboardInterrupt``.\n\nThe fix holds one policy, the one the pager already follows: a late interrupt must not\nreplace the intended outcome. In standalone mode the collected exit code wins, for\naborts, errors and success alike, and the message is best effort. Without standalone\nmode the interrupt propagates to the caller. Two settled contracts stay in place: the\nfirst interrupt reaches a non-standalone caller as ``Abort``, and the ``Aborted!``\nmessage stays as it is. A program that wants another message runs with\n``standalone_mode=False`` and prints its own.\n\"\"\"\n"
+            },
+            {
+              "kind": "history",
+              "path": "e38188e9e205005d5af5f9e59df51904c984586a",
+              "line": null,
+              "excerpt": "Drop support for Python 3.10 (#3920)"
+            },
+            {
+              "kind": "history",
+              "path": "a2b9b2f29580aa253fdbc210718f047a1e98b916",
+              "line": null,
+              "excerpt": "Drop support for Python 3.10"
+            },
+            {
+              "kind": "history",
+              "path": "fdb65f4809719580436acb067410cec64433e5de",
+              "line": null,
+              "excerpt": "Add `context_settings` parameter to `CliRunner.invoke` (#3896)"
+            },
+            {
+              "kind": "history",
+              "path": "90a2973f85fffc4d8a20effb2bcdff3f394c5e62",
+              "line": null,
+              "excerpt": "Add `context_settings` parameter to `CliRunner.invoke`"
+            },
+            {
+              "kind": "history",
+              "path": "16da191cb11639a6386178303c1d6ceaa1967bad",
+              "line": null,
+              "excerpt": "Add a standalone application guide for Nuitka (#3897)"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 1,
+              "excerpt": "from __future__ import annotations\n\nimport collections.abc as cabc\nimport enum\nimport errno\nimport inspect\nimport os\nimport sys\nimport typing as t\nfrom abc import ABC\nfrom abc import abstractmethod\nfrom collections import abc\nfrom collections import Counter\nfrom contextlib import AbstractContextManager\nfrom contextlib import contextmanager\nfrom contextlib import ExitStack\nfrom functools import update_wrapper\nfrom gettext import gettext as _\nfrom gettext import ngettext\nfrom itertools import repeat\nfrom types import FrameType\nfrom types import TracebackType\n\nfrom . import types\nfrom ._utils import FLAG_NEEDS_VALUE\nfrom ._utils import UNSET\nfrom .exceptions import Abort\nfrom .exceptions import BadParameter\nfrom .exceptions import ClickException\nfrom .exceptions import Exit\nfrom .exceptions import MissingParameter\nfrom .exceptions import NoArgsIsHelpError\nfrom .exceptions import NoSuchCommand\nfrom .exceptions import UsageError\nfrom .formatting import HelpFormatter\nfrom .formatting import join_options\nfrom .globals import pop_context\nfrom .globals import push_context\nfrom .parser import _OptionParser\nfrom .parser import _split_opt\nfrom .termui import confirm\nfrom .termui import prompt\nfrom .termui import style\nfrom .utils import _detect_program_name\nfrom .utils import _expand_args\nfrom .utils import _make_default_short_help\nfrom .utils import _PacifyFlushWrapper\nfrom .utils import echo\nfrom .utils import make_str\n\nif t.TYPE_CHECKING:\n    from .shell_completion import CompletionItem\n\nF = t.TypeVar(\"F\", bound=\"t.Callable[..., t.Any]\")\nV = t.TypeVar(\"V\")\n\n# Reserved storage name of the automatic help option. No user parameter is\n# expected to claim it.\n_HELP_OPTION_STORAGE_NAME = \"_click_default_help\"\n\n\ndef _complete_visible_commands(\n    ctx: Context, incomplete: str\n) -> cabc.Iterator[tuple[str, Command]]:\n    \"\"\"List all the subcommands of a group that start with the\n    incomplete value and aren't hidden.\n\n    :param ctx: Invocation context for the group.\n    :param incomplete: Value being completed. May be empty.\n    \"\"\"\n    multi = t.cast(Group, ctx.command)\n\n    for name in multi.list_commands(ctx):\n        if name.startswith(incomplete):\n            command = multi.get_command(ctx, name)\n\n            if command is not None and not command.hidden:\n                yield name, command\n\n"
+            },
+            {
+              "kind": "api",
+              "path": "src/click/__init__.py",
+              "line": 1,
+              "excerpt": "\"\"\"\nClick is a simple Python module inspired by the stdlib optparse to make\nwriting command line scripts fun. Unlike other modules, it's based\naround a simple API that does not come with too much magic and is\ncomposable.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom .core import Argument as Argument\nfrom .core import Command as Command\nfrom .core import CommandCollection as CommandCollection\nfrom .core import Context as Context\nfrom .core import Group as Group\nfrom .core import Option as Option\nfrom .core import Parameter as Parameter\nfrom .core import ParameterSource as ParameterSource\nfrom .decorators import argument as argument\nfrom .decorators import command as command\nfrom .decorators import confirmation_option as confirmation_option\nfrom .decorators import custom_version_option as custom_version_option\nfrom .decorators import group as group\nfrom .decorators import help_option as help_option\nfrom .decorators import make_pass_decorator as make_pass_decorator\nfrom .decorators import option as option\nfrom .decorators import pass_context as pass_context\nfrom .decorators import pass_obj as pass_obj\nfrom .decorators import password_option as password_option\nfrom .decorators import version_option as version_option\nfrom .exceptions import Abort as Abort\nfrom .exceptions import BadArgumentUsage as BadArgumentUsage\nfrom .exceptions import BadOptionUsage as BadOptionUsage\nfrom .exceptions import BadParameter as BadParameter\nfrom .exceptions import ClickException as ClickException\nfrom .exceptions import FileError as FileError\nfrom .exceptions import MissingParameter as MissingParameter\nfrom .exceptions import NoSuchCommand as NoSuchCommand\nfrom .exceptions import NoSuchOption as NoSuchOption\nfrom .exceptions import UsageError as UsageError\nfrom .formatting import HelpFormatter as HelpFormatter\nfrom .formatting import wrap_text as wrap_text\nfrom .globals import get_current_context as get_current_context\nfrom .termui import clear as clear\nfrom .termui import confirm as confirm\nfrom .termui import echo_via_pager as echo_via_pager\nfrom .termui import edit as edit\nfrom .termui import get_pager_file as get_pager_file\nfrom .termui import getchar as getchar\nfrom .termui import launch as launch\nfrom .termui import pause as pause\nfrom .termui import progressbar as progressbar\nfrom .termui import prompt as prompt\nfrom .termui import secho as secho\nfrom .termui import style a"
+            },
+            {
+              "kind": "api",
+              "path": "examples/complex/complex/commands/__init__.py",
+              "line": 1,
+              "excerpt": ""
+            }
+          ]
+        }
+      },
+      "result": {
+        "slot": 5,
+        "attempt": 1,
+        "feature": {
+          "title": "Asynchronous Command Support for Click Commands and Groups",
+          "description": "Extend `click.Command` and `click.Group` to natively support asynchronous callback functions (`async def`), allowing seamless execution of coroutine-based commands and handlers within the event loop without requiring manual `asyncio.run()` boilerplate inside every callback.",
+          "difficulty": "hard",
+          "category": "Extensibility",
+          "motivation": "Modern Python applications and CLI tools frequently interact with asynchronous libraries (such as HTTP clients, database drivers, or async APIs). Currently, developers must manually wrap their asynchronous command logic using `asyncio.run()`, which complicates error handling, signal management, and parameter passing. Natively supporting `async def` callbacks in Click commands and groups removes this boilerplate and aligns Click with modern asynchronous application architectures.",
+          "target_files": [
+            "src/click/core.py",
+            "src/click/decorators.py",
+            "src/click/__init__.py"
+          ],
+          "acceptance_criteria": [
+            "Both `click.Command` and `click.Group` detect whether their primary callback or group callback is defined using `async def` via `inspect.iscoroutinefunction()`.",
+            "When an asynchronous command or group callback is invoked during execution, Click automatically runs the coroutine within an event loop (using `asyncio.run()` or by integrating with the active loop).",
+            "Context passing, parameter parsing, exception handling (such as `ClickException`, `Abort`, and exit codes), and result callbacks function identically for asynchronous commands as they do for synchronous ones.",
+            "A test suite demonstrates executing an async command and an async group callback successfully, returning expected exit codes and outputs.",
+            "Backward compatibility is fully maintained for standard synchronous callbacks."
+          ],
+          "edge_cases": [
+            "An asynchronous command is invoked within an already running event loop (should handle loop re-entrancy or raise appropriate guidance/utilization via `asyncio.run` vs existing loop check).",
+            "Exceptions raised inside async callbacks (like `ClickException` or standard Python errors) must correctly propagate out of the event loop and translate into the correct CLI exit codes.",
+            "Mixing synchronous subcommands within an asynchronous parent group, and vice-versa.",
+            "Interaction with context managers or custom scopes that span across the asynchronous invocation boundary."
+          ]
+        },
+        "verdict": {
+          "classification": "novel",
+          "confidence": 0.95,
+          "reason": "The proposal introduces native support for asynchronous command callbacks (`async def`) in `click.Command` and `click.Group`, which is a distinct architectural capability not currently present in Click codebase or prior proposals. Current implementation uses synchronous callbacks exclusively.",
+          "method": "semantic",
+          "evidence": [
+            {
+              "kind": "api",
+              "path": "src/click/__init__.py",
+              "line": 1,
+              "excerpt": "\"\"\"\nClick is a simple Python module inspired by the stdlib optparse to make\nwriting command line scripts fun. Unlike other modules, it's based\naround a simple API that does not come with too much magic and is\ncomposable.\n\"\"\"\n\nfrom __future__ import annotations\n\nfrom .core import Argument as Argument\nfrom .core import Command as Command"
+            },
+            {
+              "kind": "source",
+              "path": "src/click/core.py",
+              "line": 1,
+              "excerpt": "from __future__ import annotations\n\nimport collections.abc as cabc\nimport enum\nimport errno\nimport inspect\nimport os\nimport sys\nimport typing as t\nfrom abc import ABC\nfrom abc import abstractmethod\nfrom collections import abc\nfrom collections import Counter\nfrom contextlib import AbstractContextManager\nfrom contextlib import contextmanager\nfrom contextlib import ExitStack\nfrom functools import update_wrapper\nfrom gettext import gettext as _\nfrom gettext import ngettext\nfrom itertools import repeat\nfrom types import FrameType\nfrom types import TracebackType\n\nfrom . import types\nfrom ._utils import FLAG_NEEDS_VALUE\nfrom ._utils import UNSET\nfrom .exceptions import Abort\nfrom .exceptions import BadParameter\nfrom .exceptions import ClickException\nfrom .exceptions import Exit\nfrom .exceptions import MissingParameter\nfrom .exceptions import NoArgsIsHelpError\nfrom .exceptions import NoSuchCommand\nfrom .exceptions import UsageError\nfrom .formatting import HelpFormatter\nfrom .formatting import join_options\nfrom .globals import pop_context\nfrom .globals import push_context\nfrom .parser import _OptionParser\nfrom .parser import _split_opt\nfrom .termui import confirm\nfrom .termui import prompt\nfrom .termui import style\nfrom .utils import _detect_program_name\nfrom .utils import _expand_args\nfrom .utils import _make_default_short_help\nfrom .utils import _PacifyFlushWrapper\nfrom .utils import echo\nfrom .utils import make_str\n\nif t.TYPE_CHECKING:\n    from .shell_completion import CompletionItem\n\nF = t.TypeVar(\"F\", bound=\"t.Callable[..., t.Any]\")\nV = t.TypeVar(\"V\")\n\n# Reserved storage name of the automatic help option. No user parameter is\n# expected to claim it.\n_HELP_OPTION_STORAGE_NAME = \"_click_default_help\"\n\n\ndef _complete_visible_commands(\n    ctx: Context, incomplete: str\n) -> cabc.Iterator[tuple[str, Command]]:\n    \"\"\"List all the subcommands of a group that start with the\n    incomplete value and aren't hidden.\n\n    :param ctx: Invocation context for the group.\n    :param incomplete: Value being completed. May be empty.\n    \"\"\"\n    multi = t.cast(Group, ctx.command)\n\n    for name in multi.list_commands(ctx):\n        if name.startswith(incomplete):\n            command = multi.get_command(ctx, name)\n\n            if command is not None and not command.hidden:\n                yield name, command\n\n"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

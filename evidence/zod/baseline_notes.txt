@@ -1,0 +1,21 @@
+Repository: Zod
+Package Manager: Nub v0.8.3
+Resolved Node.js: v24.22.1
+
+Total Tests: 8486
+Passed Tests: 8485
+Failed Tests: 1
+Type Errors: 0
+
+Known Baseline Failure:
+zod-mini-boolean bundle size exceeds the threshold.
+
+Expected Size: 3062 bytes
+Actual Size: 3074 bytes
+Difference: 12 bytes
+
+Failure observed before generated feature implementation.
+Root cause not yet confirmed.
+Original test threshold retained.
+Baseline Status: PASS WITH KNOWN EXCEPTION
+Full clean baseline: Not achieved

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CodeForgeAI Dashboard</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="top">
+    <div>
+      <p class="eyebrow">Innodata Frontier AI Hackathon · Coding Task Factory</p>
+      <h1>CodeForgeAI</h1>
+      <p class="lede">Live pipeline status from the local backend. Counts are read from generated reports, not placeholders.</p>
+    </div>
+    <p id="health" class="health" role="status">Connecting…</p>
+  </header>
+
+  <main id="main">
+    <section aria-labelledby="metrics-heading">
+      <h2 id="metrics-heading">Validated output</h2>
+      <div id="metrics" class="cards"></div>
+    </section>
+
+    <section aria-labelledby="run-heading">
+      <h2 id="run-heading">Run pipeline</h2>
+      <form id="run-form" class="run-form">
+        <label>
+          Repository
+          <select name="repository" required>
+            <option value="click">Click (Python)</option>
+            <option value="zod">Zod (TypeScript)</option>
+            <option value="jsoncpp">JsonCpp (C++)</option>
+          </select>
+        </label>
+        <label>
+          Task limit
+          <input name="limit" type="number" min="1" max="5" value="1">
+        </label>
+        <button type="submit">Start generation</button>
+        <p id="run-status" role="status"></p>
+      </form>
+    </section>
+
+    <section aria-labelledby="tasks-heading">
+      <h2 id="tasks-heading">Tasks</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Repository</th>
+              <th scope="col">Task</th>
+              <th scope="col">Difficulty</th>
+              <th scope="col">Status</th>
+              <th scope="col">Gates</th>
+              <th scope="col">Package</th>
+            </tr>
+          </thead>
+          <tbody id="task-rows">
+            <tr><td colspan="6">No generated tasks yet.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="split" aria-labelledby="detail-heading">
+      <div>
+        <h2 id="detail-heading">Task detail</h2>
+        <p id="detail-empty">Select a task to inspect instruction, patch, tests, and logs.</p>
+        <div id="detail" hidden>
+          <h3 id="detail-title"></h3>
+          <div class="tabs" role="tablist">
+            <button type="button" role="tab" aria-selected="true" data-tab="instruction.md">Instruction</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="feature.patch">Patch</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="test.sh">Verifier</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="task.toml">task.toml</button>
+          </div>
+          <pre id="file-view" tabindex="0"></pre>
+        </div>
+      </div>
+      <div>
+        <h2 id="logs-heading">Execution logs</h2>
+        <label>
+          Gate log
+          <select id="gate-select">
+            <option value="oracle">oracle</option>
+            <option value="noop">no-op</option>
+            <option value="regression">regression</option>
+            <option value="mutation">mutation</option>
+            <option value="repeat-1">repeat-1</option>
+          </select>
+        </label>
+        <pre id="log-view" class="log" aria-live="polite" tabindex="0"></pre>
+      </div>
+    </section>
+
+    <section aria-labelledby="events-heading">
+      <h2 id="events-heading">Live progress</h2>
+      <ol id="events" class="events"></ol>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>

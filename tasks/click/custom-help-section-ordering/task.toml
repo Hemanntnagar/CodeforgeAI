@@ -1,0 +1,30 @@
+schema_version = "1.4"
+
+[task]
+name = "codeforge/click-custom-help-section-ordering"
+description = "CLI tools often have specific needs for how their help messages are structured. Currently, click renders sections in a fixed order ('Usage', 'Options', 'Arguments', 'Commands'). Implement support for customizing the section order in generat"
+keywords = ["click", "easy", "codeforge"]
+
+[metadata]
+difficulty = "easy"
+category = "feature-development"
+repository = "click"
+commit = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+harbor_version = "0.25.0"
+author_name = "CodeForgeAI"
+
+[metadata.harbor.lint]
+ignore = ["shared-verifier"]
+
+[verifier]
+timeout_sec = 600
+environment_mode = "shared"
+
+[agent]
+timeout_sec = 900
+
+[environment]
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 2048
+network_mode = "no-network"

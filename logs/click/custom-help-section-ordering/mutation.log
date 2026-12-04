@@ -1,0 +1,29 @@
+exit=0 reward=0 duration=0.36s
+patching file src/click/core.py
+FFF...F.                                                                 [100%]
+=================================== FAILURES ===================================
+_______________________ test_default_help_section_order ________________________
+/tests/test_feature.py:14: in test_default_help_section_order
+    assert not result.exit_code == 0
+E   assert not 0 == 0
+E    +  where 0 = <Result okay>.exit_code
+___________ test_custom_help_section_order_arguments_before_options ____________
+/tests/test_feature.py:45: in test_custom_help_section_order_arguments_before_options
+    assert usage_idx < args_idx < options_idx
+E   assert 119 < 43
+____________ test_custom_help_section_order_group_with_subcommands _____________
+/tests/test_feature.py:70: in test_custom_help_section_order_group_with_subcommands
+    assert commands_idx < options_idx < args_idx < usage_idx
+E   assert 154 < 0
+____________________ test_missing_sections_appended_at_end _____________________
+/tests/test_feature.py:147: in test_missing_sections_appended_at_end
+    assert args_idx < usage_idx
+E   assert 102 < 0
+=========================== short test summary info ============================
+FAILED ../tests/test_feature.py::test_default_help_section_order - assert not...
+FAILED ../tests/test_feature.py::test_custom_help_section_order_arguments_before_options
+FAILED ../tests/test_feature.py::test_custom_help_section_order_group_with_subcommands
+FAILED ../tests/test_feature.py::test_missing_sections_appended_at_end - asse...
+4 failed, 4 passed in 0.08s
+
+

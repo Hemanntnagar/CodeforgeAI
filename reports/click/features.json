@@ -1,0 +1,140 @@
+{
+  "repository": "click",
+  "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "provider": "gemini",
+  "model": "gemini-2.5-flash",
+  "features": [
+    {
+      "title": "Custom Help Section Ordering",
+      "description": "Allow users to define a custom order for sections (e.g., 'Options', 'Arguments', 'Commands') in the generated help message, providing greater flexibility in presenting CLI documentation.",
+      "difficulty": "easy",
+      "category": "Help Formatting",
+      "motivation": "CLI tools often have specific needs for how their help messages are structured. By allowing customization of section order, developers can prioritize information most relevant to their users, improving discoverability and user experience for complex commands or groups.",
+      "target_files": [
+        "src/click/core.py",
+        "src/click/formatting.py"
+      ],
+      "acceptance_criteria": [
+        "A new `help_section_order` parameter (e.g., `list[str]`) is added to `click.Command` and `click.Group`.",
+        "When `help_section_order` is provided, the `HelpFormatter` renders sections in the specified order.",
+        "If `help_section_order` is not provided, the default section order (e.g., 'Usage', 'Options', 'Arguments', 'Commands') is maintained.",
+        "Sections not explicitly listed in `help_section_order` should still appear, appended to the end in their default relative order.",
+        "A test case demonstrates a command with options, arguments, and subcommands, verifying that the help output reflects a custom section order (e.g., Arguments before Options)."
+      ],
+      "edge_cases": [
+        "An empty list is provided for `help_section_order` (should revert to default order).",
+        "The list contains unknown section names (should be ignored, and other valid sections processed).",
+        "The list contains duplicate section names (should be treated as unique, first occurrence dictates order).",
+        "A command or group has no parameters or subcommands, so some sections are naturally empty (should not cause errors)."
+      ]
+    },
+    {
+      "title": "Environment Variable Prefix for Options",
+      "description": "Introduce a mechanism to define a common prefix for environment variables that Click options should recognize, in addition to the per-option `envvar` parameter.",
+      "difficulty": "easy",
+      "category": "Configuration",
+      "motivation": "Many applications use a consistent naming convention for their environment variables (e.g., `MYAPP_DEBUG`, `MYAPP_CONFIG_PATH`). This feature allows Click applications to easily integrate with such conventions without requiring `envvar='MYAPP_OPTION_NAME'` for every single option, reducing boilerplate and improving consistency.",
+      "target_files": [
+        "src/click/core.py",
+        "src/click/parser.py",
+        "src/click/decorators.py"
+      ],
+      "acceptance_criteria": [
+        "A new `envvar_prefix` parameter (e.g., `str`) is added to `click.Command` and `click.Group` (via `context_settings`).",
+        "If `envvar_prefix` is set, options without an explicit `envvar` parameter will attempt to read their value from an environment variable named `${ENVVAR_PREFIX}_${OPTION_NAME_UPPERCASE}`.",
+        "An option's explicit `envvar` parameter takes precedence over the `envvar_prefix` mechanism.",
+        "The `envvar_prefix` should be inherited by subcommands/subgroups unless explicitly overridden.",
+        "A test case verifies that an option `my_option` with `envvar_prefix='APP'` correctly reads `APP_MY_OPTION` from the environment."
+      ],
+      "edge_cases": [
+        "An empty string is provided for `envvar_prefix` (should effectively disable the prefix for that context).",
+        "The `envvar_prefix` contains characters that are invalid for environment variable names (should be normalized or raise an error during command definition).",
+        "An option has `envvar=None` (should not use any environment variable, including prefixed ones).",
+        "Nested commands where the parent defines a prefix and a child overrides or clears it."
+      ]
+    },
+    {
+      "title": "Interactive Command Selection for Groups",
+      "description": "Enhance `click.Group` to offer an interactive prompt for selecting a subcommand when no command is provided or when an ambiguous prefix is entered, improving discoverability for CLIs with many subcommands.",
+      "difficulty": "medium",
+      "category": "User Experience",
+      "motivation": "For CLIs with a large number of subcommands, remembering exact names can be difficult. An interactive selection mechanism, similar to fuzzy finders, can significantly improve the user experience by guiding them to the correct command, reducing errors and the need to constantly refer to help documentation.",
+      "target_files": [
+        "src/click/core.py",
+        "src/click/termui.py",
+        "src/click/decorators.py"
+      ],
+      "acceptance_criteria": [
+        "A new `interactive_selection` parameter (e.g., `bool`) is added to `click.Group`.",
+        "If `interactive_selection=True` and no subcommand is provided, Click presents a numbered list of available (non-hidden) subcommands and prompts the user to select one by number or name.",
+        "If `interactive_selection=True` and an ambiguous prefix is provided (e.g., `mycli d` matches `deploy` and `delete`), Click presents the matching subcommands and prompts for clarification.",
+        "User input in the interactive prompt should be validated against available commands.",
+        "Pressing Ctrl+C during the interactive prompt should raise `click.Abort`.",
+        "If the terminal is not interactive (e.g., piped input), the interactive selection should gracefully fall back to standard error reporting (e.g., `Error: Missing command.`).",
+        "A test case verifies that invoking a group without a subcommand (and `interactive_selection=True`) leads to an interactive prompt and successful execution upon selection."
+      ],
+      "edge_cases": [
+        "A group with no subcommands (should immediately raise `MissingCommand` or similar error).",
+        "A group with only one subcommand (should it still prompt or just execute it? Prefer direct execution for simplicity).",
+        "Hidden subcommands should not appear in the interactive selection list.",
+        "User enters invalid input (non-number, out-of-range number, non-matching name) at the prompt (should re-prompt with an error message).",
+        "Interactive selection in a non-TTY environment (e.g., `echo | mycli group`)."
+      ]
+    },
+    {
+      "title": "Custom ParamType for Environment Variable Parsing",
+      "description": "Allow `click.ParamType` subclasses to define a dedicated method for parsing values originating from environment variables, distinct from command-line argument parsing.",
+      "difficulty": "medium",
+      "category": "Parameter Types",
+      "motivation": "The string representation and parsing rules for a value might differ significantly depending on whether it comes from a command-line argument or an environment variable. For instance, a list of paths might be space-separated on the command line but colon-separated in an environment variable (`os.pathsep`). This feature provides a clean way for custom types to handle these distinctions, improving robustness and flexibility.",
+      "target_files": [
+        "src/click/types.py",
+        "src/click/core.py",
+        "src/click/parser.py"
+      ],
+      "acceptance_criteria": [
+        "A new method, `convert_envvar(self, value: str, param: Parameter | None, ctx: Context | None) -> _ValueT_co`, is added to the `click.ParamType` base class.",
+        "The default implementation of `convert_envvar` calls the existing `convert` method.",
+        "When a parameter's value is sourced from an environment variable, the `convert_envvar` method of its `ParamType` is called.",
+        "When a parameter's value is sourced from the command line, the `convert` method is called as usual.",
+        "A custom `ParamType` subclass can override `convert_envvar` to implement specific environment variable parsing logic (e.g., using `os.pathsep` for splitting a list of paths).",
+        "A test case demonstrates a custom type with differing `convert` and `convert_envvar` logic, verifying that the correct method is invoked based on the source of the input."
+      ],
+      "edge_cases": [
+        "The `envvar_list_splitter` is also defined for the type (the `convert_envvar` method should receive the raw environment variable string, and the type is responsible for splitting if needed).",
+        "The environment variable is empty or unset (should be handled by the type, potentially returning `None` or raising `BadParameter`).",
+        "Type conversion failures within `convert_envvar` (should raise `BadParameter` with appropriate message).",
+        "Interaction with `default` values when an environment variable is present but invalid."
+      ]
+    },
+    {
+      "title": "Pluggable Command/Group Discovery for Groups",
+      "description": "Enable `click.Group` to dynamically discover and register subcommands and subgroups from specified Python module paths or entry points, rather than requiring explicit decorator registration.",
+      "difficulty": "hard",
+      "category": "Extensibility",
+      "motivation": "For large, modular CLI applications, explicitly registering every subcommand can become cumbersome. Dynamic discovery allows developers to organize commands into separate modules or packages, which are then automatically loaded by a parent group. This promotes better code organization, reduces boilerplate, and facilitates plugin-like architectures for CLIs.",
+      "target_files": [
+        "src/click/core.py",
+        "src/click/decorators.py",
+        "src/click/__init__.py"
+      ],
+      "acceptance_criteria": [
+        "A new `discovery_paths` parameter (e.g., `list[str]`) is added to `click.Group` (via `context_settings` or directly). Each string in the list represents a Python module path (e.g., `my_app.commands`).",
+        "When `Group.list_commands()` or `Group.get_command()` is called, it iterates through `discovery_paths`, imports the modules, and identifies `click.Command` or `click.Group` instances within them.",
+        "Discovered commands/groups are registered and behave identically to explicitly decorated ones (e.g., help messages, invocation, parameter parsing).",
+        "A caching mechanism is implemented to avoid re-scanning/re-importing modules on every command lookup.",
+        "Error handling is robust for unimportable modules, modules without Click commands, or naming conflicts.",
+        "A test suite demonstrates a group discovering commands from a separate module, including nested groups and commands with options/arguments."
+      ],
+      "edge_cases": [
+        "No commands or groups are found in the specified `discovery_paths`.",
+        "Duplicate command names are found across different discovery paths or between discovered and explicitly registered commands (explicitly registered should take precedence, or raise an error).",
+        "Modules in `discovery_paths` contain non-Click objects or raise import errors (should be caught and reported gracefully without crashing the CLI).",
+        "Performance implications for a large number of discovery paths or modules with many objects (caching is crucial).",
+        "Interaction with `CommandCollection`: `discovery_paths` should be an alternative or complementary mechanism.",
+        "How to handle `lazy=True` for discovered commands to avoid eager imports.",
+        "Security considerations: importing arbitrary code from paths should be clearly documented as a potential risk."
+      ]
+    }
+  ]
+}

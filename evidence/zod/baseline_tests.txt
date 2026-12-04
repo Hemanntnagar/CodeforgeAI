@@ -1,0 +1,695 @@
+$ nub exec --node vitest run
+[33mTesting types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.[39m
+[33mTesting types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.[39m
+[33mTesting types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.[39m
+[33mTesting types with tsc and vue-tsc is an experimental feature.
+Breaking changes might not follow SemVer, please pin Vitest's version when using it.[39m
+
+[1m[30m[46m RUN [49m[39m[22m [36mv4.1.5 [39m[90m/Users/sunny/Desktop/CodeForgeAI/repositories/zod[39m
+
+ [31m❯[39m [30m[46m @zod/treeshaking [49m[39m bundle-size.test.ts [2m([22m[2m5 tests[22m[2m | [22m[33m5 skipped[39m[2m)[22m[32m 6[2mms[22m[39m
+   [2m[90m↓[39m[22m zod-mini-boolean stays under 3062 gzipped bytes
+   [2m[90m↓[39m[22m zod-mini-string stays under 3466 gzipped bytes
+   [2m[90m↓[39m[22m zod-mini-object stays under 4682 gzipped bytes
+   [2m[90m↓[39m[22m a mini bundle carries nothing from features it never uses
+   [2m[90m↓[39m[22m a hostname bundle carries no other format's regex
+ [32m✓[39m [30m[46m @zod/docs [49m[39m content/api.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+ [31m❯[39m [30m[46m @zod/treeshaking [49m[39m default-locale.test.ts [2m([22m[2m2 tests[22m[2m | [22m[33m2 skipped[39m[2m)[22m[32m 7[2mms[22m[39m
+   [2m[90m↓[39m[22m a tree-shaken bundle keeps the default English locale
+   [2m[90m↓[39m[22m an explicitly configured locale still wins in a tree-shaken bundle
+ [32m✓[39m [30m[46m @zod/resolution [49m[39m attw.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [31m❯[39m [30m[46m @zod/treeshaking [49m[39m locale-treeshake.test.ts [2m([22m[2m7 tests[22m[2m | [22m[31m1 failed[39m[2m | [22m[33m6 skipped[39m[2m)[22m[32m 35[2mms[22m[39m
+     [2m[90m↓[39m[22m drops unused locales from a default import of zod
+     [2m[90m↓[39m[22m drops unused locales from a named import of zod
+     [2m[90m↓[39m[22m keeps the one locale used via zod, and only that one
+     [2m[90m↓[39m[22m drops unused locales from a default import of zod/v4
+     [2m[90m↓[39m[22m drops unused locales from a named import of zod/v4
+     [2m[90m↓[39m[22m keeps the one locale used via zod/v4, and only that one
+[31m   [31m×[31m ships no comment that Rollup reads as a misplaced annotation[39m[32m 31[2mms[22m[39m
+ [32m✓[39m [30m[46m @zod/mini [49m[39m src/tests/index.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/async-parsing.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 567[2mms[22m[39m
+   [33m[2m✓[22m[39m async validation multiple errors 2 [33m 503[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/to-json-schema.test.ts [2m([22m[2m171 tests[22m[2m)[22m[33m 574[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/compile-differential.test.ts [2m([22m[2m84 tests[22m[2m)[22m[33m 907[2mms[22m[39m
+   [33m[2m✓[22m[39m assert mode agrees with the parser and the runtime across generated schemas [33m 568[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/compile-generative.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 961[2mms[22m[39m
+   [33m[2m✓[22m[39m random schemas parse identically through the interpreter and the compiler [33m 960[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/string.test.ts [2m([22m[2m56 tests[22m[2m)[22m[33m 399[2mms[22m[39m
+   [33m[2m✓[22m[39m big base64 and base64url [33m 317[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/array.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1177[2mms[22m[39m
+   [33m[2m✓[22m[39m forwarding more issues than fit in a call's arguments does not throw [33m 1139[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/cyclic-data.test.ts [2m([22m[2m65 tests[22m[2m)[22m[32m 299[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/treeshake.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 111[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/polyfill-collision.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 229[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/template-literal.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 534[2mms[22m[39m
+   [33m[2m✓[22m[39m catch-all parts separated by literals match exactly what the public pattern matches [33m 452[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/compile.test.ts [2m([22m[2m171 tests[22m[2m)[22m[32m 200[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/error.test.ts [2m([22m[2m48 tests[22m[2m)[22m[32m 119[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/refine.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/from-json-schema.test.ts [2m([22m[2m112 tests[22m[2m)[22m[32m 146[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/email-regex.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 139[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/url-no-canparse.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 116[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/codec.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 49[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/intersection.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 75[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/validate.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/tuple.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 162[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/discriminated-unions.test.ts [2m([22m[2m40 tests[22m[2m)[22m[32m 69[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/object.test.ts [2m([22m[2m92 tests[22m[2m)[22m[32m 86[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/partial.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 65[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/codec.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 43[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/number.test.ts [2m([22m[2m33 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/index.test.ts [2m([22m[2m69 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/string.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 67[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/union.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 96[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/record.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 126[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/error-utils.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/index.test.ts [2m([22m[2m61 tests[22m[2m)[22m[32m 63[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/catch.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 58[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/deep-partial.test.ts [2m([22m[2m39 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/datetime.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/he.test.ts [2m([22m[2m38 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/cyclic-data.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/optin-ladder.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/optional.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 39[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/instanceof.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/preprocess.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 42[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/to-json-schema-methods.test.ts [2m([22m[2m89 tests[22m[2m)[22m[32m 53[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/primitive.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/string.test.ts [2m([22m[2m76 tests[22m[2m)[22m[32m 54[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/default.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/transform.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/function.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/map.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/readonly.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/detached-methods.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/properties.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/in-out.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/codec-examples.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/standard-schema.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/prefault.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/continuability.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/async-refinements.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/promise.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/file.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/tg.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/validations.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/instance-footprint.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/el.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/recursive-types.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/hr.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/iban.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/enum.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/literal.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/nonoptional.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/redos.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 5896[2mms[22m[39m
+   [33m[2m✓[22m[39m no built-in pattern is ReDoS-vulnerable [33m 5888[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/object.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/es.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/date.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/assignability.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 21[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/issue-schema.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/error.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/number.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/hash.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/credit-card.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/compile-stats.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/pipe.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/record-constructor.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/primitive.test.ts [2m([22m[2m71 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/pickomit.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/function.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/extend.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/lazy.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/apply.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/uz.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/set.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 24[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/fr.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/discriminated-unions.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/compile-global.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/checks.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/string-formats.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/recursive-types.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/nullable.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/nested-refine.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/tk.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/map.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/async-parsing.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/coerce.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/hy.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/preprocess.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/record.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/nan.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/bigint.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/object.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/catch.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/custom.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/registries.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/tr.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/generics.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/bigint.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/index.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/deep-partial.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/recursive-tuples.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/instanceof.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/unions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/stringbool.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/coerce.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/description.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/intersection.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/refine.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/ru.test.ts [2m([22m[2m38 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/readonly.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/number.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/error.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/optional.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/tuple.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/be.test.ts [2m([22m[2m38 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/transformer.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/functions.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/pipeline.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/recursive.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/complex.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/partials.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/pickomit.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/cached.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/default-locale.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/array.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/apply.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/validations.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/nativeEnum.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/assignability.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/parser.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/set.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/prototypes.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/promise.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/global-config.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/computed.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/locales_ro.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/brand.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/async-refinements.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/firstparty.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/firstparty.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/nan.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/compile-off-by-default.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/default.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/custom.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/anyunknown.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/safeparse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/nullable.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/standard-schema.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/void.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/url.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/language-server.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/enum.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/description.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/locales_ka.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/preprocess-types.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/brand.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/anyunknown.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/generics.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/all-errors.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/standard-schema.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/void.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/jitless-allows-eval.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/branded.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/date.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/object-augmentation.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/describe-meta-checks.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/mini/tests/prototypes.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/object-in-es5-env.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/base.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/base.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/parseUtil.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/literal.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/en.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/masking.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/coalesce.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/core/tests/locales/nl.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/json.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/mocker.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v4/classic/tests/fix-json-issue.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/firstpartyschematypes.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[45m compile-mode [49m[39m packages/zod/src/v3/tests/deepmasking.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/string.test.ts [2m([22m[2m56 tests[22m[2m)[22m[33m 424[2mms[22m[39m
+   [33m[2m✓[22m[39m big base64 and base64url [33m 331[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/compile-generative.test.ts [2m([22m[2m1 test[22m[2m)[22m[33m 521[2mms[22m[39m
+   [33m[2m✓[22m[39m random schemas parse identically through the interpreter and the compiler [33m 519[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/async-parsing.test.ts [2m([22m[2m23 tests[22m[2m)[22m[33m 529[2mms[22m[39m
+   [33m[2m✓[22m[39m async validation multiple errors 2 [33m 506[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/to-json-schema.test.ts [2m([22m[2m171 tests[22m[2m)[22m[33m 547[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/compile-differential.test.ts [2m([22m[2m84 tests[22m[2m)[22m[33m 753[2mms[22m[39m
+   [33m[2m✓[22m[39m assert mode agrees with the parser and the runtime across generated schemas [33m 476[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/array.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 1084[2mms[22m[39m
+   [33m[2m✓[22m[39m forwarding more issues than fit in a call's arguments does not throw [33m 1055[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/url-no-canparse.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 296[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/compile.test.ts [2m([22m[2m171 tests[22m[2m)[22m[32m 211[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/cyclic-data.test.ts [2m([22m[2m65 tests[22m[2m)[22m[33m 419[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/template-literal.test.ts [2m([22m[2m12 tests[22m[2m)[22m[33m 548[2mms[22m[39m
+   [33m[2m✓[22m[39m catch-all parts separated by literals match exactly what the public pattern matches [33m 451[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/treeshake.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 82[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/polyfill-collision.test.ts [2m([22m[2m3 tests[22m[2m)[22m[33m 340[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/error.test.ts [2m([22m[2m48 tests[22m[2m)[22m[32m 149[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/email-regex.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 121[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/from-json-schema.test.ts [2m([22m[2m112 tests[22m[2m)[22m[32m 84[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/discriminated-unions.test.ts [2m([22m[2m40 tests[22m[2m)[22m[32m 66[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/validate.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 79[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/index.test.ts [2m([22m[2m61 tests[22m[2m)[22m[32m 59[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/intersection.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 57[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/union.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 61[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/codec.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 56[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/codec.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 73[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/object.test.ts [2m([22m[2m92 tests[22m[2m)[22m[32m 51[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/index.test.ts [2m([22m[2m69 tests[22m[2m)[22m[32m 96[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/continuability.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/cyclic-data.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/codec-examples.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 25[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/error-utils.test.ts [2m([22m[2m36 tests[22m[2m)[22m[32m 46[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/record.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 68[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/transform.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 47[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/to-json-schema-methods.test.ts [2m([22m[2m89 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/set.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/datetime.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/number.test.ts [2m([22m[2m33 tests[22m[2m)[22m[32m 34[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/tuple.test.ts [2m([22m[2m22 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/refine.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 50[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/default.test.ts [2m([22m[2m23 tests[22m[2m)[22m[32m 31[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/catch.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/standard-schema.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 36[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/partial.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/primitive.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/optional.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 44[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/validations.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/string.test.ts [2m([22m[2m76 tests[22m[2m)[22m[32m 28[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/catch.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/map.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/deep-partial.test.ts [2m([22m[2m39 tests[22m[2m)[22m[32m 40[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/instanceof.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 27[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/he.test.ts [2m([22m[2m38 tests[22m[2m)[22m[32m 32[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/apply.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/lazy.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/enum.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/readonly.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/preprocess.test.ts [2m([22m[2m17 tests[22m[2m)[22m[32m 35[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/optin-ladder.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 38[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/string.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 22[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/assignability.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/recursive-types.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 29[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/in-out.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/set.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/prefault.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 33[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/detached-methods.test.ts [2m([22m[2m13 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/date.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/instance-footprint.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 26[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/registries.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/function.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/discriminated-unions.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/pipe.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/properties.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/nonoptional.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/hr.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/coerce.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/refine.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/preprocess.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/nativeEnum.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/redos.test.ts [2m([22m[2m2 tests[22m[2m)[22m[33m 5522[2mms[22m[39m
+   [33m[2m✓[22m[39m no built-in pattern is ReDoS-vulnerable [33m 5517[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/parser.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/partials.test.ts [2m([22m[2m15 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/hash.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/primitive.test.ts [2m([22m[2m71 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/tg.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/error.test.ts [2m([22m[2m31 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/coerce.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/promise.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/literal.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/intersection.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/nested-refine.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 19[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/issue-schema.test.ts [2m([22m[2m9 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/compile-global.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/recursive-tuples.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/iban.test.ts [2m([22m[2m20 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/promise.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/object.test.ts [2m([22m[2m37 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/pickomit.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/recursive-types.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/string-formats.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/bigint.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/anyunknown.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/async-parsing.test.ts [2m([22m[2m24 tests[22m[2m)[22m[32m 20[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/extend.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/async-refinements.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 15[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/el.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/file.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/record-constructor.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 23[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/pipeline.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/es.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 30[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/record.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/unions.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/uz.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/object.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 12[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/credit-card.test.ts [2m([22m[2m21 tests[22m[2m)[22m[32m 17[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/tk.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/checks.test.ts [2m([22m[2m19 tests[22m[2m)[22m[32m 18[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/locales_ka.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/nullable.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/number.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/index.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/safeparse.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/stringbool.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/tr.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/standard-schema.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/transformer.test.ts [2m([22m[2m16 tests[22m[2m)[22m[32m 13[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/object-in-es5-env.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/array.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/be.test.ts [2m([22m[2m38 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/function.test.ts [2m([22m[2m18 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/object-augmentation.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/custom.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 16[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/functions.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/brand.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/standard-schema.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/optional.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/number.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/generics.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/prototypes.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/url.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/computed.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/description.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/description.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/nullable.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/deep-partial.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/complex.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/global-config.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/firstparty.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/custom.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/assignability.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/bigint.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/apply.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/validations.test.ts [2m([22m[2m14 tests[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/tuple.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/jitless-allows-eval.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/all-errors.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/fr.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/pickomit.test.ts [2m([22m[2m10 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/async-refinements.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/default.test.ts [2m([22m[2m11 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/parseUtil.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/date.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/generics.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/recursive.test.ts [2m([22m[2m4 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/ru.test.ts [2m([22m[2m38 tests[22m[2m)[22m[32m 14[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/preprocess-types.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/error.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/readonly.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/map.test.ts [2m([22m[2m7 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/locales_ro.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 11[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/mini/tests/brand.test.ts [2m([22m[2m5 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/enum.test.ts [2m([22m[2m8 tests[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/compile-off-by-default.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/literal.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 10[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/instanceof.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/language-server.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/anyunknown.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/default-locale.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 6[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/nan.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/base.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/hy.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 9[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/describe-meta-checks.test.ts [2m([22m[2m3 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/nan.test.ts [2m([22m[2m2 tests[22m[2m)[22m[32m 7[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/coalesce.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/cached.test.ts [2m([22m[2m6 tests[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/void.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 4[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/mocker.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/void.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 8[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/nl.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/branded.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/compile-stats.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/json.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/fix-json-issue.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/core/tests/locales/en.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/prototypes.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 3[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v4/classic/tests/base.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 5[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/firstpartyschematypes.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/firstparty.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/masking.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[43m zod [49m[39m src/v3/tests/deepmasking.test.ts [2m([22m[2m1 test[22m[2m)[22m[32m 2[2mms[22m[39m
+ [32m✓[39m [30m[46m @zod/docs [49m[39m [44m[1m TS [22m[49m content/api.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/redos.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/array.test.ts [2m([22m[2m12 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/compile-differential.test.ts [2m([22m[2m84 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/async-parsing.test.ts [2m([22m[2m23 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/to-json-schema.test.ts [2m([22m[2m171 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/string.test.ts [2m([22m[2m56 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/compile-generative.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/template-literal.test.ts [2m([22m[2m12 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/cyclic-data.test.ts [2m([22m[2m60 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/compile.test.ts [2m([22m[2m170 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/url-no-canparse.test.ts [2m([22m[2m6 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/polyfill-collision.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/error.test.ts [2m([22m[2m48 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/treeshake.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/email-regex.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/validate.test.ts [2m([22m[2m24 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/from-json-schema.test.ts [2m([22m[2m112 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/discriminated-unions.test.ts [2m([22m[2m36 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/index.test.ts [2m([22m[2m61 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/intersection.test.ts [2m([22m[2m20 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/union.test.ts [2m([22m[2m24 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/object.test.ts [2m([22m[2m87 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/codec.test.ts [2m([22m[2m17 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/index.test.ts [2m([22m[2m69 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/codec.test.ts [2m([22m[2m22 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/continuability.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/cyclic-data.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/error-utils.test.ts [2m([22m[2m24 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/record.test.ts [2m([22m[2m37 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/codec-examples.test.ts [2m([22m[2m19 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/transform.test.ts [2m([22m[2m20 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/to-json-schema-methods.test.ts [2m([22m[2m89 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/datetime.test.ts [2m([22m[2m16 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/set.test.ts [2m([22m[2m11 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/number.test.ts [2m([22m[2m33 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/refine.test.ts [2m([22m[2m24 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/tuple.test.ts [2m([22m[2m22 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/default.test.ts [2m([22m[2m23 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/catch.test.ts [2m([22m[2m31 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/standard-schema.test.ts [2m([22m[2m9 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/partial.test.ts [2m([22m[2m21 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/primitive.test.ts [2m([22m[2m14 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/optional.test.ts [2m([22m[2m18 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/validations.test.ts [2m([22m[2m13 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/string.test.ts [2m([22m[2m34 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/deep-partial.test.ts [2m([22m[2m39 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/map.test.ts [2m([22m[2m13 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/he.test.ts [2m([22m[2m38 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/instanceof.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/catch.test.ts [2m([22m[2m17 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/apply.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/lazy.test.ts [2m([22m[2m14 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/enum.test.ts [2m([22m[2m20 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/readonly.test.ts [2m([22m[2m7 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/preprocess.test.ts [2m([22m[2m17 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/optin-ladder.test.ts [2m([22m[2m15 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/string.test.ts [2m([22m[2m31 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/recursive-types.test.ts [2m([22m[2m18 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/parity.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/assignability.test.ts [2m([22m[2m6 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/in-out.test.ts [2m([22m[2m10 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/set.test.ts [2m([22m[2m13 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/prefault.test.ts [2m([22m[2m6 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/detached-methods.test.ts [2m([22m[2m13 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/instance-footprint.test.ts [2m([22m[2m19 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/date.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/registries.test.ts [2m([22m[2m20 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/function.test.ts [2m([22m[2m21 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/pipe.test.ts [2m([22m[2m7 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/properties.test.ts [2m([22m[2m11 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/nonoptional.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/discriminated-unions.test.ts [2m([22m[2m14 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/hr.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/coerce.test.ts [2m([22m[2m6 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/refine.test.ts [2m([22m[2m14 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/preprocess.test.ts [2m([22m[2m10 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/nativeEnum.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/hash.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/tg.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/parser.test.ts [2m([22m[2m8 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/partials.test.ts [2m([22m[2m15 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/primitive.test.ts [2m([22m[2m71 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/promise.test.ts [2m([22m[2m10 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/error.test.ts [2m([22m[2m31 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/literal.test.ts [2m([22m[2m11 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/coerce.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/nested-refine.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/issue-schema.test.ts [2m([22m[2m9 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/compile-global.test.ts [2m([22m[2m7 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/recursive-tuples.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/intersection.test.ts [2m([22m[2m7 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/iban.test.ts [2m([22m[2m10 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/pickomit.test.ts [2m([22m[2m16 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/string-formats.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/recursive-types.test.ts [2m([22m[2m8 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/bigint.test.ts [2m([22m[2m6 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/promise.test.ts [2m([22m[2m10 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/object.test.ts [2m([22m[2m37 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/anyunknown.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/extend.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/file.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/async-parsing.test.ts [2m([22m[2m24 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/async-refinements.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/record-constructor.test.ts [2m([22m[2m8 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/el.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/es.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/pipeline.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/record.test.ts [2m([22m[2m11 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/uz.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/object.test.ts [2m([22m[2m18 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/unions.test.ts [2m([22m[2m6 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/tk.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/credit-card.test.ts [2m([22m[2m10 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/checks.test.ts [2m([22m[2m19 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/locales_ka.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/number.test.ts [2m([22m[2m10 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/nullable.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/tr.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/stringbool.test.ts [2m([22m[2m8 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/index.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/standard-schema.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/safeparse.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/transformer.test.ts [2m([22m[2m16 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/custom.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/object-in-es5-env.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/brand.test.ts [2m([22m[2m7 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/array.test.ts [2m([22m[2m7 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/functions.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/function.test.ts [2m([22m[2m18 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/be.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/object-augmentation.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/standard-schema.test.ts [2m([22m[2m6 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/generics.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/url.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/optional.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/prototypes.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/computed.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/number.test.ts [2m([22m[2m6 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/description.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/nullable.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/deep-partial.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/global-config.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/description.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/firstparty.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/complex.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/assignability.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/custom.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/apply.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/jitless-allows-eval.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/bigint.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/fr.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/validations.test.ts [2m([22m[2m14 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/tuple.test.ts [2m([22m[2m8 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/all-errors.test.ts [2m([22m[2m6 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/pickomit.test.ts [2m([22m[2m10 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/async-refinements.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/default.test.ts [2m([22m[2m11 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/parseUtil.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/date.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/preprocess-types.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/recursive.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/generics.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/error.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/ru.test.ts [2m([22m[2m4 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/locales_ro.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/mini/tests/brand.test.ts [2m([22m[2m5 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/readonly.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/compile-off-by-default.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/map.test.ts [2m([22m[2m7 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/enum.test.ts [2m([22m[2m8 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/anyunknown.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/literal.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/default-locale.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/instanceof.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/nan.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/hy.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/language-server.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/describe-meta-checks.test.ts [2m([22m[2m3 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/base.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/cached.test.ts [2m([22m[2m6 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/void.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/nan.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/coalesce.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/void.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/compile-stats.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/mocker.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/nl.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/fix-json-issue.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/branded.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/prototypes.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/base.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/core/tests/locales/en.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v4/classic/tests/json.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/firstparty.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/firstpartyschematypes.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/masking.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[43m zod [49m[39m [44m[1m TS [22m[49m src/v3/tests/deepmasking.test.ts [2m([22m[2m1 test[22m[2m)[22m
+ [32m✓[39m [30m[46m @zod/mini [49m[39m [44m[1m TS [22m[49m src/tests/index.test.ts [2m([22m[2m2 tests[22m[2m)[22m
+
+[31m⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Suites 3 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m @zod/treeshaking [49m[39m bundle-size.test.ts[2m [ packages/treeshake/bundle-size.test.ts ][22m
+[31m[1mError[22m: /Users/sunny/Desktop/CodeForgeAI/repositories/zod/packages/treeshake/node_modules/zod/index.js is missing. Run `nub run build` first.[39m
+[36m [2m❯[22m bundle-size.test.ts:[2m78:11[22m[39m
+    [90m 76|[39m [34mbeforeAll[39m(() [33m=>[39m {
+    [90m 77|[39m   [35mif[39m ([33m![39m[34mexistsSync[39m([33mBUILT_ENTRY[39m)) {
+    [90m 78|[39m     throw new Error(`${BUILT_ENTRY} is missing. Run \`nub run build\` …
+    [90m   |[39m           [31m^[39m
+    [90m 79|[39m   }
+    [90m 80|[39m })[33m;[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m @zod/treeshaking [49m[39m default-locale.test.ts[2m [ packages/treeshake/default-locale.test.ts ][22m
+[31m[1mError[22m: /Users/sunny/Desktop/CodeForgeAI/repositories/zod/packages/zod/v4/index.js is missing. Run `nub run build` first.[39m
+[36m [2m❯[22m default-locale.test.ts:[2m34:38[22m[39m
+    [90m 32|[39m
+    [90m 33|[39m [34mbeforeAll[39m(() [33m=>[39m {
+    [90m 34|[39m   if (!existsSync(builtEntry)) throw new Error(`${builtEntry} is missi…
+    [90m   |[39m                                      [31m^[39m
+    [90m 35|[39m   if (newestMtime(path.join(zodRoot, "src")) > statSync(builtEntry).mt…
+    [90m 36|[39m     throw new Error(`${builtEntry} is older than packages/zod/src. Run…
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/4]⎯[22m[39m
+
+[41m[1m FAIL [22m[49m [30m[46m @zod/treeshaking [49m[39m locale-treeshake.test.ts[2m > [22mlocale tree-shaking
+[31m[1mError[22m: zod is not built — run `nub run build` first (/Users/sunny/Desktop/CodeForgeAI/repositories/zod/packages/treeshake/node_modules/zod/index.js)[39m
+[36m [2m❯[22m locale-treeshake.test.ts:[2m57:41[22m[39m
+    [90m 55|[39m [34mdescribe[39m([32m"locale tree-shaking"[39m[33m,[39m () [33m=>[39m {
+    [90m 56|[39m   [34mbeforeAll[39m(() [33m=>[39m {
+    [90m 57|[39m     if (!existsSync(BUILT_ENTRY)) throw new Error(`zod is not built — …
+    [90m   |[39m                                         [31m^[39m
+    [90m 58|[39m   })[33m;[39m
+    [90m 59|[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/4]⎯[22m[39m
+
+
+[31m⎯⎯⎯⎯⎯⎯⎯[39m[1m[41m Failed Tests 1 [49m[22m[31m⎯⎯⎯⎯⎯⎯⎯[39m
+
+[41m[1m FAIL [22m[49m [30m[46m @zod/treeshaking [49m[39m locale-treeshake.test.ts[2m > [22mships no comment that Rollup reads as a misplaced annotation
+[31m[1mError[22m: Could not load /Users/sunny/Desktop/CodeForgeAI/repositories/zod/packages/zod/mini/index.js (imported by packages/treeshake/__entry__.mjs): ENOENT: no such file or directory, open '/Users/sunny/Desktop/CodeForgeAI/repositories/zod/packages/zod/mini/index.js'[39m
+[90m [2m❯[22m ../../node_modules/.store/rollup@4.60.2/node_modules/rollup/dist/es/shared/node-entry.js:[2m21858:25[22m[39m
+[90m [2m❯[22m Queue.work ../../node_modules/.store/rollup@4.60.2/node_modules/rollup/dist/es/shared/node-entry.js:[2m23091:32[22m[39m
+
+[31m[2m⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/4]⎯[22m[39m
+
+
+[2m Test Files [22m [1m[31m3 failed[39m[22m[2m | [22m[1m[32m596 passed[39m[22m[90m (599)[39m
+[2m      Tests [22m [1m[31m1 failed[39m[22m[2m | [22m[1m[32m8472 passed[39m[22m[2m | [22m[33m13 skipped[39m[90m (8486)[39m
+[2mType Errors [22m [2mno errors[22m
+[2m   Start at [22m 18:50:44
+[2m   Duration [22m 26.31s[2m (transform 13.08s, setup 35.13s, import 38.06s, tests 30.49s, environment 33ms, typecheck 5.64s)[22m
+

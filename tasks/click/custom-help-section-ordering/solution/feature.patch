@@ -1,0 +1,60 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1055,6 +1055,7 @@
+     no_args_is_help: bool
+     hidden: bool
+     deprecated: bool | str
++    help_section_order: list[str] | None
+ 
+     def __init__(
+         self,
+@@ -1070,6 +1071,7 @@
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        help_section_order: list[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1099,6 +1101,7 @@
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self.help_section_order = help_section_order
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1294,8 +1297,31 @@
+         """
+         self.format_usage(ctx, formatter)
+         self.format_help_text(ctx, formatter)
+-        self.format_arguments(ctx, formatter)
+-        self.format_options(ctx, formatter)
++
++        sections = {
++            "options": lambda: self.format_options(ctx, formatter),
++            "arguments": lambda: self.format_arguments(ctx, formatter),
++        }
++        if hasattr(self, "format_commands"):
++            sections["commands"] = lambda: self.format_commands(ctx, formatter)
++
++        default_order = list(sections.keys())
++        order = self.help_section_order if self.help_section_order else default_order
++        seen = set()
++        final_order = []
++        for s in order:
++            s_lower = s.lower()
++            if s_lower in sections and s_lower not in seen:
++                seen.add(s_lower)
++                final_order.append(s_lower)
++        for s_lower in default_order:
++            if s_lower not in seen:
++                seen.add(s_lower)
++                final_order.append(s_lower)
++
++        for s_lower in final_order:
++            sections[s_lower]()
++
+         self.format_epilog(ctx, formatter)
+ 
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:

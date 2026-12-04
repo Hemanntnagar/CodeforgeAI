@@ -1,0 +1,31 @@
+harbor_version: "0.25.0"
+tasks_per_repo: 5
+difficulty_target:
+  easy: 2
+  medium: 2
+  hard: 1
+
+ai:
+  max_retries: 4
+  cache_size: 256
+  disk_cache: true
+
+novelty:
+  max_regeneration_attempts: 3
+
+generation:
+  heal_retries: 3
+
+validation:
+  timeout_sec: 600
+  oracle_repeats: 2
+  docker_network: none
+  memory_mb: 2048
+  cpus: 2
+
+harbor:
+  verifier_environment_mode: shared
+  schema_version: "1.4"
+  agent_timeout_sec: 900
+  verifier_timeout_sec: 600
+  build_timeout_sec: 900

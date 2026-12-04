@@ -1,0 +1,42 @@
+repositories:
+  click:
+    name: Click
+    language: python
+    adapter: python
+    url: https://github.com/pallets/click.git
+    path: repositories/click
+    source_dir: src/click
+    test_dir: tests
+    install_command: "python -m pip install -e . pytest"
+    build_command: null
+    test_command: "python -m pytest tests -q"
+    docker_image: "python:3.12-slim"
+    enabled: true
+
+  zod:
+    name: Zod
+    language: typescript
+    adapter: typescript
+    url: https://github.com/colinhacks/zod.git
+    path: repositories/zod
+    source_dir: packages/zod/src
+    test_dir: packages
+    install_command: "npm install -g @nubjs/nub@0.8.3 && nub install"
+    build_command: "nub run build"
+    test_command: "nub run test"
+    docker_image: "node:24-bookworm"
+    enabled: true
+
+  jsoncpp:
+    name: JsonCpp
+    language: cpp
+    adapter: cpp
+    url: https://github.com/open-source-parsers/jsoncpp.git
+    path: repositories/jsoncpp
+    source_dir: src
+    test_dir: test
+    install_command: null
+    build_command: "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJSONCPP_WITH_TESTS=ON && cmake --build build --parallel 2"
+    test_command: "ctest --test-dir build --output-on-failure"
+    docker_image: "ubuntu:24.04"
+    enabled: true
