@@ -2,6 +2,49 @@
 
 Today's date: 4 December 2026.
 
+## Phase 5 complete — reference solution generation
+
+Published a reference patch for Click’s accepted **Custom Help Section Ordering**
+task at `08b803cf32ceb2ae6a772c62d5da42757a897d44`. The patch adds 40 lines to
+`src/click/core.py`. The optional keyword prioritizes recognized help sections,
+deduplicates aliases, and retains the existing formatter path when there is no
+recognized priority. The patch leaves callback dispatch unchanged.
+
+- [Solution patch](reference_solutions/click/click-custom-help-section-ordering-08b803cf/aa8c5a603447da8a086cb6ff943f7a2f3ae09ac3e46bbbb878e38faf6da6ab17/solution.patch)
+- [Changed files](reference_solutions/click/click-custom-help-section-ordering-08b803cf/aa8c5a603447da8a086cb6ff943f7a2f3ae09ac3e46bbbb878e38faf6da6ab17/changed_files.json)
+- [Solution metadata](reference_solutions/click/click-custom-help-section-ordering-08b803cf/aa8c5a603447da8a086cb6ff943f7a2f3ae09ac3e46bbbb878e38faf6da6ab17/solution_metadata.json)
+- [Generation log](reference_solutions/click/click-custom-help-section-ordering-08b803cf/aa8c5a603447da8a086cb6ff943f7a2f3ae09ac3e46bbbb878e38faf6da6ab17/generation.log)
+- [Repair history](reference_solutions/click/click-custom-help-section-ordering-08b803cf/aa8c5a603447da8a086cb6ff943f7a2f3ae09ac3e46bbbb878e38faf6da6ab17/repair_history.json)
+
+The generator accepts structured edits against the approved production-source
+scope. It retrieves architecture and API context from the pinned baseline and
+includes complete in-scope files within a bounded prompt budget. Each attempt
+uses a disposable, detached Git checkout with hooks disabled. The engine
+checks scope, exact anchors, staged bytes, file modes, patch size, whitespace,
+and Python syntax. Git produced the final diff, verified its reverse
+applicability on the candidate, and verified its forward applicability on
+a fresh baseline checkout. The engine can retry rejected edits and repair a
+candidate using feedback from an optional isolated Click verifier run. The
+Docker runner uses a pre-provisioned image pinned by digest, a read-only
+filesystem, and no network. It stages the independent verifier separately.
+
+**Verification on 4 December 2026:** Patch applicability **PASSED** and behavioral
+validation is **UNVALIDATED**. Docker daemon access was denied in this session
+and execution is recorded as **NOT_RUN**. The first bundle used reviewed edits
+because live generation stopped at the missing `GEMINI_API_KEY`. All 87 project
+tests passed, including 20 Phase 5 tests. The Phase 5 tests exercise the
+provider, repair feedback, and Docker command path with mocks.
+Original repository files and independent verifier artifacts were untouched.
+
+```sh
+PYTHONPATH=src .venv/bin/python -m codeforge repo solution click custom-help-section-ordering --reviewed
+PYTHONPATH=src .venv/bin/python -m pytest -q tests/test_reference_solutions.py
+```
+
+Omit `--reviewed` to use the configured AI provider. For isolated Click
+validation, supply `--docker-image` with a local Python image containing pytest
+and pinned by digest, and `--verifier-manifest` with the matching Phase 4 manifest.
+
 ## Phase 4 complete — independent verifier generation
 
 Generated six independent pytest cases for Click’s accepted **Custom Help Section
@@ -164,7 +207,7 @@ The existing accepted feature inventory remains in
 
 ## Next phases
 
-- Phase 5+: reference solutions, Harbor packaging refresh, Docker gates, healing.
+- Phase 6+: Harbor packaging refresh and further validation gates.
 ## 4 December 2026 — checkout reconciliation and Click recovery
 
 The current checkout lacks the analyzer, adapters, requirement engine, CLI, validation engine and dashboard API named in the historical notes above. The historical 33-test result is not reproducible in this checkout. The tracked Click package and its failed oracle log are available. Docker 29.9.3 is reachable with approved local daemon access, and the installed Harbor CLI reports 0.25.0. No Gemini credential was available in the process environment or workspace `.env` at inspection.

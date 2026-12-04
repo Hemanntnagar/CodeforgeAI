@@ -1,0 +1,18 @@
+{
+  "baseline_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "execution": {
+    "feedback": "No isolated executor configured",
+    "status": "NOT_RUN"
+  },
+  "generation": {
+    "method": "reviewed_specification_only_edits"
+  },
+  "patch_applicability": "PASSED",
+  "patch_sha256": "660e26bf8316f55a29e6912307f40f8f7296677834ef69e2e2c78aaf678cf690",
+  "repository": "click",
+  "schema_version": 1,
+  "specification_sha256": "bbe1c54df9145a97281b2a2db4d426c2b5c5cd16b7a7803206a6a3a86103010c",
+  "summary": "Allow commands and groups to move selected help sections ahead of the baseline order.",
+  "task_id": "click-custom-help-section-ordering-08b803cf",
+  "validation_status": "UNVALIDATED"
+}

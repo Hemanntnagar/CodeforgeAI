@@ -1,0 +1,35 @@
+{
+  "summary": "Allow commands and groups to move selected help sections ahead of the baseline order.",
+  "edits": [
+    {
+      "path": "src/click/core.py",
+      "old_code": "                        by using a string as the value.\n\n    .. versionchanged:: 8.2",
+      "new_code": "                        by using a string as the value.\n    :param help_section_order: case-insensitive section names to display first.\n                               Unlisted sections retain their usual order.\n\n    .. versionchanged:: 8.2"
+    },
+    {
+      "path": "src/click/core.py",
+      "old_code": "        deprecated: bool | str = False,\n    ) -> None:\n        #: the name the command",
+      "new_code": "        deprecated: bool | str = False,\n        *,\n        help_section_order: list[str] | None = None,\n    ) -> None:\n        #: the name the command"
+    },
+    {
+      "path": "src/click/core.py",
+      "old_code": "        self.deprecated = deprecated\n\n    def to_info_dict(self, ctx: Context)",
+      "new_code": "        self.deprecated = deprecated\n        self._help_section_order = tuple(help_section_order or ())\n\n    def to_info_dict(self, ctx: Context)"
+    },
+    {
+      "path": "src/click/core.py",
+      "old_code": "        -   :meth:`format_epilog`\n        \"\"\"\n        self.format_usage(ctx, formatter)",
+      "new_code": "        -   :meth:`format_epilog`\n        \"\"\"\n        if self._help_section_order:\n            sections = self._help_section_formatters()\n            names = (name.casefold() for name in self._help_section_order)\n            requested = (\n                \"positional arguments\" if name == \"arguments\" else name\n                for name in names\n            )\n            leading = dict.fromkeys(name for name in requested if name in sections)\n            if leading:\n                for name in dict.fromkeys((*leading, *sections)):\n                    sections[name](ctx, formatter)\n                return\n\n        self.format_usage(ctx, formatter)"
+    },
+    {
+      "path": "src/click/core.py",
+      "old_code": "    def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:\n",
+      "new_code": "    def _help_section_formatters(\n        self,\n    ) -> dict[str, t.Callable[[Context, HelpFormatter], None]]:\n        return {\n            \"usage\": self.format_usage,\n            \"docstring\": self.format_help_text,\n            \"positional arguments\": self.format_arguments,\n            \"options\": self.format_options,\n            \"epilog\": self.format_epilog,\n        }\n\n    def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:\n"
+    },
+    {
+      "path": "src/click/core.py",
+      "old_code": "        self.format_commands(ctx, formatter)\n\n    def format_commands",
+      "new_code": "        self.format_commands(ctx, formatter)\n\n    def _help_section_formatters(\n        self,\n    ) -> dict[str, t.Callable[[Context, HelpFormatter], None]]:\n        sections = super()._help_section_formatters()\n        epilog = sections.pop(\"epilog\")\n        # Group.format_options writes both sections in the default help path.\n        sections[\"options\"] = super().format_options\n        sections[\"commands\"] = self.format_commands\n        sections[\"epilog\"] = epilog\n        return sections\n\n    def format_commands"
+    }
+  ]
+}

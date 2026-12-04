@@ -1,0 +1,85 @@
+diff --git a/src/click/core.py b/src/click/core.py
+index c3efc7437e87b54c74f2b0b4cbf1741c425ade6f..9162d06f4fcaa3c28ae288db8d864c62e0da1311 100644
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1007,6 +1007,8 @@ class Command:
+                         indicating that the command is deprecated and highlights
+                         its deprecation in --help. The message can be customized
+                         by using a string as the value.
++    :param help_section_order: case-insensitive section names to display first.
++                               Unlisted sections retain their usual order.
+ 
+     .. versionchanged:: 8.2
+         This is the base class for all commands, not ``BaseCommand``.
+@@ -1070,6 +1072,8 @@ class Command:
+         no_args_is_help: bool = False,
+         hidden: bool = False,
+         deprecated: bool | str = False,
++        *,
++        help_section_order: list[str] | None = None,
+     ) -> None:
+         #: the name the command thinks it has.  Upon registering a command
+         #: on a :class:`Group` the group will default the command name
+@@ -1099,6 +1103,7 @@ class Command:
+         self.no_args_is_help = no_args_is_help
+         self.hidden = hidden
+         self.deprecated = deprecated
++        self._help_section_order = tuple(help_section_order or ())
+ 
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         return {
+@@ -1292,12 +1297,36 @@ class Command:
+         -   :meth:`format_options`
+         -   :meth:`format_epilog`
+         """
++        if self._help_section_order:
++            sections = self._help_section_formatters()
++            names = (name.casefold() for name in self._help_section_order)
++            requested = (
++                "positional arguments" if name == "arguments" else name
++                for name in names
++            )
++            leading = dict.fromkeys(name for name in requested if name in sections)
++            if leading:
++                for name in dict.fromkeys((*leading, *sections)):
++                    sections[name](ctx, formatter)
++                return
++
+         self.format_usage(ctx, formatter)
+         self.format_help_text(ctx, formatter)
+         self.format_arguments(ctx, formatter)
+         self.format_options(ctx, formatter)
+         self.format_epilog(ctx, formatter)
+ 
++    def _help_section_formatters(
++        self,
++    ) -> dict[str, t.Callable[[Context, HelpFormatter], None]]:
++        return {
++            "usage": self.format_usage,
++            "docstring": self.format_help_text,
++            "positional arguments": self.format_arguments,
++            "options": self.format_options,
++            "epilog": self.format_epilog,
++        }
++
+     def format_help_text(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Writes the help text to the formatter if it exists."""
+         if self.help is not None:
+@@ -1998,6 +2027,17 @@ class Group(Command):
+         super().format_options(ctx, formatter)
+         self.format_commands(ctx, formatter)
+ 
++    def _help_section_formatters(
++        self,
++    ) -> dict[str, t.Callable[[Context, HelpFormatter], None]]:
++        sections = super()._help_section_formatters()
++        epilog = sections.pop("epilog")
++        # Group.format_options writes both sections in the default help path.
++        sections["options"] = super().format_options
++        sections["commands"] = self.format_commands
++        sections["epilog"] = epilog
++        return sections
++
+     def format_commands(self, ctx: Context, formatter: HelpFormatter) -> None:
+         """Extra format methods for multi methods that adds all the commands
+         after the options.

@@ -7,37 +7,12 @@ import re
 import tempfile
 
 from codeforge.analyzer.repository import RepositoryAnalyzer
-from codeforge.generators.spec_models import AcceptedReport, GeneratedSpecification
-from codeforge.packaging.harbor import slugify
+from codeforge.generators.accepted_tasks import load_task
 from codeforge.providers.llm import AIProvider, AIResponseError
 from codeforge.settings import ROOT
 from codeforge.verifiers.compiler import ERRORS, compile_suite
 from codeforge.verifiers.expressions import CALLS, KEYWORDS, PROPERTIES, ROOTS
 from codeforge.verifiers.models import Suite
-
-
-def load_task(repository, slug):
-    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", slug):
-        raise ValueError("Expected an accepted feature slug")
-    directory = ROOT / "reports" / repository
-    accepted = AcceptedReport.model_validate_json((directory / "accepted_features.json").read_text())
-    raw = json.loads((directory / "specifications" / slug / "specification.json").read_text())
-    spec = GeneratedSpecification.model_validate(raw["specification"])
-    if (accepted.repository, accepted.commit) != (repository, spec.baseline_commit):
-        raise ValueError("The accepted feature report and specification must name the same baseline")
-    if (
-        not any(
-            row.verdict.classification == "novel"
-            and row.feature.title == spec.title
-            and slugify(row.feature.title) == slug
-            for row in accepted.features
-        )
-        or spec.repository != repository
-        or spec.task_id != f"{repository}-{slug}-{spec.baseline_commit[:8]}"
-        or raw["quality"]["passed"] is not True
-    ):
-        raise ValueError("Verifier generation requires a quality-approved specification for an accepted task")
-    return spec
 
 
 class IndependentVerifierEngine:

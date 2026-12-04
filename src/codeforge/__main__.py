@@ -53,6 +53,12 @@ def main(argv=None):
     verifier.add_argument("repository", choices=("click", "zod", "jsoncpp"))
     verifier.add_argument("task", help="Accepted task slug")
     verifier.add_argument("--reviewed", action="store_true", help="Use a bundled reviewed test plan")
+    solution = operations.add_parser("solution")
+    solution.add_argument("repository", choices=("click", "zod", "jsoncpp"))
+    solution.add_argument("task", help="Accepted task slug")
+    solution.add_argument("--reviewed", action="store_true", help="Use a bundled reviewed draft")
+    solution.add_argument("--docker-image", help="Pre-provisioned Click validation image pinned by digest")
+    solution.add_argument("--verifier-manifest", help="Independent Click verifier manifest")
     run = commands.add_parser("run")
     run.add_argument("repository", help="Configured repository or HTTPS GitHub URL")
     run.add_argument("--layout", choices=repositories(), help="Build and test layout for a GitHub URL")
@@ -71,6 +77,13 @@ def main(argv=None):
             analyzer = RepositoryAnalyzer(args.repository)
             analyzer.save_report()
             output = analyzer.analyze()
+        elif args.command == "repo" and args.operation == "solution":
+            from codeforge.solutions.engine import generate_reference
+
+            output = generate_reference(
+                args.repository, args.task, reviewed=args.reviewed,
+                image=args.docker_image, manifest=args.verifier_manifest,
+            )
         elif args.command == "repo" and args.operation == "verifier":
             from codeforge.verifiers.engine import generate_verifier
 
@@ -94,7 +107,7 @@ def main(argv=None):
                 output = run_pipeline(analyzer.repository, limit=args.limit, analyzer=analyzer,
                                       refresh=args.refresh)
         print(json.dumps(output, indent=2))
-        return 0 if output.get("complete", True) else 2
+        return 0 if output.get("complete", True) and output.get("validation_status") != "FAILED" else 2
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         print(str(exc), file=sys.stderr)
         return 1
