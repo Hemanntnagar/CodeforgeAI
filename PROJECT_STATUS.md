@@ -261,3 +261,43 @@ configurations were generated and checked for their pinned snapshots, Dockerfile
 verifier scripts, regression commands, and timeouts. Docker execution was unavailable
 in the sandbox, and the Zod dependency install and Vitest run were outside the
 offline lockfile check.
+
+## Phase 7 complete — Docker-based automated validation
+
+The Phase 7 engine validated the tracked Click task
+`custom-help-section-ordering` at commit
+`08b803cf32ceb2ae6a772c62d5da42757a897d44` on Docker 29.9.3.
+It built from the task's digest-pinned base image and ran every stage against
+the same immutable derived image ID recorded in the report. The runner records
+commands, exit codes, timings, logs, input hashes, and per-test outcomes.
+
+| Stage | Status | Observed result |
+| --- | --- | --- |
+| Baseline | PASS | 2,628 passed, 24 skipped, one xfailed, and 31,000 deselected by upstream configuration |
+| No-op | PASS | Eight feature tests failed with the expected missing `help_section_order` constructor parameter. Two passed. |
+| Oracle | PASS | All 10 independent feature tests passed. |
+| Regression | PASS | Baseline outcomes matched by test ID. No tests were added, lost, or newly failing. |
+| Mutation | PASS | The verifier detected all five behavioral mutants covering incorrect return values, missing conditions, ignored parameters, edge cases, and incomplete group support. |
+| Repeatability | PASS | Two fresh feature runs and two fresh regression runs reproduced the oracle and patched upstream outcomes. |
+
+Each test run uses a fresh non-root container with networking disabled, a
+read-only root filesystem, a bounded private tmpfs, CPU, memory and PID limits,
+and an execution timeout. The runner supplies only test inputs and patches, with
+zero host mounts. It removes the containers and its temporary image tag. The
+initial attempt exposed three upstream pager tests that execute temporary
+shell scripts. Enabling execution on the private tmpfs resolved all three.
+There are no remaining blockers for the Click pilot.
+
+From the repository root, run the pilot with a new evidence directory:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m codeforge.validation.phase7 evidence/click/phase7-rerun
+```
+
+The project suite passed all 112 tests, including nine Phase 7 checks. The
+Phase 7 entry point targets this reviewed Click package. No additional task
+validation was run. The build used the tracked Harbor Dockerfile and cached
+dependency layers. The immutable image ID pins the recorded run, while a cold
+build still uses the dependency repositories declared in that recipe.
+
+[Phase 7 execution report](evidence/click/phase7/report.json)

@@ -1,0 +1,34 @@
+patching file src/click/core.py
+..F.FFF.F.                                                               [100%]
+=================================== FAILURES ===================================
+____________ test_custom_help_section_order_group_with_subcommands _____________
+/checks/test_feature.py:66: in test_custom_help_section_order_group_with_subcommands
+    assert commands_idx < options_idx < args_idx < usage_idx
+E   assert 157 < 81
+________________________ test_unknown_sections_ignored _________________________
+/checks/test_feature.py:104: in test_unknown_sections_ignored
+    assert options_idx < args_idx
+E   assert 63 < 26
+__________________ test_duplicate_sections_treated_as_unique ___________________
+/checks/test_feature.py:121: in test_duplicate_sections_treated_as_unique
+    assert options_idx < args_idx
+E   assert 63 < 26
+____________________ test_missing_sections_appended_at_end _____________________
+/checks/test_feature.py:143: in test_missing_sections_appended_at_end
+    assert args_idx < usage_idx
+E   assert 26 < 0
+_____________ test_help_text_sections_and_case_insensitive_aliases _____________
+/checks/test_feature.py:172: in test_help_text_sections_and_case_insensitive_aliases
+    assert [result.output.index(marker) for marker in markers] == sorted(
+E   assert [137, 87, 45, 0, 28] == [0, 28, 45, 87, 137]
+E     
+E     At index 0 diff: 137 != 0
+E     Use -v to get more diff
+=========================== short test summary info ============================
+FAILED ../../checks/test_feature.py::test_custom_help_section_order_group_with_subcommands
+FAILED ../../checks/test_feature.py::test_unknown_sections_ignored - assert 6...
+FAILED ../../checks/test_feature.py::test_duplicate_sections_treated_as_unique
+FAILED ../../checks/test_feature.py::test_missing_sections_appended_at_end - ...
+FAILED ../../checks/test_feature.py::test_help_text_sections_and_case_insensitive_aliases
+5 failed, 5 passed in 0.07s
+CODEFORGE_PYTEST_REPORT {"deselected": 0, "errors": [], "outcomes": {"test_feature.py::test_custom_help_section_order_arguments_before_options": {"result": "passed"}, "test_feature.py::test_custom_help_section_order_group_with_subcommands": {"exception": "AssertionError", "message": "assert 157 < 81", "result": "failed"}, "test_feature.py::test_default_help_section_order": {"result": "passed"}, "test_feature.py::test_duplicate_sections_treated_as_unique": {"exception": "AssertionError", "message": "assert 63 < 26", "result": "failed"}, "test_feature.py::test_empty_command_sections": {"result": "passed"}, "test_feature.py::test_empty_list_help_section_order": {"result": "passed"}, "test_feature.py::test_help_text_sections_and_case_insensitive_aliases": {"exception": "AssertionError", "message": "assert [137, 87, 45, 0, 28] == [0, 28, 45, 87, 137]\n  \n  At index 0 diff: 137 != 0\n  Use -v to get more diff", "result": "failed"}, "test_feature.py::test_invalid_order_raises_type_error": {"result": "passed"}, "test_feature.py::test_missing_sections_appended_at_end": {"exception": "AssertionError", "message": "assert 26 < 0", "result": "failed"}, "test_feature.py::test_unknown_sections_ignored": {"exception": "AssertionError", "message": "assert 63 < 26", "result": "failed"}}, "selected": ["test_feature.py::test_default_help_section_order", "test_feature.py::test_custom_help_section_order_arguments_before_options", "test_feature.py::test_custom_help_section_order_group_with_subcommands", "test_feature.py::test_empty_list_help_section_order", "test_feature.py::test_unknown_sections_ignored", "test_feature.py::test_duplicate_sections_treated_as_unique", "test_feature.py::test_missing_sections_appended_at_end", "test_feature.py::test_empty_command_sections", "test_feature.py::test_help_text_sections_and_case_insensitive_aliases", "test_feature.py::test_invalid_order_raises_type_error"]}

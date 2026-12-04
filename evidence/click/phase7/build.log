@@ -1,0 +1,48 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 448B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/7] FROM docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 1.82MB 0.0s done
+#5 DONE 0.0s
+
+#6 [5/7] RUN tar -xf /tmp/repo.tar -C /app && rm /tmp/repo.tar
+#6 CACHED
+
+#7 [2/7] RUN apt-get update     && apt-get install -y --no-install-recommends patch bash less     && rm -rf /var/lib/apt/lists/*
+#7 CACHED
+
+#8 [3/7] WORKDIR /app
+#8 CACHED
+
+#9 [4/7] COPY repo.tar /tmp/repo.tar
+#9 CACHED
+
+#10 [6/7] RUN python -m pip install --no-cache-dir -e . pytest==9.2.0
+#10 CACHED
+
+#11 [7/7] COPY pytest_probe.py test_feature.py /checks/
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:93879bb78268266beb11f23a7222a2d655e8ccdcdb19419fbbb2c9eb3a49092b done
+#12 exporting config sha256:cb7290feaeac0797471edc95c5a64bd45555d24f1ca8525839554b5f9925c87f done
+#12 exporting attestation manifest sha256:387f865f94c709388a7829b2a0d6e140e76f6bd305ee46a65ded9d345a6c317f done
+#12 exporting manifest list sha256:02bc32c39d434581c4dfb9f6d0a518e7fe3738ea14ceaab5f512ca28b99d84c4 done
+#12 naming to docker.io/codeforge/phase7:531d66088d684d1b87cbdba20d9f7c50 done
+#12 unpacking to docker.io/codeforge/phase7:531d66088d684d1b87cbdba20d9f7c50 0.0s done
+#12 DONE 0.1s
