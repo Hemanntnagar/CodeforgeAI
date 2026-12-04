@@ -231,3 +231,33 @@ The current checkout lacks the analyzer, adapters, requirement engine, CLI, vali
 - The HTTPS GitHub input cloned Click into a temporary directory and analyzed source, tests, and history at the pinned commit.
 - The current Zod submodule is `9758cb66f47e82328f80ca59974dad0707f9ed48`. Earlier Zod evidence names `d40c329910436e528d3c26cb1b9179e05abebf05`; it is historical evidence for that revision.
 - Baseline checks for the other repositories produced no generated tasks. Both Docker builds exceeded the preflight deadline. The Zod log also records an HTTP decoding error fetching `recheck-jar`. JsonCpp's corrected analyzer indexes five C++ test files. A separate native build from its Git archive passed all three CTest suites using the macOS SDK's C++ headers. See [Zod Docker output](evidence/zod/current-docker-build-tail.log), [JsonCpp Docker output](evidence/jsoncpp/current-docker-build-tail.log), and [JsonCpp native CTest output](evidence/jsoncpp/current-native-baseline.log).
+
+## Phase 6 complete — multi-language adapter architecture
+
+The pipeline and Harbor packager share a registered adapter selected from an explicit
+adapter override, configured language, or tracked manifests and source extensions.
+The generic adapter handles ambiguous or unrecognized layouts and accepts configured
+commands. Adapters provide dependency and build plans, native and feature test
+commands, discovery checks, output summaries, Dockerfiles, and execution timeouts.
+Repository-specific values live in `configs/repositories.yaml`. Git submodule pins
+remain the source of truth for the packaged repository snapshots. Packaging uses a
+Docker image digest when it is available locally.
+
+| Repository | Pinned commit | Configuration and verification |
+| --- | --- | --- |
+| Click | `08b803cf32ceb2ae6a772c62d5da42757a897d44` | Python 3.12, pinned pytest and build dependencies, and editable installation. The native run on macOS passed 2,627 tests, with 25 skipped and one xfailed. |
+| Zod | `9758cb66f47e82328f80ca59974dad0707f9ed48` | Nub 0.8.3 accepted the frozen lockfile offline. Vitest collects generated source-level feature tests. The full regression command builds first and uses a 1,800-second Docker build timeout for environment provisioning. |
+| JsonCpp | `93acc7b155048f1a66c43235cc205519f1e7a6ea` | CMake and CTest with Ubuntu compiler dependencies. A native build with the macOS SDK discovered and passed all three CTest suites. |
+
+Zod's historical bundle-size failure remains visible and blocking if reproduced.
+At the earlier revision `d40c329910436e528d3c26cb1b9179e05abebf05`, the
+`zod-mini-boolean` bundle was 3,074 gzipped bytes against a 3,062-byte limit after
+building. The regression command prints that history, runs the full suite with the
+original threshold, and propagates the Vitest exit status. The current revision's
+bundle-size result remains unverified. See [recorded Zod baseline](evidence/zod/baseline_notes.txt).
+
+The project suite passed 103 tests, including 16 adapter tests. All three Harbor
+configurations were generated and checked for their pinned snapshots, Dockerfiles,
+verifier scripts, regression commands, and timeouts. Docker execution was unavailable
+in the sandbox, and the Zod dependency install and Vitest run were outside the
+offline lockfile check.

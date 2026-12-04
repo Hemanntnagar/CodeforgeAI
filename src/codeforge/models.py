@@ -63,7 +63,7 @@ class RequirementSpec(BaseModel):
 
 
 class GeneratedTests(BaseModel):
-    language: Literal["python", "typescript", "cpp"]
+    language: str = Field(min_length=1)
     filename: str
     source: str = Field(min_length=20)
     runner_hint: str = ""

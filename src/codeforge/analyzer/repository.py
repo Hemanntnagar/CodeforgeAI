@@ -6,6 +6,7 @@ from dataclasses import asdict
 from functools import cached_property
 from pathlib import Path, PurePosixPath
 
+from codeforge.adapters import select_adapter
 from codeforge.analyzer.context import ContextRetrievalEngine
 from codeforge.analyzer.git_source import GitSource
 from codeforge.analyzer.index import (
@@ -51,6 +52,10 @@ class RepositoryAnalyzer:
     def files(self):
         return set(self.blobs)
 
+    @cached_property
+    def adapter(self):
+        return select_adapter(self.config, self.files)
+
     def _history(self):
         limit = "100"
         rows = self.git("log", "-n", limit, "--format=%H%x00%cs%x00%s", self.commit).splitlines()
@@ -64,7 +69,8 @@ class RepositoryAnalyzer:
 
     @cached_property
     def _report(self):
-        language = self.config["language"]
+        language = self.config.get("language") or self.adapter.language
+        extensions = self.config.get("source_extensions", EXTENSIONS.get(language, ()))
         source_root = self.config["source_dir"].rstrip("/")
         if source_root == ".":
             source_root = ""
@@ -82,7 +88,7 @@ class RepositoryAnalyzer:
                 or any(part in {"tests", "__tests__"} for part in local.parts[:-1])
                 or any(marker in name for marker in (".test.", ".spec."))
             )
-            if suffix in EXTENSIONS[language]:
+            if suffix in extensions:
                 if test:
                     tests.append(path)
                 elif any(not root or path.startswith(root + "/") for root in source_roots):
@@ -123,7 +129,12 @@ class RepositoryAnalyzer:
                         for path, result in parsed.items()},
             "test_mapping": test_links(tests, source, dependencies, parsed),
             "documentation_index": documentation_index(docs, self.git_source.read_text),
-            "build_system": build_index(manifests, self.git_source.read_text, self.config),
+            "build_system": {
+                **build_index(manifests, self.git_source.read_text),
+                "install_command": self.adapter.dependency_command(self.config),
+                "build_command": self.adapter.build_command(self.config),
+                "test_command": self.adapter.native_test_command(self.config),
+            },
             "functionality_index": sorted({item["name"] for item in public}),
             "git_history": [f"{item['commit']} {item['subject']}" for item in history],
             "git_history_index": {"limit": 100, "commits": history, "frequently_changed_paths": hotspots},

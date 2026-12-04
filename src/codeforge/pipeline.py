@@ -9,7 +9,6 @@ import tempfile
 from collections import Counter
 from pathlib import Path
 
-from codeforge.adapters import get_adapter
 from codeforge.analyzer.repository import RepositoryAnalyzer
 from codeforge.checkpoint import load_checkpoint, save_checkpoint
 from codeforge.discovery.features import Feature, FeatureDiscovery
@@ -98,14 +97,12 @@ def _provider():
     return AIProvider(**get_settings().ai.model_dump())
 
 
-def _harbor_checks(directory, jobs):
-    settings = get_settings()
+def _harbor_checks(directory, jobs, timeouts):
     lint = lint_task(directory)
     lint["passed"] = lint["returncode"] == 0 and json.loads(lint["stdout"]) == []
     if not lint["passed"]:
         return lint, None, None
-    timeout = (settings.harbor.build_timeout_sec + settings.harbor.agent_timeout_sec
-               + settings.harbor.verifier_timeout_sec + 60)
+    timeout = timeouts.build + timeouts.agent + timeouts.verifier + 60
     return lint, run_agent(directory, "oracle", jobs, timeout), run_agent(directory, "nop", jobs, timeout)
 
 
@@ -158,8 +155,9 @@ def _requirements(task, feature, analyzer, ai):
 
 def _generate_task(task, analyzer, ai):
     settings = get_settings()
-    adapter = get_adapter(analyzer.config["adapter"])
+    adapter = analyzer.adapter
     plan = adapter.spec(analyzer.config)
+    timeouts = adapter.execution_timeouts(analyzer.config, settings)
     final = ROOT / "tasks" / task.repository / task.slug
     final.parent.mkdir(parents=True, exist_ok=True)
     _task_stage(task, "requirements", "Preparing public requirements")
@@ -208,9 +206,9 @@ def _generate_task(task, analyzer, ai):
                 attempt_logs = ROOT / "logs" / task.repository / task.slug / f"attempt-{attempt + 1}-{scratch.name[7:]}"
                 task.validation = validate_package(
                     directory, attempt_logs, plan.regression_command, mutation_file,
-                    timeout=settings.validation.timeout_sec, repeats=settings.validation.oracle_repeats,
+                    timeout=timeouts.validation, repeats=settings.validation.oracle_repeats,
                     cpus=settings.validation.cpus, memory_mb=settings.validation.memory_mb,
-                    build_timeout=settings.harbor.build_timeout_sec,
+                    build_timeout=timeouts.build,
                     on_gate=lambda gate: emit("gate", f"{gate.name}: {'passed' if gate.passed else 'failed'}",
                                               repository=task.repository, slug=task.slug),
                 )
@@ -246,7 +244,7 @@ def _generate_task(task, analyzer, ai):
                     continue
                 emit("harbor", "Running Harbor lint and reference/no-op trials",
                      repository=task.repository, slug=task.slug)
-                lint, oracle, nop = _harbor_checks(directory, attempt_logs / "harbor")
+                lint, oracle, nop = _harbor_checks(directory, attempt_logs / "harbor", timeouts)
                 task.validation.harbor_lint = lint
                 task.validation.harbor_oracle = oracle
                 task.validation.harbor_nop = nop

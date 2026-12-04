@@ -1,79 +1,41 @@
-"""Language-specific build plans and verifier conventions."""
+"""Adapter registration and selection for execution and packaging."""
 
-from dataclasses import dataclass
-
-
-@dataclass(frozen=True)
-class LanguageSpec:
-    filename: str
-    feature_command: str
-    regression_command: str
+from .base import BaseAdapter, ExecutionTimeouts, LanguageSpec, TestSummary
+from .languages import CppAdapter, GenericAdapter, PythonAdapter, TypeScriptAdapter
 
 
-class Adapter:
-    def __init__(self, language, filename, packages):
-        self.language, self.filename, self.packages = language, filename, packages
-
-    def spec(self, config):
-        build = config.get("build_command")
-        regression = " && ".join(filter(None, (build, config["test_command"])))
-        command = {
-            "python": "python -m pytest -q -p no:cacheprovider /tests/test_feature.py",
-            "typescript": "cp /tests/codeforge.feature.test.ts packages/zod/src/codeforge.feature.test.ts"
-                          " || exit 70; nub exec --node vitest run packages/zod/src/codeforge.feature.test.ts",
-            "cpp": "c++ -std=c++17 -Iinclude /tests/test_feature.cpp "
-                   "src/lib_json/json_reader.cpp src/lib_json/json_value.cpp "
-                   "src/lib_json/json_writer.cpp -o /tmp/codeforge-test || exit 70; /tmp/codeforge-test",
-        }[self.language]
-        return LanguageSpec(self.filename, command, regression)
-
-    def dockerfile(self, *, base_image, extra_packages, config=None):
-        config = config or {}
-        packages = " ".join(["patch", "bash", *self.packages, *extra_packages])
-        lines = [
-            f"FROM {base_image}",
-            f"RUN apt-get update && apt-get install -y --no-install-recommends {packages}"
-            " && rm -rf /var/lib/apt/lists/*",
-            "WORKDIR /app",
-            "COPY repo.tar /tmp/repo.tar",
-            "RUN tar -xf /tmp/repo.tar -C /app && rm /tmp/repo.tar",
-        ]
-        install = config.get("install_command")
-        if self.language == "python":
-            install = "python -m pip install --no-cache-dir -e . pytest==9.2.0"
-        if install:
-            lines.append("RUN " + install)
-        return "\n".join(lines) + "\n"
-
-    def test_sh(self, spec):
-        return f"""#!/bin/bash
-set -uo pipefail
-mkdir -p /logs/verifier || exit 70
-cd /app || exit 70
-{spec.feature_command}
-status=$?
-case "$status" in
-  0) printf '1\\n' > /logs/verifier/reward.txt;;
-  1) printf '0\\n' > /logs/verifier/reward.txt;;
-  *) exit "$status";;
-esac
-"""
-
-    def solve_sh(self):
-        return """#!/bin/bash
-set -euo pipefail
-cd /app
-patch -p1 --batch --forward < /solution/feature.patch
-"""
-
-    def mutate_source(self, source):
-        # Compatibility helper for verifier tests. Factory mutation gates use a source patch.
-        return source.replace("assert ", "assert not ", 1)
+_registry: dict[str, type[BaseAdapter]] = {}
 
 
-def get_adapter(language):
-    return {
-        "python": Adapter("python", "test_feature.py", ["less"]),
-        "typescript": Adapter("typescript", "codeforge.feature.test.ts", []),
-        "cpp": Adapter("cpp", "test_feature.cpp", ["build-essential", "cmake"]),
-    }[language]
+def register_adapter(adapter: type[BaseAdapter]) -> None:
+    if not issubclass(adapter, BaseAdapter):
+        raise TypeError("An adapter must inherit BaseAdapter")
+    if adapter.language in _registry:
+        raise ValueError(f"Adapter already registered: {adapter.language}")
+    _registry[adapter.language] = adapter
+
+
+def get_adapter(language: str) -> BaseAdapter:
+    try:
+        return _registry[language]()
+    except KeyError as exc:
+        raise ValueError(f"Unknown adapter: {language}") from exc
+
+
+def select_adapter(config, files=()) -> BaseAdapter:
+    """Use an explicit override, then language metadata, then tracked files."""
+    if config.get("adapter"):
+        return get_adapter(config["adapter"])
+    language = config.get("language")
+    if language in _registry:
+        return get_adapter(language)
+    files = tuple(files)
+    scores = [(get_adapter(name).detection_score(files), name)
+              for name in _registry if name != "generic"]
+    best = max((score for score, _ in scores), default=(0, 0))
+    matches = [name for score, name in scores if score == best]
+    return get_adapter(matches[0] if best != (0, 0) and len(matches) == 1 else "generic")
+
+
+for _adapter in (PythonAdapter, TypeScriptAdapter, CppAdapter, GenericAdapter):
+    register_adapter(_adapter)

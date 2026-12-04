@@ -2,42 +2,52 @@ repositories:
   click:
     name: Click
     language: python
-    adapter: python
     url: https://github.com/pallets/click.git
     path: repositories/click
     source_dir: src/click
     test_dir: tests
-    install_command: "python -m pip install -e . pytest"
-    build_command: null
-    test_command: "python -m pytest tests -q"
+    linux_packages: [less]
+    install_command: >-
+      python -m pip install --no-cache-dir flit_core==3.12.0 pytest==9.2.0
+      iniconfig==2.3.1 packaging==26.4 pluggy==1.7.0 pygments==2.21.0
+      && python -m pip install --no-cache-dir --no-build-isolation -e .
     docker_image: "python:3.12-slim"
     enabled: true
 
   zod:
     name: Zod
     language: typescript
-    adapter: typescript
     url: https://github.com/colinhacks/zod.git
     path: repositories/zod
     source_dir: packages/zod/src
     test_dir: packages
-    install_command: "npm install -g @nubjs/nub@0.8.3 && nub install"
+    feature_test_dir: packages/zod/src
+    install_command: "npm install -g @nubjs/nub@0.8.3 && nub install --frozen-lockfile"
+    vitest_command: "nub exec --node vitest"
     build_command: "nub run build"
-    test_command: "nub run test"
+    regression_notice: >-
+      Historical baseline d40c329910436e528d3c26cb1b9179e05abebf05:
+      zod-mini-boolean was 3074 gzipped bytes (limit 3062) after building.
+      The full suite, including the bundle-size test, is required on this revision.
+      See evidence/zod/baseline_notes.txt.
+    timeouts:
+      build: 1800
     docker_image: "node:24-bookworm"
     enabled: true
 
   jsoncpp:
     name: JsonCpp
     language: cpp
-    adapter: cpp
     url: https://github.com/open-source-parsers/jsoncpp.git
     path: repositories/jsoncpp
     source_dir: src
     cpp_annotation_macros: [JSON_API]
     test_dir: src/test_lib_json
-    install_command: null
     build_command: "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJSONCPP_WITH_TESTS=ON && cmake --build build --parallel 2"
-    test_command: "ctest --test-dir build --output-on-failure"
+    feature_compile_flags: ["-std=c++17", "-Iinclude"]
+    feature_sources:
+      - src/lib_json/json_reader.cpp
+      - src/lib_json/json_value.cpp
+      - src/lib_json/json_writer.cpp
     docker_image: "ubuntu:24.04"
     enabled: true

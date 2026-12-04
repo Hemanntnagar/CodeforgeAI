@@ -158,7 +158,7 @@ MANIFESTS = {
 }
 
 
-def build_index(manifests, read_text, config):
+def build_index(manifests, read_text):
     systems, managers, declarations = {}, {}, {}
 
     def record(index, name, path):
@@ -210,5 +210,4 @@ def build_index(manifests, read_text, config):
         "build_tools": {name: sorted(paths) for name, paths in systems.items()},
         "package_managers": {name: sorted(paths) for name, paths in managers.items()},
         "declared_package_managers": declarations,
-        **{key: config.get(key) for key in ("install_command", "build_command", "test_command")},
     }

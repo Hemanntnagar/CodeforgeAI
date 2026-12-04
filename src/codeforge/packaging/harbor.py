@@ -12,7 +12,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
-from codeforge.adapters import get_adapter
+from codeforge.adapters import GenericAdapter
 from codeforge.analyzer.repository import ROOT, RepositoryAnalyzer
 from codeforge.generators.instruction import render_instruction_md
 from codeforge.models import PipelineTask
@@ -32,9 +32,10 @@ def instruction_markdown(task: PipelineTask) -> str:
     return render_instruction_md(spec)
 
 
-def task_toml(task: PipelineTask) -> str:
+def task_toml(task: PipelineTask, *, timeouts=None) -> str:
     settings = get_settings()
     harbor = settings.harbor
+    timeouts = timeouts or GenericAdapter().execution_timeouts({}, settings)
     name = f"codeforge/{task.repository}-{task.slug}"
     description = (task.requirements.problem_statement[:240] if task.requirements else task.feature.description)
     description = json.dumps(" ".join(description.split()), ensure_ascii=False)
@@ -57,14 +58,14 @@ author_name = "CodeForgeAI"
 ignore = ["shared-verifier"]
 
 [verifier]
-timeout_sec = {harbor.verifier_timeout_sec}
+timeout_sec = {timeouts.verifier}
 environment_mode = "{harbor.verifier_environment_mode}"
 
 [agent]
-timeout_sec = {harbor.agent_timeout_sec}
+timeout_sec = {timeouts.agent}
 
 [environment]
-build_timeout_sec = {harbor.build_timeout_sec}
+build_timeout_sec = {timeouts.build}
 cpus = {settings.validation.cpus}
 memory_mb = {settings.validation.memory_mb}
 network_mode = "no-network"
@@ -75,7 +76,7 @@ def write_task(task: PipelineTask, *, analyzer=None, destination=None) -> Path:
     if task.tests is None or task.solution is None or task.requirements is None:
         raise ValueError("Task is incomplete")
     analyzer = analyzer or RepositoryAnalyzer(task.repository, commit=task.commit)
-    adapter = get_adapter(analyzer.config["adapter"])
+    adapter = analyzer.adapter
     spec = adapter.spec(analyzer.config)
     if task.commit != analyzer.commit or task.tests.filename != spec.filename:
         raise ValueError("Task baseline or verifier filename does not match its adapter")
@@ -98,7 +99,7 @@ def write_task(task: PipelineTask, *, analyzer=None, destination=None) -> Path:
             stdout=archive, check=True, timeout=180,
         )
 
-    image = analyzer.config["docker_image"]
+    image = adapter.docker_image(analyzer.config)
     try:
         image = pin_image(image)
     except DockerUnavailable:
@@ -108,7 +109,8 @@ def write_task(task: PipelineTask, *, analyzer=None, destination=None) -> Path:
         encoding="utf-8",
     )
     (dest / "instruction.md").write_text(instruction_markdown(task), encoding="utf-8")
-    (dest / "task.toml").write_text(task_toml(task), encoding="utf-8")
+    timeouts = adapter.execution_timeouts(analyzer.config, get_settings())
+    (dest / "task.toml").write_text(task_toml(task, timeouts=timeouts), encoding="utf-8")
     (tests_dir / task.tests.filename).write_text(task.tests.source, encoding="utf-8")
     test_sh = adapter.test_sh(spec)
     (tests_dir / "test.sh").write_text(test_sh, encoding="utf-8")
