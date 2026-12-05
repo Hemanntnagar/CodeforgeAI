@@ -1,0 +1,10 @@
+{
+    "job_name": "oracle-d11ecab19928e0b9",
+    "jobs_dir": "evidence/click/phase8/jobs",
+    "n_concurrent_trials": 1,
+    "tasks": [
+        {
+            "path": "/tmp/codeforge-phase8.1xGkrV/custom-help-section-ordering"
+        }
+    ]
+}

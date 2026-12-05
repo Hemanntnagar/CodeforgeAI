@@ -301,3 +301,45 @@ dependency layers. The immutable image ID pins the recorded run, while a cold
 build still uses the dependency repositories declared in that recipe.
 
 [Phase 7 execution report](evidence/click/phase7/report.json)
+
+## Phase 8 complete — Harbor task packaging and compatibility validation
+
+The packager generates Harbor schema 1.4 tasks from pipeline records. It archives
+the exact Git commit, generates a Dockerfile from a digest-pinned base, renders
+the instruction and metadata, and writes the oracle script and independent
+verifier. It checks the package layout, file checksums, archive commit, script
+modes and syntax, and task configuration with the installed Harbor 0.25.0 CLI.
+The Click Dockerfile pins its Debian and Python dependencies and disables pip's
+automatic dependency resolution and isolated build. The export command
+produces a ZIP for benchmark operators that includes the private grading inputs.
+
+The Click solver runs as the non-root `codeforge` user. Its image contains
+the pinned repository and dependencies. Harbor stages the reference patch for
+Oracle and runs the hidden tests in a separate verifier container. The
+verifier receives the declared source files from the agent's workspace and
+writes a scalar to `/logs/verifier/reward.txt`. Test assertions determine
+the reward, and verifier errors leave it absent. [Harbor task and reward contract](https://docs.harborframework.com/tasks/verifier)
+
+Harbor 0.25.0 ran the final `custom-help-section-ordering` package on Docker
+at Click commit `08b803cf32ceb2ae6a772c62d5da42757a897d44`. Lint found
+zero issues, and both trials completed without exceptions.
+
+| Agent | Reward file | Harbor reward | Feature tests |
+| --- | ---: | ---: | --- |
+| Nop | 0 | 0.0 | 8 failed, 2 passed |
+| Oracle | 1 | 1.0 | 10 passed |
+
+The exported ZIP was extracted and verified against the fingerprint of the
+package Harbor ran. Compatibility is confirmed for this Click task.
+[Harbor logs, results, and reward files](evidence/click/phase8/)
+
+From the repository root, regenerate the pilot in a fresh output directory and
+export it:
+
+```sh
+PYTHONPATH=src .venv/bin/python -m codeforge harbor package \
+  reports/click/tasks/custom-help-section-ordering.json /tmp/custom-help-section-ordering \
+  --instruction tasks/click/custom-help-section-ordering/instruction.md
+PYTHONPATH=src .venv/bin/python -m codeforge harbor export \
+  /tmp/custom-help-section-ordering /tmp/custom-help-section-ordering.zip
+```

@@ -1,13 +1,14 @@
 #!/bin/bash
 set -uo pipefail
-mkdir -p /logs/verifier
-cd /app
-python -m pytest /tests/test_feature.py -q -p no:cacheprovider --tb=short
+mkdir -p /logs/verifier || exit 70
+rm -f /logs/verifier/reward.txt /logs/verifier/reward.json || exit 70
+cd /app || exit 70
+(
+python -m pytest -q -p no:cacheprovider /tests/test_feature.py
+)
 status=$?
-if [ "$status" -eq 0 ]; then
-  echo 1 > /logs/verifier/reward.txt
-elif [ "$status" -eq 1 ]; then
-  echo 0 > /logs/verifier/reward.txt
-else
-  exit "$status"
-fi
+case "$status" in
+  0) printf '1\n' > /logs/verifier/reward.txt;;
+  1) printf '0\n' > /logs/verifier/reward.txt;;
+  *) exit "$status";;
+esac

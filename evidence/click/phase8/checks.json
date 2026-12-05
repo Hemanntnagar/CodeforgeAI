@@ -1,0 +1,60 @@
+{
+  "package_fingerprint": "f7ed54fe8d72eca797b2b915f063194d2b6fa66b61252b77d0cfb0b30c7b4fc0",
+  "lint": {
+    "args": [
+      "lint",
+      "--json",
+      "/tmp/codeforge-phase8.1xGkrV/custom-help-section-ordering"
+    ],
+    "returncode": 0,
+    "stdout": "[]\n",
+    "stderr": "",
+    "passed": true
+  },
+  "nop": {
+    "args": [
+      "run",
+      "-p",
+      "/tmp/codeforge-phase8.1xGkrV/custom-help-section-ordering",
+      "-a",
+      "nop",
+      "-o",
+      "evidence/click/phase8/jobs",
+      "--job-name",
+      "nop-ceeaabf3304ddbe7",
+      "-n",
+      "1",
+      "-y"
+    ],
+    "returncode": 0,
+    "stdout": "  1/1 Mean: 0.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:18 0:00:00\nadhoc \u2022 nop\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 0.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 0.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 18s\nResults written to evidence/click/phase8/jobs/nop-ceeaabf3304ddbe7/result.json\nInspect results by running `harbor view evidence/click/phase8/jobs`\nShare results by running `harbor upload \nevidence/click/phase8/jobs/nop-ceeaabf3304ddbe7`\n\n",
+    "stderr": "Agent 'nop' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.\n",
+    "jobs_dir": "evidence/click/phase8/jobs/nop-ceeaabf3304ddbe7",
+    "passed": true,
+    "reward": 0.0,
+    "trial": "evidence/click/phase8/jobs/nop-ceeaabf3304ddbe7/custom-help-section-ordering__B6VJme5/result.json"
+  },
+  "oracle": {
+    "args": [
+      "run",
+      "-p",
+      "/tmp/codeforge-phase8.1xGkrV/custom-help-section-ordering",
+      "-a",
+      "oracle",
+      "-o",
+      "evidence/click/phase8/jobs",
+      "--job-name",
+      "oracle-d11ecab19928e0b9",
+      "-n",
+      "1",
+      "-y"
+    ],
+    "returncode": 0,
+    "stdout": "  1/1 Mean: 1.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:18 0:00:00\nadhoc \u2022 oracle\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 1.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 1.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 18s\nResults written to \nevidence/click/phase8/jobs/oracle-d11ecab19928e0b9/result.json\nInspect results by running `harbor view evidence/click/phase8/jobs`\nShare results by running `harbor upload \nevidence/click/phase8/jobs/oracle-d11ecab19928e0b9`\n\n",
+    "stderr": "Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.\n",
+    "jobs_dir": "evidence/click/phase8/jobs/oracle-d11ecab19928e0b9",
+    "passed": true,
+    "reward": 1.0,
+    "trial": "evidence/click/phase8/jobs/oracle-d11ecab19928e0b9/custom-help-section-ordering__8bHYDkX/result.json"
+  }
+}

@@ -64,6 +64,15 @@ def main(argv=None):
     run.add_argument("--layout", choices=repositories(), help="Build and test layout for a GitHub URL")
     run.add_argument("--limit", type=int, default=5)
     run.add_argument("--refresh", action="store_true")
+    harbor = commands.add_parser("harbor", help="Build or export an operator task package")
+    packages = harbor.add_subparsers(dest="operation", required=True)
+    package = packages.add_parser("package", help="Package a task from its pipeline result JSON")
+    package.add_argument("record", type=Path)
+    package.add_argument("destination", type=Path)
+    package.add_argument("--instruction", type=Path, help="Use an existing reviewed task instruction")
+    export = packages.add_parser("export", help="Export a checked task to a ZIP, including grader inputs")
+    export.add_argument("task_dir", type=Path)
+    export.add_argument("destination", type=Path)
     args = parser.parse_args(argv)
     try:
         if args.command == "serve":
@@ -77,6 +86,18 @@ def main(argv=None):
             analyzer = RepositoryAnalyzer(args.repository)
             analyzer.save_report()
             output = analyzer.analyze()
+        elif args.command == "harbor":
+            from codeforge.models import PipelineTask
+            from codeforge.packaging.harbor import write_task, zip_task
+
+            if args.operation == "package":
+                task = PipelineTask.model_validate_json(args.record.read_text())
+                instruction = args.instruction.read_text() if args.instruction else None
+                output = {"task_dir": str(write_task(
+                    task, destination=args.destination, instruction=instruction,
+                ))}
+            else:
+                output = {"archive": str(zip_task(args.task_dir, args.destination))}
         elif args.command == "repo" and args.operation == "solution":
             from codeforge.solutions.engine import generate_reference
 

@@ -24,7 +24,7 @@ validation:
   cpus: 2
 
 harbor:
-  verifier_environment_mode: shared
+  verifier_environment_mode: separate
   schema_version: "1.4"
   agent_timeout_sec: 900
   verifier_timeout_sec: 600

@@ -118,11 +118,14 @@ class BaseAdapter:
     def dockerfile(self, *, base_image=None, extra_packages=(), config=None) -> str:
         config = config or {}
         image = base_image or self.docker_image(config)
-        packages = join(dict.fromkeys(("patch", "bash", *self.packages,
-                                       *config.get("linux_packages", ()), *extra_packages)))
+        packages = dict.fromkeys(("patch", "bash", *self.packages,
+                                  *config.get("linux_packages", ()), *extra_packages))
+        versions = config.get("linux_package_versions", {})
+        package_args = join([f"{name}={versions[name]}" if name in versions else name
+                             for name in packages])
         lines = [
             f"FROM {image}",
-            f"RUN apt-get update && apt-get install -y --no-install-recommends {packages}"
+            f"RUN apt-get update && apt-get install -y --no-install-recommends {package_args}"
             " && rm -rf /var/lib/apt/lists/*",
             "WORKDIR /app",
             "COPY repo.tar /tmp/repo.tar",
@@ -140,7 +143,7 @@ class BaseAdapter:
         return f"""#!/bin/bash
 set -uo pipefail
 mkdir -p /logs/verifier || exit 70
-rm -f /logs/verifier/reward.txt || exit 70
+rm -f /logs/verifier/reward.txt /logs/verifier/reward.json || exit 70
 cd /app || exit 70
 {discovery}(
 {spec.feature_command}

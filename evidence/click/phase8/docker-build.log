@@ -1,0 +1,48 @@
+#0 building with "desktop-linux" instance using docker driver
+
+#1 [internal] load build definition from Dockerfile
+#1 transferring dockerfile: 670B done
+#1 DONE 0.0s
+
+#2 [internal] load metadata for docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#2 DONE 0.0s
+
+#3 [internal] load .dockerignore
+#3 transferring context: 2B done
+#3 DONE 0.0s
+
+#4 [1/7] FROM docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016
+#4 resolve docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done
+#4 DONE 0.0s
+
+#5 [internal] load build context
+#5 transferring context: 31B done
+#5 DONE 0.0s
+
+#6 [3/7] WORKDIR /app
+#6 CACHED
+
+#7 [6/7] RUN python -m pip install --no-cache-dir --no-deps flit_core==3.12.0 pytest==9.2.0 iniconfig==2.3.1 packaging==26.4 pluggy==1.7.0 pygments==2.21.0 && python -m pip install --no-cache-dir --no-deps --no-build-isolation -e .
+#7 CACHED
+
+#8 [4/7] COPY repo.tar /tmp/repo.tar
+#8 CACHED
+
+#9 [5/7] RUN tar -xf /tmp/repo.tar -C /app && rm /tmp/repo.tar
+#9 CACHED
+
+#10 [2/7] RUN apt-get update && apt-get install -y --no-install-recommends patch=2.8-2+deb13u1 bash=5.2.37-2+b10 less=668-1 && rm -rf /var/lib/apt/lists/*
+#10 CACHED
+
+#11 [7/7] RUN useradd --create-home --uid 2000 codeforge && chown -R codeforge:codeforge /app
+#11 CACHED
+
+#12 exporting to image
+#12 exporting layers done
+#12 exporting manifest sha256:b89c3dbb5969a9ab1024ac86a5dab343e342c76e0f45f43b18e2f195619fb723 done
+#12 exporting config sha256:c0e1e9606581142fd2b3171b7a67daf60a8a11b51c5fd43687c9cc492963da9d done
+#12 exporting attestation manifest sha256:90b1323f8c3a5db3f2f8fd643c4f843e4f05f9e1be3b9b5d0f42acde0c14742a done
+#12 exporting manifest list sha256:d43433d39eb966d73f4887ea4144c90e6ce4f80ead4c587cdbfd17ea505acdd2 done
+#12 naming to moby-dangling@sha256:d43433d39eb966d73f4887ea4144c90e6ce4f80ead4c587cdbfd17ea505acdd2 done
+#12 unpacking to moby-dangling@sha256:d43433d39eb966d73f4887ea4144c90e6ce4f80ead4c587cdbfd17ea505acdd2 done
+#12 DONE 0.0s

@@ -280,22 +280,22 @@
     "heal_attempts": 0,
     "harbor_lint": {
       "passed": true,
-      "path": "evidence/click/harbor-lint.json"
+      "log": "evidence/click/phase8/lint.json"
     },
     "harbor_oracle": {
       "passed": true,
       "reward": 1.0,
-      "trial": "evidence/click/harbor-verified/2026-12-04__20-29-59/custom-help-section-ordering__9NfYkrU/result.json"
+      "trial": "evidence/click/phase8/jobs/oracle-d11ecab19928e0b9/custom-help-section-ordering__8bHYDkX/result.json"
     },
     "harbor_nop": {
       "passed": true,
       "reward": 0.0,
-      "trial": "evidence/click/harbor-verified/2026-12-04__20-30-15/custom-help-section-ordering__7dbAjsc/result.json"
+      "trial": "evidence/click/phase8/jobs/nop-ceeaabf3304ddbe7/custom-help-section-ordering__B6VJme5/result.json"
     }
   },
   "task_dir": "tasks/click/custom-help-section-ordering",
   "status": "validated",
   "error": null,
-  "fingerprint": "d3e9c4d4222a0a6ab0e5c27513e63f06a99b4899e168478a8335e1df432ae361",
+  "fingerprint": "f7ed54fe8d72eca797b2b915f063194d2b6fa66b61252b77d0cfb0b30c7b4fc0",
   "provenance": "Existing Click benchmark repaired and reviewed manually; gates re-executed."
 }

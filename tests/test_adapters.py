@@ -13,7 +13,7 @@ from codeforge.adapters import (
 from codeforge.analyzer.repository import RepositoryAnalyzer
 from codeforge.discovery.features import Feature
 from codeforge.models import GeneratedSolution, GeneratedTests, PipelineTask, RequirementSpec
-from codeforge.packaging.harbor import write_task
+from codeforge.packaging.harbor import check_package, write_task
 from codeforge.settings import get_settings, repositories
 
 
@@ -86,6 +86,10 @@ def test_generated_repository_package(name, adapter_type, commit, docker_parts, 
         )
         with snapshot.extractfile(tracked) as archived:
             assert archived.read() == expected
+    check_package(package)
+    (package / "instruction.md").write_text("Changed after packaging")
+    with pytest.raises(ValueError, match="checksums do not match"):
+        check_package(package)
 
 
 @pytest.mark.parametrize(

@@ -1,0 +1,15 @@
+{
+    "job_name": "nop-ceeaabf3304ddbe7",
+    "jobs_dir": "evidence/click/phase8/jobs",
+    "n_concurrent_trials": 1,
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/tmp/codeforge-phase8.1xGkrV/custom-help-section-ordering"
+        }
+    ]
+}

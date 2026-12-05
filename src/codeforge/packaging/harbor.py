@@ -2,15 +2,16 @@
 
 from __future__ import annotations
 
-import json
 import hashlib
+import json
 import os
 import re
 import shutil
 import stat
 import subprocess
 import tempfile
-from pathlib import Path
+import tomllib
+from pathlib import Path, PurePosixPath
 
 from codeforge.adapters import GenericAdapter
 from codeforge.analyzer.repository import ROOT, RepositoryAnalyzer
@@ -18,6 +19,9 @@ from codeforge.generators.instruction import render_instruction_md
 from codeforge.models import PipelineTask
 from codeforge.settings import get_settings
 from codeforge.validation.docker import DockerUnavailable, pin_image
+
+
+INTEGRITY_FILE = "SHA256SUMS.json"
 
 
 def slugify(title: str) -> str:
@@ -39,7 +43,17 @@ def task_toml(task: PipelineTask, *, timeouts=None) -> str:
     name = f"codeforge/{task.repository}-{task.slug}"
     description = (task.requirements.problem_statement[:240] if task.requirements else task.feature.description)
     description = json.dumps(" ".join(description.split()), ensure_ascii=False)
+    paths = task.requirements.files_in_scope if task.requirements else []
+    artifacts = []
+    for path in sorted(set(paths)):
+        relative = PurePosixPath(path)
+        if relative.is_absolute() or ".." in relative.parts or not relative.parts or (
+            relative.as_posix() != path or any(ord(char) < 32 or ord(char) == 127 for char in path)
+        ):
+            raise ValueError(f"Invalid source artifact path: {path}")
+        artifacts.append(f"/app/{path}")
     return f"""schema_version = "{harbor.schema_version}"
+artifacts = {json.dumps(artifacts, ensure_ascii=False)}
 
 [task]
 name = "{name}"
@@ -54,15 +68,13 @@ commit = "{task.commit}"
 harbor_version = "{settings.harbor_version}"
 author_name = "CodeForgeAI"
 
-[metadata.harbor.lint]
-ignore = ["shared-verifier"]
-
 [verifier]
 timeout_sec = {timeouts.verifier}
 environment_mode = "{harbor.verifier_environment_mode}"
 
 [agent]
 timeout_sec = {timeouts.agent}
+user = "codeforge"
 
 [environment]
 build_timeout_sec = {timeouts.build}
@@ -72,7 +84,7 @@ network_mode = "no-network"
 """
 
 
-def write_task(task: PipelineTask, *, analyzer=None, destination=None) -> Path:
+def write_task(task: PipelineTask, *, analyzer=None, destination=None, instruction=None) -> Path:
     if task.tests is None or task.solution is None or task.requirements is None:
         raise ValueError("Task is incomplete")
     analyzer = analyzer or RepositoryAnalyzer(task.repository, commit=task.commit)
@@ -87,6 +99,23 @@ def write_task(task: PipelineTask, *, analyzer=None, destination=None) -> Path:
     dest = Path(destination) if destination else ROOT / "tasks" / task.repository / task.slug
     if dest.exists():
         raise FileExistsError(dest)
+    dest.parent.mkdir(parents=True, exist_ok=True)
+    with tempfile.TemporaryDirectory(dir=dest.parent, prefix=".package-") as scratch:
+        staged = Path(scratch) / dest.name
+        _write_package(task, analyzer, spec, staged,
+                       instruction_markdown(task) if instruction is None else instruction)
+        (staged / INTEGRITY_FILE).write_text(
+            json.dumps(_package_hashes(staged), indent=2) + "\n", encoding="utf-8",
+        )
+        check_package(staged)
+        validate_task_schema(staged)
+        staged.rename(dest)
+    task.task_dir = str(dest.relative_to(ROOT)) if dest.is_relative_to(ROOT) else str(dest)
+    return dest
+
+
+def _write_package(task, analyzer, spec, dest, instruction):
+    adapter = analyzer.adapter
     env_dir = dest / "environment"
     tests_dir = dest / "tests"
     solution_dir = dest / "solution"
@@ -100,15 +129,16 @@ def write_task(task: PipelineTask, *, analyzer=None, destination=None) -> Path:
         )
 
     image = adapter.docker_image(analyzer.config)
-    try:
-        image = pin_image(image)
-    except DockerUnavailable:
-        pass
-    (env_dir / "Dockerfile").write_text(
-        adapter.dockerfile(base_image=image, extra_packages=[], config=analyzer.config),
-        encoding="utf-8",
-    )
-    (dest / "instruction.md").write_text(instruction_markdown(task), encoding="utf-8")
+    if not re.search(r"@sha256:[0-9a-f]{64}$", image):
+        try:
+            image = pin_image(image)
+        except DockerUnavailable:
+            subprocess.run(["docker", "pull", image], check=True, timeout=300)
+            image = pin_image(image)
+    dockerfile = adapter.dockerfile(base_image=image, extra_packages=[], config=analyzer.config)
+    dockerfile += "RUN useradd --create-home --uid 2000 codeforge && chown -R codeforge:codeforge /app\n"
+    (env_dir / "Dockerfile").write_text(dockerfile, encoding="utf-8")
+    (dest / "instruction.md").write_text(instruction, encoding="utf-8")
     timeouts = adapter.execution_timeouts(analyzer.config, get_settings())
     (dest / "task.toml").write_text(task_toml(task, timeouts=timeouts), encoding="utf-8")
     (tests_dir / task.tests.filename).write_text(task.tests.source, encoding="utf-8")
@@ -123,8 +153,67 @@ def write_task(task: PipelineTask, *, analyzer=None, destination=None) -> Path:
         "the original clone is not modified.\n",
         encoding="utf-8",
     )
-    task.task_dir = str(dest.relative_to(ROOT)) if dest.is_relative_to(ROOT) else str(dest)
-    return dest
+
+
+def _package_hashes(task_dir: Path) -> dict[str, str]:
+    if task_dir.is_symlink() or not task_dir.is_dir():
+        raise ValueError(f"Expected a regular task directory: {task_dir}")
+    hashes = {}
+    for path in sorted(task_dir.rglob("*")):
+        relative = path.relative_to(task_dir).as_posix()
+        if path.is_symlink() or not (path.is_file() or path.is_dir()):
+            raise ValueError(f"Unsupported package entry: {relative}")
+        if path.is_file() and relative != INTEGRITY_FILE:
+            with path.open("rb") as file:
+                hashes[relative] = hashlib.file_digest(file, "sha256").hexdigest()
+    return hashes
+
+
+def check_package(task_dir: Path) -> None:
+    hashes = _package_hashes(task_dir)
+    required = {
+        "task.toml", "instruction.md", "environment/Dockerfile", "environment/repo.tar",
+        "solution/solve.sh", "solution/feature.patch", "tests/test.sh", "SOURCE.md",
+    }
+    feature = set(hashes) - required
+    if not required <= hashes.keys() or len(feature) != 1 or not next(iter(feature)).startswith("tests/"):
+        raise ValueError(f"Unexpected package layout: {task_dir}")
+    if any((task_dir / name).stat().st_size == 0 for name in hashes):
+        raise ValueError(f"Empty package file: {task_dir}")
+    if json.loads((task_dir / INTEGRITY_FILE).read_text()) != hashes:
+        raise ValueError(f"Package checksums do not match: {task_dir}")
+    config = tomllib.loads((task_dir / "task.toml").read_text())
+    if config.get("verifier", {}).get("environment_mode") != "separate":
+        raise ValueError("CodeForge tasks require a separate verifier")
+    with (task_dir / "environment/repo.tar").open("rb") as archive:
+        commit = subprocess.run(
+            ["git", "get-tar-commit-id"], stdin=archive, capture_output=True,
+            text=True, check=True, timeout=30,
+        ).stdout.strip()
+    if commit != config.get("metadata", {}).get("commit"):
+        raise ValueError("Repository snapshot does not match the task commit")
+    dockerfile = (task_dir / "environment/Dockerfile").read_text()
+    if not re.match(r"FROM [^\s]+@sha256:[0-9a-f]{64}\n", dockerfile):
+        raise ValueError("The environment must start from a digest-pinned image")
+    for script in ("tests/test.sh", "solution/solve.sh"):
+        path = task_dir / script
+        if not path.stat().st_mode & stat.S_IXUSR:
+            raise ValueError(f"Script must be executable: {script}")
+        subprocess.run(["bash", "-n", str(path)], check=True, timeout=30)
+
+
+def validate_task_schema(task_dir: Path) -> dict:
+    version = harbor_cmd("--version")
+    expected = get_settings().harbor_version
+    if version["returncode"] or version["stdout"].strip() != expected:
+        raise RuntimeError(f"Harbor {expected} is required for task schema validation")
+    result = harbor_cmd(
+        "lint", "--json", "--select", "invalid-task-config",
+        "--select", "unknown-config-field", "--select", "invalid-task-files", str(task_dir),
+    )
+    if result["returncode"] or json.loads(result["stdout"]) != []:
+        raise ValueError(f"Harbor rejected the task: {result['stdout']} {result['stderr']}")
+    return result
 
 
 def harbor_cmd(*args: str, timeout: int = 120) -> dict:
@@ -143,8 +232,8 @@ def harbor_cmd(*args: str, timeout: int = 120) -> dict:
     return {
         "args": list(args),
         "returncode": proc.returncode,
-        "stdout": proc.stdout[-8000:],
-        "stderr": proc.stderr[-8000:],
+        "stdout": proc.stdout,
+        "stderr": proc.stderr,
     }
 
 
@@ -153,6 +242,7 @@ def lint_task(task_dir: Path) -> dict:
 
 
 def run_agent(task_dir: Path, agent: str, jobs_dir: Path, timeout: int) -> dict:
+    expected = {"oracle": 1, "nop": 0}[agent]
     jobs_dir.mkdir(parents=True, exist_ok=True)
     name = f"{agent}-{os.urandom(8).hex()}"
     result = harbor_cmd(
@@ -166,6 +256,8 @@ def run_agent(task_dir: Path, agent: str, jobs_dir: Path, timeout: int) -> dict:
         timeout=timeout,
     )
     result["jobs_dir"] = str(jobs_dir / name)
+    for stream in ("stdout", "stderr"):
+        (jobs_dir / f"{name}.{stream}.log").write_text(result[stream], encoding="utf-8")
     trials = list((jobs_dir / name).glob("*/result.json"))
     result["passed"] = False
     if result["returncode"] == 0 and len(trials) == 1:
@@ -173,10 +265,15 @@ def run_agent(task_dir: Path, agent: str, jobs_dir: Path, timeout: int) -> dict:
         reward = (trial.get("verifier_result") or {}).get("rewards", {}).get("reward")
         result["reward"] = reward
         result["trial"] = str(trials[0])
+        verifier = trials[0].parent / "verifier"
+        reward_file = verifier / "reward.txt"
         result["passed"] = (
             trial.get("exception_info") is None
             and (trial.get("agent_info") or {}).get("name") == agent
-            and reward == {"oracle": 1, "nop": 0}[agent]
+            and reward == expected
+            and reward_file.is_file()
+            and reward_file.read_text().strip() == str(expected)
+            and not (verifier / "reward.json").exists()
         )
     return result
 
@@ -191,10 +288,16 @@ def task_fingerprint(task_dir: Path) -> str:
     return digest.hexdigest()
 
 
-def zip_task(task_dir: Path) -> Path:
-    with tempfile.TemporaryDirectory(dir=task_dir.parent) as scratch:
+def zip_task(task_dir: Path, destination: Path | None = None) -> Path:
+    """Export the complete operator package, including private grading inputs."""
+    check_package(task_dir)
+    validate_task_schema(task_dir)
+    destination = destination or task_dir.with_suffix(".zip")
+    if destination.resolve().is_relative_to(task_dir.resolve()):
+        raise ValueError("The export must be outside the task directory")
+    with tempfile.TemporaryDirectory(dir=destination.parent) as scratch:
         archive = shutil.make_archive(
             str(Path(scratch) / task_dir.name), "zip",
             root_dir=task_dir.parent, base_dir=task_dir.name,
         )
-        return Path(archive).replace(task_dir.with_suffix(".zip"))
+        return Path(archive).replace(destination)

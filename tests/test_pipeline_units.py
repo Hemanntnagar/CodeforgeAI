@@ -75,7 +75,9 @@ def test_instruction_does_not_leak_hidden_tests():
     assert "hidden" not in text.lower()
     toml = task_toml(task)
     assert 'schema_version = "1.4"' in toml
-    assert 'environment_mode = "shared"' in toml
+    assert 'environment_mode = "separate"' in toml
+    assert 'artifacts = ["/app/src/click/core.py"]' in toml
+    assert 'user = "codeforge"' in toml
 
 
 def test_collect_status_reads_disk_not_fixtures(tmp_path, monkeypatch):
