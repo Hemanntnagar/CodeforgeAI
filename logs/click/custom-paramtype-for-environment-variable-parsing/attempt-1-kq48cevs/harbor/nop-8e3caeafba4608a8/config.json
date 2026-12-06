@@ -1,0 +1,15 @@
+{
+    "job_name": "nop-8e3caeafba4608a8",
+    "jobs_dir": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/harbor",
+    "n_concurrent_trials": 1,
+    "agents": [
+        {
+            "name": "nop"
+        }
+    ],
+    "tasks": [
+        {
+            "path": "/Users/sunny/Documents/CodeforgeAI/tasks/click/.trial-kq48cevs/custom-paramtype-for-environment-variable-parsing"
+        }
+    ]
+}

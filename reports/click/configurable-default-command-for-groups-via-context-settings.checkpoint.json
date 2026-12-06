@@ -1,0 +1,379 @@
+{
+  "repository": "click",
+  "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "slug": "configurable-default-command-for-groups-via-context-settings",
+  "difficulty": "easy",
+  "feature": {
+    "title": "Configurable Default Command for Groups via Context Settings",
+    "description": "Allow developers to specify a default subcommand name in `context_settings` for `click.Group` so that invoking the group without any arguments or subcommands automatically executes the specified default subcommand instead of raising a missing command error or showing help.",
+    "difficulty": "easy",
+    "category": "Commands",
+    "motivation": "Many command-line applications have a primary action that should run by default when the main group is invoked without a subcommand (e.g., `myapp` acting as an alias for `myapp status` or `myapp run`). Currently, developers must implement custom dispatching logic in the group's callback or override `invoke`. Allowing a `default_command` key in `context_settings` makes this pattern declarative and straightforward.",
+    "target_files": [
+      "src/click/core.py"
+    ],
+    "acceptance_criteria": [
+      "A new `default_command` key or parameter is recognized within `context_settings` for `click.Group`.",
+      "If `default_command` is provided and no subcommand is explicitly invoked by the user, the group dispatches and executes the specified subcommand using the remaining arguments.",
+      "The default subcommand receives the correct context and parameter arguments as if it had been called explicitly.",
+      "A test case verifies that a group configured with `context_settings={'default_command': 'run'}` correctly executes the `run` subcommand when the group is invoked without arguments."
+    ],
+    "edge_cases": [
+      "The specified `default_command` does not exist in the group (should raise a `NoSuchCommand` or appropriate error when invoked).",
+      "The user provides explicit subcommands or arguments that override the default command behavior (explicitly provided subcommand takes precedence).",
+      "Interaction with `no_args_is_help=True` (explicit command configurations or help flags should take precedence over or correctly coordinate with the default command)."
+    ]
+  },
+  "requirements": {
+    "task_id": "click-configurable-default-command-for-groups-via-context-settings-08b803cf",
+    "title": "Configurable Default Command for Groups via Context Settings",
+    "repository": "click",
+    "baseline_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "difficulty": "easy",
+    "feature_category": "Commands",
+    "problem_statement": "A group with a primary action cannot declare that action as the default through context settings.",
+    "background": "A Click group routes remaining arguments to a named subcommand after parsing group options.",
+    "expected_behavior": [
+      "When no tokens remain after parsing group options, dispatch the configured command before applying no_args_is_help or invoke_without_command.",
+      "A recognized explicit command takes precedence. For an unrecognized first remaining token, dispatch the default and pass all remaining tokens to it."
+    ],
+    "public_api": [
+      "`click.Group` and `click.group()` accept `context_settings={'default_command': 'run'}`. Omitting the key or setting it to None disables default dispatch."
+    ],
+    "functional_requirements": [
+      "The selected subcommand sees the same parent context, invoked subcommand name, and arguments as in an equivalent explicit invocation.",
+      "A group-level help flag recognized by the group displays group help and bypasses default dispatch."
+    ],
+    "non_functional_requirements": [
+      "The caller's context settings mapping remains equal to its initial contents after invocation."
+    ],
+    "acceptance_criteria": [
+      "Given default 'run' and no remaining tokens, invocation executes run once even when no_args_is_help is True.",
+      "Given a default run that takes one positional argument, invoking the group with 'report.txt' yields the same argument and context as invoking 'run report.txt'.",
+      "Given default 'run' and explicit registered command 'status', invocation executes status and never executes run.",
+      "Invoking with the group help flag displays group help and invokes neither callback."
+    ],
+    "edge_cases": [
+      "Options belonging only to the default command may follow a group-level -- separator. Before the separator, unrecognized group options produce baseline parse errors.",
+      "A child group with no default setting retains its baseline behavior even if its parent sets a default."
+    ],
+    "error_handling": [
+      "If fallback selects a missing configured name, raise `click.NoSuchCommand` identifying that name.",
+      "At group construction, a non-string value other than None raises TypeError. An empty string raises ValueError.",
+      "Invalid arguments to a selected default subcommand produce the same error as an explicit invocation with those arguments."
+    ],
+    "backward_compatibility": "Groups without a configured default retain baseline dispatch, help, and parse errors for the same argv.",
+    "implementation_constraints": [
+      "When chain=True, a configured default is rejected with ValueError at group construction."
+    ],
+    "out_of_scope": [
+      "Changing command-name matching, completion candidates, or the behavior of chained dispatch."
+    ],
+    "files_in_scope": [
+      "src/click/core.py"
+    ]
+  },
+  "tests": {
+    "language": "python",
+    "filename": "test_feature.py",
+    "source": "import pytest\n\nimport click\nfrom click.testing import CliRunner\n\n\nCONTEXT_SETTINGS = {\"default_command\": \"run\"}\n\n\ndef _build_default_group(*, default_command=\"run\", no_args_is_help=None, **group_kwargs):\n    settings = {}\n    if default_command is not None:\n        settings[\"default_command\"] = default_command\n    if group_kwargs.get(\"context_settings\") is not None:\n        settings.update(group_kwargs.pop(\"context_settings\"))\n\n    @click.group(context_settings=settings, no_args_is_help=no_args_is_help, **group_kwargs)\n    def cli():\n        click.echo(\"group\")\n\n    @cli.command()\n    def run():\n        click.echo(\"run\")\n\n    @cli.command()\n    def status():\n        click.echo(\"status\")\n\n    return cli\n\n\ndef test_default_runs_with_no_args_when_no_args_is_help():\n    @click.group(context_settings=CONTEXT_SETTINGS, no_args_is_help=True)\n    def cli():\n        pass\n\n    @cli.command()\n    def run():\n        click.echo(\"run\")\n\n    @cli.command()\n    def status():\n        pass\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 0, result.output\n    assert result.output == \"run\\n\"\n\n\ndef test_default_none_disables_dispatch():\n    cli = _build_default_group(default_command=None, no_args_is_help=True)\n    runner = CliRunner()\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 2\n    assert \"Usage:\" in result.output\n    assert \"Show this message and exit.\" in result.output\n\n\ndef test_unrecognized_operand_dispatches_default_with_same_context():\n    @click.group(context_settings=CONTEXT_SETTINGS)\n    def cli():\n        pass\n\n    @cli.command()\n    @click.argument(\"path\")\n    @click.pass_context\n    def run(ctx, path):\n        click.echo(f\"{ctx.parent is not None}:{ctx.info_name}:{path}\")\n\n    @cli.command()\n    def status():\n        pass\n\n    runner = CliRunner()\n    implicit = runner.invoke(cli, [\"report.txt\"])\n    explicit = runner.invoke(cli, [\"run\", \"report.txt\"])\n\n    assert implicit.exit_code == 0, implicit.output\n    assert explicit.exit_code == 0, explicit.output\n    assert implicit.output == explicit.output == \"True:run:report.txt\\n\"\n\n\ndef test_explicit_subcommand_wins_over_default():\n    @click.group(context_settings=CONTEXT_SETTINGS)\n    def cli():\n        pass\n\n    @cli.command()\n    def run():\n        click.echo(\"RUN\")\n\n    @cli.command()\n    def status():\n        click.echo(\"STATUS\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"status\"])\n    assert result.exit_code == 0, result.output\n    assert \"STATUS\\n\" in result.output\n    assert \"RUN\\n\" not in result.output\n\n\ndef test_group_help_flag_skips_default_and_callbacks():\n    @click.group(context_settings=CONTEXT_SETTINGS)\n    def cli():\n        click.echo(\"GROUP_INVOKED\")\n\n    @cli.command()\n    def run():\n        click.echo(\"RUN_INVOKED\")\n\n    @cli.command()\n    def status():\n        pass\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0, result.output\n    assert \"Usage:\" in result.output\n    assert \"Commands:\" in result.output\n    assert \"RUN_INVOKED\" not in result.output\n    assert \"GROUP_INVOKED\" not in result.output\n\n\ndef test_context_settings_mapping_unchanged_after_invoke():\n    settings = {\"default_command\": \"run\", \"help_option_names\": [\"-h\", \"--help\"]}\n    initial = dict(settings)\n\n    @click.group(context_settings=settings)\n    def cli():\n        pass\n\n    @cli.command()\n    def run():\n        click.echo(\"run\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 0, result.output\n    assert settings == initial\n\n\ndef test_missing_configured_default_raises_no_such_command():\n    settings = {\"default_command\": \"missing\"}\n\n    @click.group(context_settings=settings)\n    def cli():\n        pass\n\n    @cli.command()\n    def run():\n        click.echo(\"run\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [])\n    assert result.exit_code != 0\n    assert \"No such command 'missing'.\" in result.output\n\n\ndef test_explicit_none_default_disables_dispatch():\n    @click.group(context_settings={\"default_command\": None}, no_args_is_help=True)\n    def cli():\n        pass\n\n    @cli.command()\n    def run():\n        click.echo(\"run\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 2\n    assert \"Show this message and exit.\" in result.output\n    assert result.output.strip() != \"run\"\n\n\ndef test_invalid_default_subcommand_args_match_explicit_invocation():\n    @click.group(context_settings=CONTEXT_SETTINGS)\n    def cli():\n        pass\n\n    @cli.command()\n    @click.argument(\"path\")\n    def run(path):\n        click.echo(path)\n\n    runner = CliRunner()\n    implicit = runner.invoke(cli, [])\n    explicit = runner.invoke(cli, [\"run\"])\n\n    assert \"Missing argument 'PATH'.\" in implicit.output\n    assert implicit.output == explicit.output\n    assert implicit.exit_code == explicit.exit_code == 2\n\n\ndef test_non_string_default_command_raises_type_error():\n    with pytest.raises(TypeError):\n        click.Group(context_settings={\"default_command\": 1})\n\n\ndef test_empty_default_command_raises_value_error():\n    with pytest.raises(ValueError):\n        click.Group(context_settings={\"default_command\": \"\"})\n\n\ndef test_default_command_rejected_when_chain_enabled():\n    @click.command()\n    def run():\n        pass\n\n    with pytest.raises(ValueError):\n        click.Group(\n            chain=True,\n            context_settings={\"default_command\": \"run\"},\n            commands={\"run\": run},\n        )\n\n\ndef test_default_command_via_click_group_class():\n    @click.command()\n    def run():\n        click.echo(\"run\")\n\n    cli = click.Group(context_settings={\"default_command\": \"run\"}, commands={\"run\": run})\n    runner = CliRunner()\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 0, result.output\n    assert result.output == \"run\\n\"\n\n\ndef test_default_command_via_click_group_decorator():\n    @click.group(context_settings={\"default_command\": \"run\"})\n    def cli():\n        pass\n\n    @cli.command()\n    def run():\n        click.echo(\"run\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 0, result.output\n    assert result.output == \"run\\n\"\n\n\ndef test_group_option_parsed_before_default_dispatch():\n    @click.group(context_settings=CONTEXT_SETTINGS)\n    @click.option(\"--verbose\", is_flag=True)\n    def cli(verbose):\n        click.echo(f\"group:{verbose}\")\n\n    @cli.command()\n    def run():\n        click.echo(\"run\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"--verbose\"])\n    assert result.exit_code == 0, result.output\n    assert result.output == \"group:True\\nrun\\n\"\n\n\ndef test_double_dash_passes_default_command_options():\n    @click.group(context_settings=CONTEXT_SETTINGS)\n    def cli():\n        pass\n\n    @cli.command()\n    @click.option(\"--force\", is_flag=True)\n    def run(force):\n        click.echo(f\"force:{force}\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"--\", \"--force\"])\n    assert result.exit_code == 0, result.output\n    assert result.output == \"force:True\\n\"\n\n\ndef test_unknown_group_option_before_double_dash_is_parse_error():\n    @click.group(context_settings=CONTEXT_SETTINGS)\n    def cli():\n        pass\n\n    @cli.command()\n    def run():\n        click.echo(\"run\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"--unknown\", \"--\", \"x\"])\n    assert result.exit_code != 0\n    assert \"no such option\" in result.output.lower()\n\n\ndef test_child_group_without_default_keeps_baseline_help():\n    @click.group(context_settings=CONTEXT_SETTINGS)\n    def root():\n        pass\n\n    @root.group()\n    def nested():\n        pass\n\n    @root.command()\n    def run():\n        click.echo(\"run\")\n\n    @nested.command()\n    def leaf():\n        click.echo(\"LEAF_INVOKED\")\n\n    runner = CliRunner()\n    result = runner.invoke(root, [\"nested\"])\n    assert result.exit_code == 2\n    assert \"Usage:\" in result.output\n    assert \"Show this message and exit.\" in result.output\n    assert \"LEAF_INVOKED\" not in result.output\n\n\ndef test_compat_group_without_default_empty_argv_shows_help():\n    @click.group()\n    def cli():\n        pass\n\n    @cli.command()\n    def run():\n        click.echo(\"run\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [])\n    assert result.exit_code == 2\n    assert \"Usage:\" in result.output\n    assert \"Show this message and exit.\" in result.output\n    assert result.output.strip() != \"run\"\n\n\ndef test_compat_group_without_default_unknown_command_error():\n    @click.group()\n    def cli():\n        pass\n\n    @cli.command()\n    def run():\n        click.echo(\"run\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"report.txt\"])\n    assert result.exception\n    assert \"No such command 'report.txt'.\" in result.output\n\n\ndef test_compat_group_without_default_help_flag():\n    @click.group()\n    def cli():\n        click.echo(\"group\")\n\n    @cli.command()\n    def run():\n        click.echo(\"run\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"--help\"])\n    assert result.exit_code == 0, result.output\n    assert \"Usage:\" in result.output\n    assert \"group\\n\" not in result.output",
+    "runner_hint": ""
+  },
+  "solution": {
+    "summary": "Add Group support for context_settings['default_command']: validate at construction, skip passing it to Context, bypass no_args_is_help when a default is set, and dispatch the default subcommand when no subcommand token is recognized (including after --).",
+    "edits": [
+      {
+        "path": "src/click/core.py",
+        "old_code": "        if self.chain:\n            for param in self.params:\n                if isinstance(param, Argument) and not param.required:\n                    raise RuntimeError(\n                        \"A group in chain mode cannot have optional arguments.\"\n                    )\n\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n",
+        "new_code": "        if self.chain:\n            for param in self.params:\n                if isinstance(param, Argument) and not param.required:\n                    raise RuntimeError(\n                        \"A group in chain mode cannot have optional arguments.\"\n                    )\n\n        default_command = self.context_settings.get(\"default_command\")\n        if default_command is not None:\n            if not isinstance(default_command, str):\n                raise TypeError(\"default_command must be a string or None.\")\n            if not default_command:\n                raise ValueError(\"default_command must not be empty.\")\n            if self.chain:\n                raise ValueError(\n                    \"default_command is not supported with chain mode.\"\n                )\n\n    def _default_command_name(self) -> str | None:\n        default_command = self.context_settings.get(\"default_command\")\n        if default_command is None:\n            return None\n        return default_command\n\n    def make_context(\n        self,\n        info_name: str | None,\n        args: list[str],\n        parent: Context | None = None,\n        **extra: t.Any,\n    ) -> Context:\n        for key, value in self.context_settings.items():\n            if key == \"default_command\":\n                continue\n            if key not in extra:\n                extra[key] = value\n\n        ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)\n\n        with ctx.scope(cleanup=False):\n            self.parse_args(ctx, args)\n        return ctx\n\n    def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n"
+      },
+      {
+        "path": "src/click/core.py",
+        "old_code": "    def parse_args(self, ctx: Context, args: list[str]) -> list[str]:\n        if not args and self.no_args_is_help and not ctx.resilient_parsing:\n            raise NoArgsIsHelpError(ctx)\n\n        rest = super().parse_args(ctx, args)\n\n        if self.chain:\n",
+        "new_code": "    def parse_args(self, ctx: Context, args: list[str]) -> list[str]:\n        default_command = self._default_command_name()\n        if (\n            not args\n            and self.no_args_is_help\n            and not ctx.resilient_parsing\n            and default_command is None\n        ):\n            raise NoArgsIsHelpError(ctx)\n\n        no_args_is_help = self.no_args_is_help\n        if default_command is not None:\n            self.no_args_is_help = False\n        try:\n            rest = super().parse_args(ctx, args)\n        finally:\n            self.no_args_is_help = no_args_is_help\n\n        if self.chain:\n"
+      },
+      {
+        "path": "src/click/core.py",
+        "old_code": "        if not ctx._protected_args:\n            if self.invoke_without_command:\n                # No subcommand was invoked, so the result callback is\n                # invoked with the group return value for regular\n                # groups, or an empty list for chained groups.\n                with ctx:\n                    rv = super().invoke(ctx)\n                    return _process_result([] if self.chain else rv)\n            ctx.fail(_(\"Missing command.\"))\n",
+        "new_code": "        if not ctx._protected_args:\n            if self._default_command_name() is not None:\n                with ctx:\n                    cmd_name, cmd, args = self.resolve_command(ctx, [])\n                    assert cmd is not None\n                    ctx.invoked_subcommand = cmd_name\n                    super().invoke(ctx)\n                    sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)\n                    with sub_ctx:\n                        return _process_result(sub_ctx.command.invoke(sub_ctx))\n            if self.invoke_without_command:\n                # No subcommand was invoked, so the result callback is\n                # invoked with the group return value for regular\n                # groups, or an empty list for chained groups.\n                with ctx:\n                    rv = super().invoke(ctx)\n                    return _process_result([] if self.chain else rv)\n            ctx.fail(_(\"Missing command.\"))\n"
+      },
+      {
+        "path": "src/click/core.py",
+        "old_code": "    def resolve_command(\n        self, ctx: Context, args: list[str]\n    ) -> tuple[str | None, Command | None, list[str]]:\n        cmd_name = make_str(args[0])\n\n        # Get the command\n        cmd = self.get_command(ctx, cmd_name)\n",
+        "new_code": "    def resolve_command(\n        self, ctx: Context, args: list[str]\n    ) -> tuple[str | None, Command | None, list[str]]:\n        if not args:\n            default_name = self._default_command_name()\n            if default_name is None:\n                return None, None, []\n            cmd = self.get_command(ctx, default_name)\n            if cmd is None:\n                raise NoSuchCommand(\n                    default_name, possibilities=self.commands, ctx=ctx\n                )\n            return default_name, cmd, []\n\n        cmd_name = make_str(args[0])\n\n        # Get the command\n        cmd = self.get_command(ctx, cmd_name)\n"
+      },
+      {
+        "path": "src/click/core.py",
+        "old_code": "        if cmd is None and not ctx.resilient_parsing:\n            if _split_opt(cmd_name)[0]:\n                self.parse_args(ctx, args)\n            raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)\n        return cmd_name if cmd else None, cmd, args[1:]\n",
+        "new_code": "        if cmd is None and not ctx.resilient_parsing:\n            default_name = self._default_command_name()\n            if default_name is not None:\n                cmd = self.get_command(ctx, default_name)\n                if cmd is None:\n                    raise NoSuchCommand(\n                        default_name, possibilities=self.commands, ctx=ctx\n                    )\n                return default_name, cmd, args\n            if _split_opt(cmd_name)[0]:\n                self.parse_args(ctx, args)\n            raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)\n        return cmd_name if cmd else None, cmd, args[1:]\n"
+      }
+    ],
+    "files": [],
+    "patch": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -1805,6 +1805,42 @@\n                         \"A group in chain mode cannot have optional arguments.\"\n                     )\n \n+        default_command = self.context_settings.get(\"default_command\")\n+        if default_command is not None:\n+            if not isinstance(default_command, str):\n+                raise TypeError(\"default_command must be a string or None.\")\n+            if not default_command:\n+                raise ValueError(\"default_command must not be empty.\")\n+            if self.chain:\n+                raise ValueError(\n+                    \"default_command is not supported with chain mode.\"\n+                )\n+\n+    def _default_command_name(self) -> str | None:\n+        default_command = self.context_settings.get(\"default_command\")\n+        if default_command is None:\n+            return None\n+        return default_command\n+\n+    def make_context(\n+        self,\n+        info_name: str | None,\n+        args: list[str],\n+        parent: Context | None = None,\n+        **extra: t.Any,\n+    ) -> Context:\n+        for key, value in self.context_settings.items():\n+            if key == \"default_command\":\n+                continue\n+            if key not in extra:\n+                extra[key] = value\n+\n+        ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)\n+\n+        with ctx.scope(cleanup=False):\n+            self.parse_args(ctx, args)\n+        return ctx\n+\n     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:\n         info_dict = super().to_info_dict(ctx)\n         commands = {}\n@@ -2027,10 +2063,22 @@\n                     formatter.write_dl(rows)\n \n     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:\n-        if not args and self.no_args_is_help and not ctx.resilient_parsing:\n+        default_command = self._default_command_name()\n+        if (\n+            not args\n+            and self.no_args_is_help\n+            and not ctx.resilient_parsing\n+            and default_command is None\n+        ):\n             raise NoArgsIsHelpError(ctx)\n \n-        rest = super().parse_args(ctx, args)\n+        no_args_is_help = self.no_args_is_help\n+        if default_command is not None:\n+            self.no_args_is_help = False\n+        try:\n+            rest = super().parse_args(ctx, args)\n+        finally:\n+            self.no_args_is_help = no_args_is_help\n \n         if self.chain:\n             ctx._protected_args = rest\n@@ -2047,6 +2095,15 @@\n             return value\n \n         if not ctx._protected_args:\n+            if self._default_command_name() is not None:\n+                with ctx:\n+                    cmd_name, cmd, args = self.resolve_command(ctx, [])\n+                    assert cmd is not None\n+                    ctx.invoked_subcommand = cmd_name\n+                    super().invoke(ctx)\n+                    sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)\n+                    with sub_ctx:\n+                        return _process_result(sub_ctx.command.invoke(sub_ctx))\n             if self.invoke_without_command:\n                 # No subcommand was invoked, so the result callback is\n                 # invoked with the group return value for regular\n@@ -2111,6 +2168,17 @@\n     def resolve_command(\n         self, ctx: Context, args: list[str]\n     ) -> tuple[str | None, Command | None, list[str]]:\n+        if not args:\n+            default_name = self._default_command_name()\n+            if default_name is None:\n+                return None, None, []\n+            cmd = self.get_command(ctx, default_name)\n+            if cmd is None:\n+                raise NoSuchCommand(\n+                    default_name, possibilities=self.commands, ctx=ctx\n+                )\n+            return default_name, cmd, []\n+\n         cmd_name = make_str(args[0])\n \n         # Get the command\n@@ -2129,6 +2197,14 @@\n         # resolve things like --help which now should go to the main\n         # place.\n         if cmd is None and not ctx.resilient_parsing:\n+            default_name = self._default_command_name()\n+            if default_name is not None:\n+                cmd = self.get_command(ctx, default_name)\n+                if cmd is None:\n+                    raise NoSuchCommand(\n+                        default_name, possibilities=self.commands, ctx=ctx\n+                    )\n+                return default_name, cmd, args\n             if _split_opt(cmd_name)[0]:\n                 self.parse_args(ctx, args)\n             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)\n",
+    "notes": "default_command stays in context_settings (not forwarded to Context). Unrecognized group options still fail during group parse before default dispatch; tokens after -- reach the default subcommand."
+  },
+  "validation": {
+    "passed": true,
+    "gates": [
+      {
+        "name": "build",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 1.6909824169997592,
+        "log_excerpt": "#0 building with \"desktop-linux\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 670B 0.0s done\n#1 DONE 0.1s\n\n#2 [internal] load metadata for docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\n#2 DONE 0.0s\n\n#3 [internal] load .dockerignore\n#3 transferring context: 2B done\n#3 DONE 0.0s\n\n#4 [1/7] FROM docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\n#4 resolve docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 done\n#4 DONE 0.0s\n\n#5 [internal] load build context\n#5 transferring context: 1.81MB 0.1s done\n#5 DONE 0.1s\n\n#6 [3/7] WORKDIR /app\n#6 CACHED\n\n#7 [4/7] COPY repo.tar /tmp/repo.tar\n#7 CACHED\n\n#8 [5/7] RUN tar -xf /tmp/repo.tar -C /app && rm /tmp/repo.tar\n#8 CACHED\n\n#9 [6/7] RUN python -m pip install --no-cache-dir --no-deps flit_core==3.12.0 pytest==9.2.0 iniconfig==2.3.1 packaging==26.4 pluggy==1.7.0 pygments==2.21.0 && python -m pip install --no-cache-dir --no-deps --no-build-isolation -e .\n#9 CACHED\n\n#10 [2/7] RUN apt-get update && apt-get install -y --no-install-recommends patch=2.8-2+deb13u1 bash=5.2.37-2+b10 less=668-1 && rm -rf /var/lib/apt/lists/*\n#10 CACHED\n\n#11 [7/7] RUN useradd --create-home --uid 2000 codeforge && chown -R codeforge:codeforge /app\n#11 CACHED\n\n#12 exporting to image\n#12 exporting layers done\n#12 exporting manifest sha256:b89c3dbb5969a9ab1024ac86a5dab343e342c76e0f45f43b18e2f195619fb723 done\n#12 exporting config sha256:c0e1e9606581142fd2b3171b7a67daf60a8a11b51c5fd43687c9cc492963da9d done\n#12 exporting attestation manifest sha256:2f970d435d90c74bf98aaf1077b2a990d79ab3e9182cfe666245a3902cc31265 done\n#12 exporting manifest list sha256:32917ca3b414a25b4ffe3c69e874da72393a9dbd62fc31741e6c085473e8da03 done\n#12 naming to docker.io/codeforge/validation:f1ff3a3a231a4849120ee6b6e3f0573dfcdcba6debf29bbc0b094c04b4dffc4b done\n#12 unpacking to docker.io/codeforge/validation:f1ff3a3a231a4849120ee6b6e3f0573dfcdcba6debf29bbc0b094c04b4dffc4b done\n#12 DONE 0.1s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/build.log"
+      },
+      {
+        "name": "baseline-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.17453445799765177,
+        "log_excerpt": "c9774ddf5db802d46b9e65f01973cbf29e9ded4d4bae1d283f3fb64bae62add4\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/baseline-setup-create.log"
+      },
+      {
+        "name": "baseline-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.0703597080137115,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/baseline-setup-cp.log"
+      },
+      {
+        "name": "baseline",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 5.51429058299982,
+        "log_excerpt": "........................................................................ [  2%]\n........................................................................ [  5%]\n........................................................................ [  8%]\n........................................................................ [ 10%]\n..................................................x..................... [ 13%]\n........................................................................ [ 16%]\n........................................................................ [ 18%]\n........................................................................ [ 21%]\n........................................................................ [ 24%]\n........................................................................ [ 27%]\n........................................................................ [ 29%]\n........................................................................ [ 32%]\n........................................................................ [ 35%]\n........................................................................ [ 37%]\n........................................................................ [ 40%]\n........................................................................ [ 43%]\n........................................................................ [ 46%]\n........................................................................ [ 48%]\n........................................................................ [ 51%]\n........................................................................ [ 54%]\n........................................................................ [ 56%]\n........................................................................ [ 59%]\n........................................................................ [ 62%]\n..........................................................ssssssssssssss [ 65%]\nsssssss..................ss............................................. [ 67%]\n........................................................................ [ 70%]\n........................................................................ [ 73%]\n.......................................................s................ [ 75%]\n........................................................................ [ 78%]\n........................................................................ [ 81%]\n........................................................................ [ 84%]\n........................................................................ [ 86%]\n........................................................................ [ 89%]\n........................................................................ [ 92%]\n........................................................................ [ 94%]\n........................................................................ [ 97%]\n.............................................................            [100%]\n2628 passed, 24 skipped, 31000 deselected, 1 xfailed in 4.40s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/baseline.log"
+      },
+      {
+        "name": "noop-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.07051245801267214,
+        "log_excerpt": "1ae157d5dfed0b770aa18eb9884bbba7fba0902a4b9eb3b84a9195b11b374876\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/noop-setup-create.log"
+      },
+      {
+        "name": "noop-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.035916583001380786,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/noop-setup-cp.log"
+      },
+      {
+        "name": "noop",
+        "passed": true,
+        "expected": "10",
+        "observed": "10",
+        "duration_sec": 0.44485429098131135,
+        "log_excerpt": "tings={\"default_command\": None}, no_args_is_help=True)\n        def cli():\n            pass\n    \n        @cli.command()\n        def run():\n            click.echo(\"run\")\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [])\n>       assert result.exit_code == 2\nE       assert 1 == 2\nE        +  where 1 = <Result TypeError(\"Context.__init__() got an unexpected keyword argument 'default_command'\")>.exit_code\n\n/tests/test_feature.py:172: AssertionError\n________ test_invalid_default_subcommand_args_match_explicit_invocation ________\n\n    def test_invalid_default_subcommand_args_match_explicit_invocation():\n        @click.group(context_settings=CONTEXT_SETTINGS)\n        def cli():\n            pass\n    \n        @cli.command()\n        @click.argument(\"path\")\n        def run(path):\n            click.echo(path)\n    \n        runner = CliRunner()\n        implicit = runner.invoke(cli, [])\n        explicit = runner.invoke(cli, [\"run\"])\n    \n>       assert \"Missing argument 'PATH'.\" in implicit.output\nE       assert \"Missing argument 'PATH'.\" in ''\nE        +  where '' = <Result TypeError(\"Context.__init__() got an unexpected keyword argument 'default_command'\")>.output\n\n/tests/test_feature.py:191: AssertionError\n______________ test_non_string_default_command_raises_type_error _______________\n\n    def test_non_string_default_command_raises_type_error():\n>       with pytest.raises(TypeError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE TypeError\n\n/tests/test_feature.py:197: Failed\n________________ test_empty_default_command_raises_value_error _________________\n\n    def test_empty_default_command_raises_value_error():\n>       with pytest.raises(ValueError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\n/tests/test_feature.py:202: Failed\n_______________ test_default_command_rejected_when_chain_enabled _______________\n\n    def test_default_command_rejected_when_chain_enabled():\n        @click.command()\n        def run():\n            pass\n    \n>       with pytest.raises(ValueError):\n             ^^^^^^^^^^^^^^^^^^^^^^^^^\nE       Failed: DID NOT RAISE ValueError\n\n/tests/test_feature.py:211: Failed\n__________________ test_default_command_via_click_group_class __________________\n\n    def test_default_command_via_click_group_class():\n        @click.command()\n        def run():\n            click.echo(\"run\")\n    \n        cli = click.Group(context_settings={\"default_command\": \"run\"}, commands={\"run\": run})\n        runner = CliRunner()\n        result = runner.invoke(cli, [])\n>       assert result.exit_code == 0, result.output\nE       AssertionError: \nE       assert 1 == 0\nE        +  where 1 = <Result TypeError(\"Context.__init__() got an unexpected keyword argument 'default_command'\")>.exit_code\n\n/tests/test_feature.py:227: AssertionError\n________________ test_default_command_via_click_group_decorator ________________\n\n    def test_default_command_via_click_group_decorator():\n        @click.group(context_settings={\"default_command\": \"run\"})\n        def cli():\n            pass\n    \n        @cli.command()\n        def run():\n            click.echo(\"run\")\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [])\n>       assert result.exit_code == 0, result.output\nE       AssertionError: \nE       assert 1 == 0\nE        +  where 1 = <Result TypeError(\"Context.__init__() got an unexpected keyword argument 'default_command'\")>.exit_code\n\n/tests/test_feature.py:242: AssertionError\n_______________ test_group_option_parsed_before_default_dispatch _______________\n\n    def test_group_option_parsed_before_default_dispatch():\n        @click.group(context_settings=CONTEXT_SETTINGS)\n        @click.option(\"--verbose\", is_flag=True)\n        def cli(verbose):\n            click.echo(f\"group:{verbose}\")\n    \n        @cli.command()\n        def run():\n            click.echo(\"run\")\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [\"--verbose\"])\n>       assert result.exit_code == 0, result.output\nE       AssertionError: \nE       assert 1 == 0\nE        +  where 1 = <Result TypeError(\"Context.__init__() got an unexpected keyword argument 'default_command'\")>.exit_code\n\n/tests/test_feature.py:258: AssertionError\n_______________ test_double_dash_passes_default_command_options ________________\n\n    def test_double_dash_passes_default_command_options():\n        @click.group(context_settings=CONTEXT_SETTINGS)\n        def cli():\n            pass\n    \n        @cli.command()\n        @click.option(\"--force\", is_flag=True)\n        def run(force):\n            click.echo(f\"force:{force}\")\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [\"--\", \"--force\"])\n>       assert result.exit_code == 0, result.output\nE       AssertionError: \nE       assert 1 == 0\nE        +  where 1 = <Result TypeError(\"Context.__init__() got an unexpected keyword argument 'default_command'\")>.exit_code\n\n/tests/test_feature.py:274: AssertionError\n_________ test_unknown_group_option_before_double_dash_is_parse_error __________\n\n    def test_unknown_group_option_before_double_dash_is_parse_error():\n        @click.group(context_settings=CONTEXT_SETTINGS)\n        def cli():\n            pass\n    \n        @cli.command()\n        def run():\n            click.echo(\"run\")\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [\"--unknown\", \"--\", \"x\"])\n        assert result.exit_code != 0\n>       assert \"no such option\" in result.output.lower()\nE       assert 'no such option' in ''\nE        +  where '' = <built-in method lower of str object at 0xffff84a13898>()\nE        +    where <built-in method lower of str object at 0xffff84a13898> = ''.lower\nE        +      where '' = <Result TypeError(\"Context.__init__() got an unexpected keyword argument 'default_command'\")>.output\n\n/tests/test_feature.py:290: AssertionError\n_____________ test_child_group_without_default_keeps_baseline_help _____________\n\n    def test_child_group_without_default_keeps_baseline_help():\n        @click.group(context_settings=CONTEXT_SETTINGS)\n        def root():\n            pass\n    \n        @root.group()\n        def nested():\n            pass\n    \n        @root.command()\n        def run():\n            click.echo(\"run\")\n    \n        @nested.command()\n        def leaf():\n            click.echo(\"LEAF_INVOKED\")\n    \n        runner = CliRunner()\n        result = runner.invoke(root, [\"nested\"])\n>       assert result.exit_code == 2\nE       assert 1 == 2\nE        +  where 1 = <Result TypeError(\"Context.__init__() got an unexpected keyword argument 'default_command'\")>.exit_code\n\n/tests/test_feature.py:312: AssertionError\n=========================== short test summary info ============================\nFAILED ../tests/test_feature.py::test_default_runs_with_no_args_when_no_args_is_help\nFAILED ../tests/test_feature.py::test_unrecognized_operand_dispatches_default_with_same_context\nFAILED ../tests/test_feature.py::test_explicit_subcommand_wins_over_default\nFAILED ../tests/test_feature.py::test_group_help_flag_skips_default_and_callbacks\nFAILED ../tests/test_feature.py::test_context_settings_mapping_unchanged_after_invoke\nFAILED ../tests/test_feature.py::test_missing_configured_default_raises_no_such_command\nFAILED ../tests/test_feature.py::test_explicit_none_default_disables_dispatch\nFAILED ../tests/test_feature.py::test_invalid_default_subcommand_args_match_explicit_invocation\nFAILED ../tests/test_feature.py::test_non_string_default_command_raises_type_error\nFAILED ../tests/test_feature.py::test_empty_default_command_raises_value_error\nFAILED ../tests/test_feature.py::test_default_command_rejected_when_chain_enabled\nFAILED ../tests/test_feature.py::test_default_command_via_click_group_class\nFAILED ../tests/test_feature.py::test_default_command_via_click_group_decorator\nFAILED ../tests/test_feature.py::test_group_option_parsed_before_default_dispatch\nFAILED ../tests/test_feature.py::test_double_dash_passes_default_command_options\nFAILED ../tests/test_feature.py::test_unknown_group_option_before_double_dash_is_parse_error\nFAILED ../tests/test_feature.py::test_child_group_without_default_keeps_baseline_help\n17 failed, 4 passed in 0.12s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/noop.log"
+      },
+      {
+        "name": "oracle-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.07298141598585062,
+        "log_excerpt": "5311493f847b9eb3cdbb351ae838d4471a10daea4582bf672417b77d1f569ca9\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/oracle-setup-create.log"
+      },
+      {
+        "name": "oracle-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.03635249999933876,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/oracle-setup-cp.log"
+      },
+      {
+        "name": "oracle",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.3795974579988979,
+        "log_excerpt": "patching file src/click/core.py\n.....................                                                    [100%]\n21 passed in 0.07s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/oracle.log"
+      },
+      {
+        "name": "regression-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.07623308300389908,
+        "log_excerpt": "6e3906498f5b02a7cd54a3ca2e1770af26872b628c9462504b311505434af4a0\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/regression-setup-create.log"
+      },
+      {
+        "name": "regression-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.038400958001147956,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/regression-setup-cp.log"
+      },
+      {
+        "name": "regression",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 3.9528594999865163,
+        "log_excerpt": "patching file src/click/core.py\n........................................................................ [  2%]\n........................................................................ [  5%]\n........................................................................ [  8%]\n........................................................................ [ 10%]\n..................................................x..................... [ 13%]\n........................................................................ [ 16%]\n........................................................................ [ 18%]\n........................................................................ [ 21%]\n........................................................................ [ 24%]\n........................................................................ [ 27%]\n........................................................................ [ 29%]\n........................................................................ [ 32%]\n........................................................................ [ 35%]\n........................................................................ [ 37%]\n........................................................................ [ 40%]\n........................................................................ [ 43%]\n........................................................................ [ 46%]\n........................................................................ [ 48%]\n........................................................................ [ 51%]\n........................................................................ [ 54%]\n........................................................................ [ 56%]\n........................................................................ [ 59%]\n........................................................................ [ 62%]\n..........................................................ssssssssssssss [ 65%]\nsssssss..................ss............................................. [ 67%]\n........................................................................ [ 70%]\n........................................................................ [ 73%]\n.......................................................s................ [ 75%]\n........................................................................ [ 78%]\n........................................................................ [ 81%]\n........................................................................ [ 84%]\n........................................................................ [ 86%]\n........................................................................ [ 89%]\n........................................................................ [ 92%]\n........................................................................ [ 94%]\n........................................................................ [ 97%]\n.............................................................            [100%]\n2628 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.11s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/regression.log"
+      },
+      {
+        "name": "mutation-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.06809887499548495,
+        "log_excerpt": "3a7a3cfc1f5afe12380cdbeefe9494521ce8084924f50cd411f587972eafe9f4\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/mutation-setup-create.log"
+      },
+      {
+        "name": "mutation-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.035363709001103416,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/mutation-setup-cp.log"
+      },
+      {
+        "name": "mutation",
+        "passed": true,
+        "expected": "10",
+        "observed": "10",
+        "duration_sec": 0.39844045898644254,
+        "log_excerpt": "patching file src/click/core.py\npatching file src/click/core.py\n..F............F.....                                                    [100%]\n=================================== FAILURES ===================================\n________ test_unrecognized_operand_dispatches_default_with_same_context ________\n\n    def test_unrecognized_operand_dispatches_default_with_same_context():\n        @click.group(context_settings=CONTEXT_SETTINGS)\n        def cli():\n            pass\n    \n        @cli.command()\n        @click.argument(\"path\")\n        @click.pass_context\n        def run(ctx, path):\n            click.echo(f\"{ctx.parent is not None}:{ctx.info_name}:{path}\")\n    \n        @cli.command()\n        def status():\n            pass\n    \n        runner = CliRunner()\n        implicit = runner.invoke(cli, [\"report.txt\"])\n        explicit = runner.invoke(cli, [\"run\", \"report.txt\"])\n    \n>       assert implicit.exit_code == 0, implicit.output\nE       AssertionError: Usage: cli run [OPTIONS] PATH\nE         Try 'cli run --help' for help.\nE         \nE         Error: Missing argument 'PATH'.\nE         \nE       assert 2 == 0\nE        +  where 2 = <Result SystemExit(2)>.exit_code\n\n/tests/test_feature.py:79: AssertionError\n_______________ test_double_dash_passes_default_command_options ________________\n\n    def test_double_dash_passes_default_command_options():\n        @click.group(context_settings=CONTEXT_SETTINGS)\n        def cli():\n            pass\n    \n        @cli.command()\n        @click.option(\"--force\", is_flag=True)\n        def run(force):\n            click.echo(f\"force:{force}\")\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [\"--\", \"--force\"])\n        assert result.exit_code == 0, result.output\n>       assert result.output == \"force:True\\n\"\nE       AssertionError: assert 'force:False\\n' == 'force:True\\n'\nE         \nE         - force:True\nE         + force:False\n\n/tests/test_feature.py:275: AssertionError\n=========================== short test summary info ============================\nFAILED ../tests/test_feature.py::test_unrecognized_operand_dispatches_default_with_same_context\nFAILED ../tests/test_feature.py::test_double_dash_passes_default_command_options\n2 failed, 19 passed in 0.08s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/mutation.log"
+      },
+      {
+        "name": "repeat-1-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.07041474999277852,
+        "log_excerpt": "7f4efc997ccd876bb5561fd3c6009f43b0a7cbd459ce7a377f54ad88902ae564\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/repeat-1-setup-create.log"
+      },
+      {
+        "name": "repeat-1-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.03612383300787769,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/repeat-1-setup-cp.log"
+      },
+      {
+        "name": "repeat-1",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.32980824998230673,
+        "log_excerpt": "patching file src/click/core.py\n.....................                                                    [100%]\n21 passed in 0.07s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/repeat-1.log"
+      },
+      {
+        "name": "repeat-2-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.06791720900218934,
+        "log_excerpt": "627c8390cd5d6758947706c87912a61191824b6c78a1634f91363e86fcbedc48\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/repeat-2-setup-create.log"
+      },
+      {
+        "name": "repeat-2-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.038357207988156006,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/repeat-2-setup-cp.log"
+      },
+      {
+        "name": "repeat-2",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.3924820410029497,
+        "log_excerpt": "patching file src/click/core.py\n.....................                                                    [100%]\n21 passed in 0.07s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/repeat-2.log"
+      }
+    ],
+    "heal_attempts": 0,
+    "harbor_lint": {
+      "args": [
+        "lint",
+        "--json",
+        "/Users/sunny/Documents/CodeforgeAI/tasks/click/.trial-ay7gtijv/configurable-default-command-for-groups-via-context-settings"
+      ],
+      "returncode": 0,
+      "stdout": "[]\n",
+      "stderr": "",
+      "passed": true
+    },
+    "harbor_oracle": {
+      "args": [
+        "run",
+        "-p",
+        "/Users/sunny/Documents/CodeforgeAI/tasks/click/.trial-ay7gtijv/configurable-default-command-for-groups-via-context-settings",
+        "-a",
+        "oracle",
+        "-o",
+        "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/harbor",
+        "--job-name",
+        "oracle-5019313858407d2c",
+        "-n",
+        "1",
+        "-y"
+      ],
+      "returncode": 0,
+      "stdout": "  1/1 Mean: 1.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:20 0:00:00\nadhoc \u2022 oracle\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 1.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 1.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 20s\nResults written to \n/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g\nroups-via-context-settings/attempt-1-ay7gtijv/harbor/oracle-5019313858407d2c/res\nult.json\nInspect results by running `harbor view \n/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g\nroups-via-context-settings/attempt-1-ay7gtijv/harbor`\nShare results by running `harbor upload \n/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g\nroups-via-context-settings/attempt-1-ay7gtijv/harbor/oracle-5019313858407d2c`\n\n",
+      "stderr": "Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.\n",
+      "jobs_dir": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/harbor/oracle-5019313858407d2c",
+      "passed": true,
+      "reward": 1.0,
+      "trial": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/harbor/oracle-5019313858407d2c/configurable-default-command-for__w4EdbA5/result.json"
+    },
+    "harbor_nop": {
+      "args": [
+        "run",
+        "-p",
+        "/Users/sunny/Documents/CodeforgeAI/tasks/click/.trial-ay7gtijv/configurable-default-command-for-groups-via-context-settings",
+        "-a",
+        "nop",
+        "-o",
+        "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/harbor",
+        "--job-name",
+        "nop-aa6815b32b7b8562",
+        "-n",
+        "1",
+        "-y"
+      ],
+      "returncode": 0,
+      "stdout": "  1/1 Mean: 0.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:20 0:00:00\nadhoc \u2022 nop\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 0.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 0.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 20s\nResults written to \n/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g\nroups-via-context-settings/attempt-1-ay7gtijv/harbor/nop-aa6815b32b7b8562/result\n.json\nInspect results by running `harbor view \n/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g\nroups-via-context-settings/attempt-1-ay7gtijv/harbor`\nShare results by running `harbor upload \n/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g\nroups-via-context-settings/attempt-1-ay7gtijv/harbor/nop-aa6815b32b7b8562`\n\n",
+      "stderr": "Agent 'nop' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.\n",
+      "jobs_dir": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/harbor/nop-aa6815b32b7b8562",
+      "passed": true,
+      "reward": 0.0,
+      "trial": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/harbor/nop-aa6815b32b7b8562/configurable-default-command-for__Qcgsjg2/result.json"
+    }
+  },
+  "task_dir": "tasks/click/configurable-default-command-for-groups-via-context-settings",
+  "status": "validated",
+  "error": null
+}

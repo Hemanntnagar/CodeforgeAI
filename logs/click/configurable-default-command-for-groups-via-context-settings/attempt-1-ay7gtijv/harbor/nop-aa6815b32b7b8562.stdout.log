@@ -1,0 +1,27 @@
+  1/1 Mean: 0.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:20 0:00:00
+adhoc • nop
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 0.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 0.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 20s
+Results written to 
+/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g
+roups-via-context-settings/attempt-1-ay7gtijv/harbor/nop-aa6815b32b7b8562/result
+.json
+Inspect results by running `harbor view 
+/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g
+roups-via-context-settings/attempt-1-ay7gtijv/harbor`
+Share results by running `harbor upload 
+/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g
+roups-via-context-settings/attempt-1-ay7gtijv/harbor/nop-aa6815b32b7b8562`
+

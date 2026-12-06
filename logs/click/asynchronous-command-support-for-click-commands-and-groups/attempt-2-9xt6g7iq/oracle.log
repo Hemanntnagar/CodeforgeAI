@@ -1,0 +1,175 @@
+patching file src/click/core.py
+patching file src/click/decorators.py
+.......FF.F........                                                      [100%]
+=================================== FAILURES ===================================
+_____________ test_async_click_exception_propagates_non_standalone _____________
+
+callback = <function test_async_click_exception_propagates_non_standalone.<locals>.cli at 0xffff9c791940>
+args = (), kwargs = {}
+
+    def _invoke_async_aware(
+        callback: t.Callable[..., t.Any], /, *args: t.Any, **kwargs: t.Any
+    ) -> t.Any:
+        """Invoke a command callback, awaiting coroutines when needed."""
+    
+        def _run_awaitable(awaitable: t.Awaitable[t.Any]) -> t.Any:
+            try:
+                asyncio.get_running_loop()
+            except RuntimeError:
+                return asyncio.run(awaitable)
+            raise RuntimeError(
+                "Click cannot invoke an async callback while an event loop is running."
+            )
+    
+        if inspect.iscoroutinefunction(callback):
+            try:
+>               asyncio.get_running_loop()
+E               RuntimeError: no running event loop
+
+src/click/core.py:123: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_async_click_exception_propagates_non_standalone():
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            raise click.ClickException("async error")
+    
+        runner = CliRunner()
+>       result = runner.invoke(cli, standalone_mode=False, catch_exceptions=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/test_feature.py:121: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:725: in invoke
+    return_value = cli.main(
+src/click/core.py:1612: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+src/click/core.py:1466: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:963: in invoke
+    return _invoke_async_aware(callback, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:125: in _invoke_async_aware
+    return asyncio.run(callback(*args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    @click.command()
+    async def cli():
+        await asyncio.sleep(0)
+>       raise click.ClickException("async error")
+E       click.exceptions.ClickException: async error
+
+/tests/test_feature.py:118: ClickException
+______________ test_async_plain_exception_propagates_same_object _______________
+
+callback = <function test_async_plain_exception_propagates_same_object.<locals>.cli at 0xffff9c7919e0>
+args = (), kwargs = {}
+
+    def _invoke_async_aware(
+        callback: t.Callable[..., t.Any], /, *args: t.Any, **kwargs: t.Any
+    ) -> t.Any:
+        """Invoke a command callback, awaiting coroutines when needed."""
+    
+        def _run_awaitable(awaitable: t.Awaitable[t.Any]) -> t.Any:
+            try:
+                asyncio.get_running_loop()
+            except RuntimeError:
+                return asyncio.run(awaitable)
+            raise RuntimeError(
+                "Click cannot invoke an async callback while an event loop is running."
+            )
+    
+        if inspect.iscoroutinefunction(callback):
+            try:
+>               asyncio.get_running_loop()
+E               RuntimeError: no running event loop
+
+src/click/core.py:123: RuntimeError
+
+During handling of the above exception, another exception occurred:
+
+    def test_async_plain_exception_propagates_same_object():
+        class TaggedError(RuntimeError):
+            pass
+    
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            raise TaggedError("tagged")
+    
+        runner = CliRunner()
+>       result = runner.invoke(cli, standalone_mode=False, catch_exceptions=False)
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+/tests/test_feature.py:136: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+src/click/testing.py:725: in invoke
+    return_value = cli.main(
+src/click/core.py:1612: in main
+    rv = self.invoke(ctx)
+         ^^^^^^^^^^^^^^^^
+src/click/core.py:1466: in invoke
+    return ctx.invoke(self.callback, **ctx.params)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:963: in invoke
+    return _invoke_async_aware(callback, *args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+src/click/core.py:125: in _invoke_async_aware
+    return asyncio.run(callback(*args, **kwargs))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    @click.command()
+    async def cli():
+        await asyncio.sleep(0)
+>       raise TaggedError("tagged")
+E       test_feature.test_async_plain_exception_propagates_same_object.<locals>.TaggedError: tagged
+
+/tests/test_feature.py:133: TaggedError
+__________ test_async_callback_keeps_active_context_after_suspension ___________
+
+    def test_async_callback_keeps_active_context_after_suspension():
+        @click.command()
+        @click.pass_context
+        async def cli(ctx):
+            await asyncio.sleep(0)
+            click.echo(ctx.info_name or "")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, prog_name="mytool")
+        assert result.exit_code == 0, result.output
+>       assert result.output == "cli\n"
+E       AssertionError: assert 'mytool\n' == 'cli\n'
+E         
+E         - cli
+E         + mytool
+
+/tests/test_feature.py:164: AssertionError
+=========================== short test summary info ============================
+FAILED ../tests/test_feature.py::test_async_click_exception_propagates_non_standalone
+FAILED ../tests/test_feature.py::test_async_plain_exception_propagates_same_object
+FAILED ../tests/test_feature.py::test_async_callback_keeps_active_context_after_suspension
+3 failed, 16 passed in 0.42s

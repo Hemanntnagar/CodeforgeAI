@@ -1,0 +1,10 @@
+{
+    "job_name": "oracle-5019313858407d2c",
+    "jobs_dir": "/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-groups-via-context-settings/attempt-1-ay7gtijv/harbor",
+    "n_concurrent_trials": 1,
+    "tasks": [
+        {
+            "path": "/Users/sunny/Documents/CodeforgeAI/tasks/click/.trial-ay7gtijv/configurable-default-command-for-groups-via-context-settings"
+        }
+    ]
+}

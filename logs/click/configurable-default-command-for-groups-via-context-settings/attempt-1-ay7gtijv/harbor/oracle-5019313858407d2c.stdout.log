@@ -1,0 +1,27 @@
+  1/1 Mean: 1.000 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 0:00:20 0:00:00
+adhoc • oracle
+┏━━━━━━━━┳━━━━━━━━━━━━┳━━━━━━━┓
+┃ Trials ┃ Exceptions ┃  Mean ┃
+┡━━━━━━━━╇━━━━━━━━━━━━╇━━━━━━━┩
+│      1 │          0 │ 1.000 │
+└────────┴────────────┴───────┘
+
+┏━━━━━━━━┳━━━━━━━┓
+┃ Reward ┃ Count ┃
+┡━━━━━━━━╇━━━━━━━┩
+│ 1.0    │     1 │
+└────────┴───────┘
+
+Job Info
+Total runtime: 20s
+Results written to 
+/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g
+roups-via-context-settings/attempt-1-ay7gtijv/harbor/oracle-5019313858407d2c/res
+ult.json
+Inspect results by running `harbor view 
+/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g
+roups-via-context-settings/attempt-1-ay7gtijv/harbor`
+Share results by running `harbor upload 
+/Users/sunny/Documents/CodeforgeAI/logs/click/configurable-default-command-for-g
+roups-via-context-settings/attempt-1-ay7gtijv/harbor/oracle-5019313858407d2c`
+

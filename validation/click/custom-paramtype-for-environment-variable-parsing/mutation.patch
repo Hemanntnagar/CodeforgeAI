@@ -1,0 +1,11 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2721,7 +2721,7 @@
+         converted = self.type.convert_envvar(value, self, ctx)
+ 
+         if self.multiple:
+-            if isinstance(converted, tuple):
++            if isinstance(converted, tuple) and converted:
+                 return converted
+             return (converted,)
+ 

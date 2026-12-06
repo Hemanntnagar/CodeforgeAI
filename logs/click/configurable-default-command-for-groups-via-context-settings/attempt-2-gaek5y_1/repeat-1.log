@@ -1,0 +1,149 @@
+patching file src/click/core.py
+EEEEEEEE...EEEEEEEE                                                      [100%]
+==================================== ERRORS ====================================
+____ ERROR at setup of test_default_runs_with_no_args_when_no_args_is_help _____
+file /tests/test_feature.py, line 30
+  def test_default_runs_with_no_args_when_no_args_is_help(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:30
+____________ ERROR at setup of test_default_none_disables_dispatch _____________
+file /tests/test_feature.py, line 47
+  def test_default_none_disables_dispatch(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:47
+_ ERROR at setup of test_unrecognized_operand_dispatches_default_with_same_context _
+file /tests/test_feature.py, line 65
+  def test_unrecognized_operand_dispatches_default_with_same_context(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:65
+_________ ERROR at setup of test_explicit_subcommand_wins_over_default _________
+file /tests/test_feature.py, line 76
+  def test_explicit_subcommand_wins_over_default(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:76
+______ ERROR at setup of test_group_help_flag_skips_default_and_callbacks ______
+file /tests/test_feature.py, line 95
+  def test_group_help_flag_skips_default_and_callbacks(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:95
+____ ERROR at setup of test_context_settings_mapping_unchanged_after_invoke ____
+file /tests/test_feature.py, line 111
+  def test_context_settings_mapping_unchanged_after_invoke(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:111
+___ ERROR at setup of test_missing_configured_default_raises_no_such_command ___
+file /tests/test_feature.py, line 128
+  def test_missing_configured_default_raises_no_such_command(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:128
+_ ERROR at setup of test_invalid_default_subcommand_args_match_explicit_invocation _
+file /tests/test_feature.py, line 142
+  def test_invalid_default_subcommand_args_match_explicit_invocation(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:142
+_______ ERROR at setup of test_default_command_via_click_group_decorator _______
+file /tests/test_feature.py, line 185
+  def test_default_command_via_click_group_decorator(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:185
+______ ERROR at setup of test_group_option_parsed_before_default_dispatch ______
+file /tests/test_feature.py, line 199
+  def test_group_option_parsed_before_default_dispatch(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:199
+______ ERROR at setup of test_double_dash_passes_default_command_options _______
+file /tests/test_feature.py, line 215
+  def test_double_dash_passes_default_command_options(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:215
+_ ERROR at setup of test_unknown_group_option_before_double_dash_is_parse_error _
+file /tests/test_feature.py, line 230
+  def test_unknown_group_option_before_double_dash_is_parse_error(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:230
+____ ERROR at setup of test_child_group_without_default_keeps_baseline_help ____
+file /tests/test_feature.py, line 245
+  def test_child_group_without_default_keeps_baseline_help(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:245
+__ ERROR at setup of test_compat_group_without_default_empty_argv_shows_help ___
+file /tests/test_feature.py, line 276
+  def test_compat_group_without_default_empty_argv_shows_help(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:276
+__ ERROR at setup of test_compat_group_without_default_unknown_command_error ___
+file /tests/test_feature.py, line 292
+  def test_compat_group_without_default_unknown_command_error(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:292
+________ ERROR at setup of test_compat_group_without_default_help_flag _________
+file /tests/test_feature.py, line 304
+  def test_compat_group_without_default_help_flag(runner):
+E       fixture 'runner' not found
+>       available fixtures: capfd, capfdbinary, caplog, capsys, capsysbinary, capteesys, doctest_namespace, monkeypatch, pytestconfig, record_property, record_testsuite_property, record_xml_attribute, recwarn, subtests, tmp_path, tmp_path_factory, tmpdir, tmpdir_factory
+>       use 'pytest --fixtures [testpath]' for help on them.
+
+/tests/test_feature.py:304
+=========================== short test summary info ============================
+ERROR ../tests/test_feature.py::test_default_runs_with_no_args_when_no_args_is_help
+ERROR ../tests/test_feature.py::test_default_none_disables_dispatch
+ERROR ../tests/test_feature.py::test_unrecognized_operand_dispatches_default_with_same_context
+ERROR ../tests/test_feature.py::test_explicit_subcommand_wins_over_default
+ERROR ../tests/test_feature.py::test_group_help_flag_skips_default_and_callbacks
+ERROR ../tests/test_feature.py::test_context_settings_mapping_unchanged_after_invoke
+ERROR ../tests/test_feature.py::test_missing_configured_default_raises_no_such_command
+ERROR ../tests/test_feature.py::test_invalid_default_subcommand_args_match_explicit_invocation
+ERROR ../tests/test_feature.py::test_default_command_via_click_group_decorator
+ERROR ../tests/test_feature.py::test_group_option_parsed_before_default_dispatch
+ERROR ../tests/test_feature.py::test_double_dash_passes_default_command_options
+ERROR ../tests/test_feature.py::test_unknown_group_option_before_double_dash_is_parse_error
+ERROR ../tests/test_feature.py::test_child_group_without_default_keeps_baseline_help
+ERROR ../tests/test_feature.py::test_compat_group_without_default_empty_argv_shows_help
+ERROR ../tests/test_feature.py::test_compat_group_without_default_unknown_command_error
+ERROR ../tests/test_feature.py::test_compat_group_without_default_help_flag
+3 passed, 16 errors in 0.09s

@@ -1,0 +1,61 @@
+patching file src/click/core.py
+patching file src/click/core.py
+..F............F.....                                                    [100%]
+=================================== FAILURES ===================================
+________ test_unrecognized_operand_dispatches_default_with_same_context ________
+
+    def test_unrecognized_operand_dispatches_default_with_same_context():
+        @click.group(context_settings=CONTEXT_SETTINGS)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("path")
+        @click.pass_context
+        def run(ctx, path):
+            click.echo(f"{ctx.parent is not None}:{ctx.info_name}:{path}")
+    
+        @cli.command()
+        def status():
+            pass
+    
+        runner = CliRunner()
+        implicit = runner.invoke(cli, ["report.txt"])
+        explicit = runner.invoke(cli, ["run", "report.txt"])
+    
+>       assert implicit.exit_code == 0, implicit.output
+E       AssertionError: Usage: cli run [OPTIONS] PATH
+E         Try 'cli run --help' for help.
+E         
+E         Error: Missing argument 'PATH'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+/tests/test_feature.py:79: AssertionError
+_______________ test_double_dash_passes_default_command_options ________________
+
+    def test_double_dash_passes_default_command_options():
+        @click.group(context_settings=CONTEXT_SETTINGS)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--force", is_flag=True)
+        def run(force):
+            click.echo(f"force:{force}")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--", "--force"])
+        assert result.exit_code == 0, result.output
+>       assert result.output == "force:True\n"
+E       AssertionError: assert 'force:False\n' == 'force:True\n'
+E         
+E         - force:True
+E         + force:False
+
+/tests/test_feature.py:275: AssertionError
+=========================== short test summary info ============================
+FAILED ../tests/test_feature.py::test_unrecognized_operand_dispatches_default_with_same_context
+FAILED ../tests/test_feature.py::test_double_dash_passes_default_command_options
+2 failed, 19 passed in 0.08s

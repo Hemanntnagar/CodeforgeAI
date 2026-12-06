@@ -223,11 +223,26 @@ def _generate_task(task, analyzer, ai):
                         raise RuntimeError("Docker environment setup failed. Inspect the build or setup logs.")
                     if "baseline" in failed:
                         raise RuntimeError("The pinned upstream regression suite failed. Inspect the baseline log.")
-                    if "noop" in failed:
+                    fixture_issue = any(
+                        "fixture '" in (gate.log_excerpt or "")
+                        or "ERROR at setup of" in (gate.log_excerpt or "")
+                        for name, gate in failed.items()
+                        if name == "oracle" or name.startswith("repeat-")
+                    )
+                    if "noop" in failed or fixture_issue:
                         task.tests = None
+                        detail = failed.get("noop") or next(
+                            (failed[name] for name in sorted(failed)
+                             if name == "oracle" or name.startswith("repeat-")),
+                            None,
+                        )
+                        excerpt = (detail.log_excerpt if detail else "")[-4000:]
                         test_feedback = (
                             f"Baseline verifier returned {failed['noop'].observed}. "
                             "Use executable behavioral checks that reject absence of the feature."
+                            if "noop" in failed else
+                            "Independent tests must not rely on repository fixtures such as "
+                            f"runner. Construct CliRunner() in the test module.\n{excerpt}"
                         )
                     elif any(name != "mutation" for name in failed):
                         solution_feedback = "\n".join(
@@ -273,10 +288,13 @@ def _generate_task(task, analyzer, ai):
                 return task
         except (AIResponseError, ValueError) as exc:
             task.error = str(exc)
-            if task.tests is not None and modified is None:
-                solution_feedback = task.error
-            elif modified is not None and mutation is None:
+            if modified is not None and mutation is None:
                 mutation_feedback = task.error
+            elif task.status == "tests" or task.tests is None:
+                task.tests = None
+                test_feedback = task.error
+            elif modified is None:
+                solution_feedback = task.error
         if attempt < settings.generation.heal_retries:
             emit("heal", f"Retry {attempt + 1} scheduled", repository=task.repository, slug=task.slug)
     raise RuntimeError(task.error or "Validation retry limit reached")

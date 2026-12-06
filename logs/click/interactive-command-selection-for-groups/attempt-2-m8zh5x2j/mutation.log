@@ -1,0 +1,233 @@
+patching file src/click/core.py
+patching file src/click/termui.py
+patching file src/click/core.py
+..F.FFF.......FFF...FF.F                                                 [100%]
+=================================== FAILURES ===================================
+____ test_ambiguous_prefix_lists_matching_commands_and_index_selects_deploy ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffbc4165d0>
+
+    def test_ambiguous_prefix_lists_matching_commands_and_index_selects_deploy(monkeypatch):
+        _enable_tty(monkeypatch)
+        cli = _build_delete_deploy_status_group(interactive_selection=True)
+        runner = CliRunner()
+        result = runner.invoke(cli, ["de"], input="2\n")
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Usage: cli [OPTIONS] COMMAND [ARGS]...
+E         Try 'cli --help' for help.
+E         
+E         Error: No such command 'de'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+/tests/test_feature.py:125: AssertionError
+______ test_ambiguous_prefix_non_tty_raises_no_such_command_like_baseline ______
+
+    def test_ambiguous_prefix_non_tty_raises_no_such_command_like_baseline():
+        interactive = _build_delete_deploy_status_group(interactive_selection=True)
+        baseline = _build_plain_delete_deploy_status_group()
+        runner = CliRunner()
+        interactive_result = runner.invoke(interactive, ["de"])
+        baseline_result = runner.invoke(baseline, ["de"])
+>       assert isinstance(interactive_result.exception, click.NoSuchCommand)
+E       AssertionError: assert False
+E        +  where False = isinstance(SystemExit(2), <class 'click.exceptions.NoSuchCommand'>)
+E        +    where SystemExit(2) = <Result SystemExit(2)>.exception
+E        +    and   <class 'click.exceptions.NoSuchCommand'> = click.NoSuchCommand
+
+/tests/test_feature.py:153: AssertionError
+___________ test_stdin_pipe_ambiguous_prefix_raises_no_such_command ____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffbc416bd0>
+
+    def test_stdin_pipe_ambiguous_prefix_raises_no_such_command(monkeypatch):
+        _enable_stdout_tty_only(monkeypatch)
+        interactive = _build_delete_deploy_status_group(interactive_selection=True)
+        baseline = _build_plain_delete_deploy_status_group()
+        runner = CliRunner()
+        interactive_result = runner.invoke(interactive, ["de"])
+        baseline_result = runner.invoke(baseline, ["de"])
+>       assert isinstance(interactive_result.exception, click.NoSuchCommand)
+E       AssertionError: assert False
+E        +  where False = isinstance(SystemExit(2), <class 'click.exceptions.NoSuchCommand'>)
+E        +    where SystemExit(2) = <Result SystemExit(2)>.exception
+E        +    and   <class 'click.exceptions.NoSuchCommand'> = click.NoSuchCommand
+
+/tests/test_feature.py:167: AssertionError
+___________ test_stdout_pipe_ambiguous_prefix_raises_no_such_command ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffbc447170>
+
+    def test_stdout_pipe_ambiguous_prefix_raises_no_such_command(monkeypatch):
+        _enable_stdin_tty_only(monkeypatch)
+        interactive = _build_delete_deploy_status_group(interactive_selection=True)
+        baseline = _build_plain_delete_deploy_status_group()
+        runner = CliRunner()
+        interactive_result = runner.invoke(interactive, ["de"])
+        baseline_result = runner.invoke(baseline, ["de"])
+>       assert isinstance(interactive_result.exception, click.NoSuchCommand)
+E       AssertionError: assert False
+E        +  where False = isinstance(SystemExit(2), <class 'click.exceptions.NoSuchCommand'>)
+E        +    where SystemExit(2) = <Result SystemExit(2)>.exception
+E        +    and   <class 'click.exceptions.NoSuchCommand'> = click.NoSuchCommand
+
+/tests/test_feature.py:178: AssertionError
+___________ test_eof_during_selection_raises_abort_before_subcommand ___________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffbc2e7b00>
+
+    def test_eof_during_selection_raises_abort_before_subcommand(monkeypatch):
+        _enable_tty(monkeypatch)
+        cli = _build_delete_deploy_status_group(interactive_selection=True)
+        runner = CliRunner()
+        result = runner.invoke(cli, [], input="")
+>       assert isinstance(result.exception, click.Abort)
+E       AssertionError: assert False
+E        +  where False = isinstance(SystemExit(1), <class 'click.exceptions.Abort'>)
+E        +    where SystemExit(1) = <Result SystemExit(1)>.exception
+E        +    and   <class 'click.exceptions.Abort'> = click.Abort
+
+/tests/test_feature.py:292: AssertionError
+________ test_interrupt_during_selection_raises_abort_before_subcommand ________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffbc2e7bf0>
+
+    def test_interrupt_during_selection_raises_abort_before_subcommand(monkeypatch):
+        _enable_tty(monkeypatch)
+        cli = _build_delete_deploy_status_group(interactive_selection=True)
+        runner = CliRunner()
+    
+        def interrupt(_prompt=None):
+            raise KeyboardInterrupt
+    
+        monkeypatch.setattr(click.termui, "visible_prompt_func", interrupt)
+        result = runner.invoke(cli, ["de"])
+>       assert isinstance(result.exception, click.Abort)
+E       AssertionError: assert False
+E        +  where False = isinstance(SystemExit(2), <class 'click.exceptions.Abort'>)
+E        +    where SystemExit(2) = <Result SystemExit(2)>.exception
+E        +    and   <class 'click.exceptions.Abort'> = click.Abort
+
+/tests/test_feature.py:308: AssertionError
+_____________ test_remaining_args_forwarded_after_ambiguous_prefix _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffbc2e4ef0>
+
+    def test_remaining_args_forwarded_after_ambiguous_prefix(monkeypatch):
+        _enable_tty(monkeypatch)
+    
+        @click.group(**_group_kwargs(interactive_selection=True))
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("path")
+        @click.pass_context
+        def delete(ctx, path):
+            click.echo(f"delete:{ctx.parent is not None}:{path}")
+    
+        @cli.command()
+        @click.argument("path")
+        @click.pass_context
+        def deploy(ctx, path):
+            click.echo(f"deploy:{ctx.parent is not None}:{path}")
+    
+        runner = CliRunner()
+        selected = runner.invoke(cli, ["de", "report.txt"], input="2\n")
+        explicit = runner.invoke(cli, ["deploy", "report.txt"])
+>       assert selected.exit_code == 0, selected.output
+E       AssertionError: Usage: cli [OPTIONS] COMMAND [ARGS]...
+E         Try 'cli --help' for help.
+E         
+E         Error: No such command 'de'.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+/tests/test_feature.py:334: AssertionError
+__ test_disabled_interactive_selection_matches_baseline_for_empty_invocation ___
+
+    def test_disabled_interactive_selection_matches_baseline_for_empty_invocation():
+        @click.group()
+        def baseline():
+            pass
+    
+        @baseline.command()
+        def delete():
+            click.echo("DELETE")
+    
+        @click.group(**_group_kwargs(interactive_selection=False))
+        def interactive():
+            pass
+    
+        @interactive.command()
+        def delete():
+            click.echo("DELETE")
+    
+        runner = CliRunner()
+        baseline_result = runner.invoke(baseline, [])
+        interactive_result = runner.invoke(interactive, [])
+        assert baseline_result.exit_code == interactive_result.exit_code == 2
+>       assert baseline_result.output == interactive_result.output
+E       AssertionError: assert 'Usage: basel...:\n  delete\n' == 'Usage: inter...:\n  delete\n'
+E         
+E         - Usage: interactive [OPTIONS] COMMAND [ARGS]...
+E         ?          - -------
+E         + Usage: baseline [OPTIONS] COMMAND [ARGS]...
+E         ?        +++++
+E           
+E           Options:...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+/tests/test_feature.py:407: AssertionError
+________________ test_chain_mode_bypasses_interactive_selection ________________
+
+    def test_chain_mode_bypasses_interactive_selection():
+        @click.group(chain=True, **_group_kwargs(interactive_selection=True))
+        def cli():
+            pass
+    
+        @cli.command()
+        def delete():
+            click.echo("DELETE")
+    
+        @cli.command()
+        def deploy():
+            click.echo("DEPLOY")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["de"])
+>       assert isinstance(result.exception, click.NoSuchCommand)
+E       AssertionError: assert False
+E        +  where False = isinstance(SystemExit(2), <class 'click.exceptions.NoSuchCommand'>)
+E        +    where SystemExit(2) = <Result SystemExit(2)>.exception
+E        +    and   <class 'click.exceptions.NoSuchCommand'> = click.NoSuchCommand
+
+/tests/test_feature.py:425: AssertionError
+_______________ test_bypass_does_not_consume_stdin_for_selection _______________
+
+    def test_bypass_does_not_consume_stdin_for_selection():
+        interactive = _build_delete_deploy_status_group(interactive_selection=True)
+        runner = CliRunner()
+        result = runner.invoke(interactive, ["de"], input="SHOULD_NOT_RUN\n")
+>       assert isinstance(result.exception, click.NoSuchCommand)
+E       AssertionError: assert False
+E        +  where False = isinstance(SystemExit(2), <class 'click.exceptions.NoSuchCommand'>)
+E        +    where SystemExit(2) = <Result SystemExit(2)>.exception
+E        +    and   <class 'click.exceptions.NoSuchCommand'> = click.NoSuchCommand
+
+/tests/test_feature.py:454: AssertionError
+=========================== short test summary info ============================
+FAILED ../tests/test_feature.py::test_ambiguous_prefix_lists_matching_commands_and_index_selects_deploy
+FAILED ../tests/test_feature.py::test_ambiguous_prefix_non_tty_raises_no_such_command_like_baseline
+FAILED ../tests/test_feature.py::test_stdin_pipe_ambiguous_prefix_raises_no_such_command
+FAILED ../tests/test_feature.py::test_stdout_pipe_ambiguous_prefix_raises_no_such_command
+FAILED ../tests/test_feature.py::test_eof_during_selection_raises_abort_before_subcommand
+FAILED ../tests/test_feature.py::test_interrupt_during_selection_raises_abort_before_subcommand
+FAILED ../tests/test_feature.py::test_remaining_args_forwarded_after_ambiguous_prefix
+FAILED ../tests/test_feature.py::test_disabled_interactive_selection_matches_baseline_for_empty_invocation
+FAILED ../tests/test_feature.py::test_chain_mode_bypasses_interactive_selection
+FAILED ../tests/test_feature.py::test_bypass_does_not_consume_stdin_for_selection
+10 failed, 14 passed in 0.12s

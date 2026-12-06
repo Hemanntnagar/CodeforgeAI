@@ -79,3 +79,275 @@
 {"ts": 1796396970.815368, "stage": "analysis", "message": "Analyzing committed source, tests, documentation, and history", "repository": "zod", "commit": "9758cb66f47e82328f80ca59974dad0707f9ed48"}
 {"ts": 1796396972.9111528, "stage": "analysis", "message": "Analyzing committed source, tests, documentation, and history", "repository": "jsoncpp", "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea"}
 {"ts": 1796396998.563148, "stage": "analysis", "message": "Analyzing committed source, tests, documentation, and history", "repository": "click", "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"}
+{"ts": 1796558789.403157, "stage": "analysis", "message": "Analyzing committed source, tests, documentation, and history", "repository": "click", "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"}
+{"ts": 1796558791.794645, "stage": "requirements", "message": "Preparing public requirements", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796558791.92644, "stage": "tests", "message": "Generating independent feature tests", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796558920.524786, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559090.45489, "stage": "validation", "message": "Running isolated validation gates", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559099.209252, "stage": "gate", "message": "build: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559099.406624, "stage": "gate", "message": "baseline-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559099.5382679, "stage": "gate", "message": "baseline-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559104.8252742, "stage": "gate", "message": "baseline: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559105.09322, "stage": "gate", "message": "noop-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559105.1321652, "stage": "gate", "message": "noop-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559105.5193942, "stage": "gate", "message": "noop: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559105.699736, "stage": "gate", "message": "oracle-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559105.77003, "stage": "gate", "message": "oracle-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559106.81156, "stage": "gate", "message": "oracle: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559106.983026, "stage": "gate", "message": "regression-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559107.025033, "stage": "gate", "message": "regression-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559114.4548109, "stage": "gate", "message": "regression: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559114.9150999, "stage": "gate", "message": "mutation-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559115.050189, "stage": "gate", "message": "mutation-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559117.128124, "stage": "gate", "message": "mutation: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559117.365942, "stage": "gate", "message": "repeat-1-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559117.499417, "stage": "gate", "message": "repeat-1-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559118.063327, "stage": "gate", "message": "repeat-1: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559118.184073, "stage": "gate", "message": "repeat-2-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559118.25908, "stage": "gate", "message": "repeat-2-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559118.96896, "stage": "gate", "message": "repeat-2: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559119.126803, "stage": "heal", "message": "Retry 1 scheduled", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559119.145354, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559148.593004, "stage": "validation", "message": "Running isolated validation gates", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559154.559985, "stage": "gate", "message": "build: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559154.757607, "stage": "gate", "message": "baseline-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559154.794323, "stage": "gate", "message": "baseline-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559160.602297, "stage": "gate", "message": "baseline: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559160.754147, "stage": "gate", "message": "noop-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559160.79279, "stage": "gate", "message": "noop-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559161.36674, "stage": "gate", "message": "noop: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559161.479059, "stage": "gate", "message": "oracle-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559161.518663, "stage": "gate", "message": "oracle-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559161.912246, "stage": "gate", "message": "oracle: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559162.035014, "stage": "gate", "message": "regression-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559162.071747, "stage": "gate", "message": "regression-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559167.129529, "stage": "gate", "message": "regression: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559167.421421, "stage": "gate", "message": "mutation-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559167.464842, "stage": "gate", "message": "mutation-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559167.905236, "stage": "gate", "message": "mutation: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559168.0436502, "stage": "gate", "message": "repeat-1-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559168.08054, "stage": "gate", "message": "repeat-1-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559168.640363, "stage": "gate", "message": "repeat-1: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559168.810575, "stage": "gate", "message": "repeat-2-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559168.885959, "stage": "gate", "message": "repeat-2-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559169.333929, "stage": "gate", "message": "repeat-2: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559169.4189, "stage": "heal", "message": "Retry 2 scheduled", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559169.425854, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559221.6092649, "stage": "validation", "message": "Running isolated validation gates", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559224.046415, "stage": "gate", "message": "build: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559224.172003, "stage": "gate", "message": "baseline-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559224.212659, "stage": "gate", "message": "baseline-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559228.595955, "stage": "gate", "message": "baseline: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559228.7480278, "stage": "gate", "message": "noop-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559228.819704, "stage": "gate", "message": "noop-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559229.264549, "stage": "gate", "message": "noop: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559229.378869, "stage": "gate", "message": "oracle-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559229.414392, "stage": "gate", "message": "oracle-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559229.8026822, "stage": "gate", "message": "oracle: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559229.911541, "stage": "gate", "message": "regression-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559229.984771, "stage": "gate", "message": "regression-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559234.000258, "stage": "gate", "message": "regression: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559234.131833, "stage": "gate", "message": "mutation-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559234.169903, "stage": "gate", "message": "mutation-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559234.5590641, "stage": "gate", "message": "mutation: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559234.677454, "stage": "gate", "message": "repeat-1-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559234.712812, "stage": "gate", "message": "repeat-1-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559235.0519948, "stage": "gate", "message": "repeat-1: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559235.1579971, "stage": "gate", "message": "repeat-2-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559235.1968262, "stage": "gate", "message": "repeat-2-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559235.534671, "stage": "gate", "message": "repeat-2: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559235.566695, "stage": "heal", "message": "Retry 3 scheduled", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559235.569512, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559250.1592162, "stage": "validation", "message": "Running isolated validation gates", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559252.299318, "stage": "gate", "message": "build: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559252.369233, "stage": "gate", "message": "baseline-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559252.4096231, "stage": "gate", "message": "baseline-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559256.565505, "stage": "gate", "message": "baseline: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559256.698364, "stage": "gate", "message": "noop-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559256.733654, "stage": "gate", "message": "noop-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559257.126018, "stage": "gate", "message": "noop: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559257.226443, "stage": "gate", "message": "oracle-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559257.2683678, "stage": "gate", "message": "oracle-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559257.644545, "stage": "gate", "message": "oracle: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559257.753271, "stage": "gate", "message": "regression-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559257.7915132, "stage": "gate", "message": "regression-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559261.981098, "stage": "gate", "message": "regression: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559262.133717, "stage": "gate", "message": "mutation-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559262.170431, "stage": "gate", "message": "mutation-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559262.5633438, "stage": "gate", "message": "mutation: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559262.6662521, "stage": "gate", "message": "repeat-1-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559262.70222, "stage": "gate", "message": "repeat-1-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559263.092279, "stage": "gate", "message": "repeat-1: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559263.21809, "stage": "gate", "message": "repeat-2-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559263.25824, "stage": "gate", "message": "repeat-2-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559263.64632, "stage": "gate", "message": "repeat-2: failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559263.69007, "stage": "failed", "message": "Docker validation failed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559263.699718, "stage": "requirements", "message": "Preparing public requirements", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559263.786284, "stage": "tests", "message": "Generating independent feature tests", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559372.94557, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559425.342782, "stage": "analysis", "message": "Analyzing committed source, tests, documentation, and history", "repository": "click", "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44"}
+{"ts": 1796559427.611669, "stage": "requirements", "message": "Preparing public requirements", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559427.748707, "stage": "tests", "message": "Generating independent feature tests", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559552.7896461, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559552.8231308, "stage": "validation", "message": "Running isolated validation gates", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559556.297445, "stage": "gate", "message": "build: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559556.4776828, "stage": "gate", "message": "baseline-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559556.5483541, "stage": "gate", "message": "baseline-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559562.0629408, "stage": "gate", "message": "baseline: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559562.18997, "stage": "gate", "message": "noop-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559562.22614, "stage": "gate", "message": "noop-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559562.6712692, "stage": "gate", "message": "noop: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559562.795359, "stage": "gate", "message": "oracle-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559562.832021, "stage": "gate", "message": "oracle-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559563.211914, "stage": "gate", "message": "oracle: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559563.3324401, "stage": "gate", "message": "regression-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559563.371142, "stage": "gate", "message": "regression-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559567.324388, "stage": "gate", "message": "regression: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559567.433897, "stage": "gate", "message": "mutation-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559567.469536, "stage": "gate", "message": "mutation-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559567.8682728, "stage": "gate", "message": "mutation: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559567.990823, "stage": "gate", "message": "repeat-1-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559568.0272052, "stage": "gate", "message": "repeat-1-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559568.357365, "stage": "gate", "message": "repeat-1: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559568.455521, "stage": "gate", "message": "repeat-2-setup-create: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559568.494119, "stage": "gate", "message": "repeat-2-setup-cp: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559568.886903, "stage": "gate", "message": "repeat-2: passed", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559568.9321249, "stage": "harbor", "message": "Running Harbor lint and reference/no-op trials", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559621.9422562, "stage": "validated", "message": "Docker gates and Harbor rewards verified", "repository": "click", "slug": "configurable-default-command-for-groups-via-context-settings"}
+{"ts": 1796559621.947916, "stage": "requirements", "message": "Preparing public requirements", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559621.9834182, "stage": "tests", "message": "Generating independent feature tests", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559735.2380521, "stage": "heal", "message": "Retry 1 scheduled", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559735.2465641, "stage": "tests", "message": "Generating independent feature tests", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559790.2014332, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559966.116205, "stage": "validation", "message": "Running isolated validation gates", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559972.072454, "stage": "gate", "message": "build: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559972.260044, "stage": "gate", "message": "baseline-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559972.299554, "stage": "gate", "message": "baseline-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559976.325405, "stage": "gate", "message": "baseline: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559976.4326022, "stage": "gate", "message": "noop-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559976.4729578, "stage": "gate", "message": "noop-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559976.917383, "stage": "gate", "message": "noop: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559977.022996, "stage": "gate", "message": "oracle-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559977.092264, "stage": "gate", "message": "oracle-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559977.541837, "stage": "gate", "message": "oracle: failed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559977.696258, "stage": "gate", "message": "regression-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559977.736762, "stage": "gate", "message": "regression-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559981.863272, "stage": "gate", "message": "regression: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559981.9873989, "stage": "gate", "message": "mutation-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559982.0252259, "stage": "gate", "message": "mutation-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559982.469561, "stage": "gate", "message": "mutation: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559982.600308, "stage": "gate", "message": "repeat-1-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559982.639654, "stage": "gate", "message": "repeat-1-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559983.081493, "stage": "gate", "message": "repeat-1: failed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559983.242919, "stage": "gate", "message": "repeat-2-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559983.281216, "stage": "gate", "message": "repeat-2-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559983.725, "stage": "gate", "message": "repeat-2: failed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559983.77263, "stage": "heal", "message": "Retry 2 scheduled", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796559983.7765691, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560236.248, "stage": "validation", "message": "Running isolated validation gates", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560238.724949, "stage": "gate", "message": "build: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560238.8524601, "stage": "gate", "message": "baseline-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560238.890441, "stage": "gate", "message": "baseline-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560243.856617, "stage": "gate", "message": "baseline: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560244.046106, "stage": "gate", "message": "noop-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560244.081186, "stage": "gate", "message": "noop-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560244.646278, "stage": "gate", "message": "noop: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560244.759583, "stage": "gate", "message": "oracle-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560244.8346088, "stage": "gate", "message": "oracle-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560245.380718, "stage": "gate", "message": "oracle: failed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560245.487207, "stage": "gate", "message": "regression-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560245.5272908, "stage": "gate", "message": "regression-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560249.5904052, "stage": "gate", "message": "regression: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560249.7355762, "stage": "gate", "message": "mutation-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560249.8114078, "stage": "gate", "message": "mutation-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560250.308823, "stage": "gate", "message": "mutation: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560250.41414, "stage": "gate", "message": "repeat-1-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560250.452115, "stage": "gate", "message": "repeat-1-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560251.0283961, "stage": "gate", "message": "repeat-1: failed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560251.149656, "stage": "gate", "message": "repeat-2-setup-create: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560251.192099, "stage": "gate", "message": "repeat-2-setup-cp: passed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560251.6388988, "stage": "gate", "message": "repeat-2: failed", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560251.674197, "stage": "heal", "message": "Retry 3 scheduled", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560251.677242, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560409.662487, "stage": "failed", "message": "Edit anchor must match exactly once in src/click/core.py", "repository": "click", "slug": "interactive-command-selection-for-groups"}
+{"ts": 1796560409.668097, "stage": "requirements", "message": "Preparing public requirements", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560409.747228, "stage": "tests", "message": "Generating independent feature tests", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560486.9926, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560567.8428748, "stage": "validation", "message": "Running isolated validation gates", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560573.634511, "stage": "gate", "message": "build: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560573.776008, "stage": "gate", "message": "baseline-setup-create: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560573.817653, "stage": "gate", "message": "baseline-setup-cp: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560577.8041222, "stage": "gate", "message": "baseline: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560577.933694, "stage": "gate", "message": "noop-setup-create: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560577.9774349, "stage": "gate", "message": "noop-setup-cp: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560578.384531, "stage": "gate", "message": "noop: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560578.494923, "stage": "gate", "message": "oracle-setup-create: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560578.540461, "stage": "gate", "message": "oracle-setup-cp: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560578.897954, "stage": "gate", "message": "oracle: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560579.032465, "stage": "gate", "message": "regression-setup-create: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560579.071717, "stage": "gate", "message": "regression-setup-cp: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560582.90121, "stage": "gate", "message": "regression: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560583.0324259, "stage": "gate", "message": "mutation-setup-create: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560583.070852, "stage": "gate", "message": "mutation-setup-cp: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560583.5436852, "stage": "gate", "message": "mutation: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560583.647796, "stage": "gate", "message": "repeat-1-setup-create: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560583.690429, "stage": "gate", "message": "repeat-1-setup-cp: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560584.051637, "stage": "gate", "message": "repeat-1: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560584.1698968, "stage": "gate", "message": "repeat-2-setup-create: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560584.2113779, "stage": "gate", "message": "repeat-2-setup-cp: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560584.570142, "stage": "gate", "message": "repeat-2: passed", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560584.611543, "stage": "harbor", "message": "Running Harbor lint and reference/no-op trials", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560634.4914439, "stage": "validated", "message": "Docker gates and Harbor rewards verified", "repository": "click", "slug": "custom-paramtype-for-environment-variable-parsing"}
+{"ts": 1796560634.4950871, "stage": "requirements", "message": "Preparing public requirements", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560634.537398, "stage": "tests", "message": "Generating independent feature tests", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560711.858133, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560823.756487, "stage": "validation", "message": "Running isolated validation gates", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560825.8945768, "stage": "gate", "message": "build: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560826.0276759, "stage": "gate", "message": "baseline-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560826.066278, "stage": "gate", "message": "baseline-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560829.988518, "stage": "gate", "message": "baseline: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560830.129973, "stage": "gate", "message": "noop-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560830.1702871, "stage": "gate", "message": "noop-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560830.6822112, "stage": "gate", "message": "noop: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560830.755279, "stage": "gate", "message": "oracle-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560830.7923148, "stage": "gate", "message": "oracle-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560831.376381, "stage": "gate", "message": "oracle: failed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560831.501842, "stage": "gate", "message": "regression-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560831.545847, "stage": "gate", "message": "regression-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560835.458946, "stage": "gate", "message": "regression: failed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560835.6454332, "stage": "gate", "message": "mutation-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560835.723691, "stage": "gate", "message": "mutation-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560836.32009, "stage": "gate", "message": "mutation: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560836.4509592, "stage": "gate", "message": "repeat-1-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560836.495116, "stage": "gate", "message": "repeat-1-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560837.0304341, "stage": "gate", "message": "repeat-1: failed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560837.142957, "stage": "gate", "message": "repeat-2-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560837.184899, "stage": "gate", "message": "repeat-2-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560837.761718, "stage": "gate", "message": "repeat-2: failed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560837.799964, "stage": "heal", "message": "Retry 1 scheduled", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796560837.803283, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561081.261206, "stage": "validation", "message": "Running isolated validation gates", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561083.478045, "stage": "gate", "message": "build: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561083.562442, "stage": "gate", "message": "baseline-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561083.6065469, "stage": "gate", "message": "baseline-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561087.639501, "stage": "gate", "message": "baseline: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561087.786166, "stage": "gate", "message": "noop-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561087.860495, "stage": "gate", "message": "noop-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561088.375005, "stage": "gate", "message": "noop: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561088.4845262, "stage": "gate", "message": "oracle-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561088.5204911, "stage": "gate", "message": "oracle-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561089.245575, "stage": "gate", "message": "oracle: failed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561089.349739, "stage": "gate", "message": "regression-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561089.387414, "stage": "gate", "message": "regression-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561093.523277, "stage": "gate", "message": "regression: failed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561093.658298, "stage": "gate", "message": "mutation-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561093.702673, "stage": "gate", "message": "mutation-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561094.272579, "stage": "gate", "message": "mutation: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561094.396373, "stage": "gate", "message": "repeat-1-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561094.476778, "stage": "gate", "message": "repeat-1-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561095.052413, "stage": "gate", "message": "repeat-1: failed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561095.171273, "stage": "gate", "message": "repeat-2-setup-create: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561095.208558, "stage": "gate", "message": "repeat-2-setup-cp: passed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561095.768571, "stage": "gate", "message": "repeat-2: failed", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561095.820572, "stage": "heal", "message": "Retry 2 scheduled", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}
+{"ts": 1796561095.82407, "stage": "reference", "message": "Generating constrained source edits", "repository": "click", "slug": "asynchronous-command-support-for-click-commands-and-groups"}

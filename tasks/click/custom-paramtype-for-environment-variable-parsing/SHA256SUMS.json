@@ -1,0 +1,11 @@
+{
+  "SOURCE.md": "832c57b6a4e516c456e372a13341f043d500a1f05a5760e503736d488d11ef28",
+  "environment/Dockerfile": "26c35ee5faae89483ea2008a2ef54deee59ff1df4a802b4a8331d3a62ff76e4b",
+  "environment/repo.tar": "374d8c16ec229b2afd228c3afa626c8ea5cbef377c384176fa2f61ae9ff8827f",
+  "instruction.md": "b0bf3bc01422f6ae4dea69e9bd413c48dcd82eac9294c9681b57d9e142a94136",
+  "solution/feature.patch": "4307286fc4851605c01bfd586d11158909efb090b59988412d36cbf6234dbbfc",
+  "solution/solve.sh": "c93d948a343e141efb4de957dc7609e26984a7e53e25f2481dd66424d5d55589",
+  "task.toml": "334be5abc3d64630f86c4ca12c75745f7f2323632676cf47c78f745209345841",
+  "tests/test.sh": "7e3ef3aa869392330851cd863094473d124b692377ed8ff25f82bb23088279b3",
+  "tests/test_feature.py": "7e2968bddefa10c7f1c6081fc952ba16abcf293678a3eb62f14c3ae9a1bfe84e"
+}

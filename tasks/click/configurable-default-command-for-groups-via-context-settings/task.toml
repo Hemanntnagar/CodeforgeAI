@@ -1,0 +1,29 @@
+schema_version = "1.4"
+artifacts = ["/app/src/click/core.py"]
+
+[task]
+name = "codeforge/click-configurable-default-command-for-groups-via-context-settings"
+description = "A group with a primary action cannot declare that action as the default through context settings."
+keywords = ["click", "easy", "codeforge"]
+
+[metadata]
+difficulty = "easy"
+category = "feature-development"
+repository = "click"
+commit = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+harbor_version = "0.25.0"
+author_name = "CodeForgeAI"
+
+[verifier]
+timeout_sec = 600
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 900
+user = "codeforge"
+
+[environment]
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 2048
+network_mode = "no-network"

@@ -111,6 +111,25 @@ def test_generated_tests_schema():
     assert "assert" in tests.source
 
 
+def test_generated_tests_reject_external_runner_fixture():
+    from codeforge.generators.artifacts import validate_generated_tests
+
+    validate_generated_tests(
+        "from click.testing import CliRunner\n\ndef test_ok():\n"
+        "    assert CliRunner().invoke\n",
+        language="python",
+    )
+    try:
+        validate_generated_tests(
+            "def test_bad(runner):\n    assert runner\n",
+            language="python",
+        )
+    except ValueError as exc:
+        assert "runner" in str(exc)
+    else:
+        raise AssertionError("expected fixture rejection")
+
+
 def test_validated_status_requires_all_core_gates(tmp_path):
     from codeforge.packaging.harbor import task_fingerprint
     from codeforge.pipeline import _validated

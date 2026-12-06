@@ -13,7 +13,11 @@ class PythonAdapter(BaseAdapter):
     image = "python:3.12-slim"
     markers = frozenset({"pyproject.toml", "setup.py", "setup.cfg"})
     extensions = frozenset({"py", "pyi"})
-    test_authoring = "Use pytest."
+    test_authoring = (
+        "Use a standalone pytest module with no repository conftest fixtures. "
+        "For Click, import CliRunner from click.testing and construct it inside each "
+        "test (runner = CliRunner()). Do not take a bare runner fixture parameter."
+    )
 
     def native_test_command(self, config):
         return config.get("test_command", f"python -m pytest -q {quote(config.get('test_dir', '.'))}")

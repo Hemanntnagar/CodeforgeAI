@@ -1,0 +1,382 @@
+{
+  "repository": "click",
+  "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "slug": "custom-paramtype-for-environment-variable-parsing",
+  "difficulty": "medium",
+  "feature": {
+    "title": "Custom ParamType for Environment Variable Parsing",
+    "description": "Allow `click.ParamType` subclasses to define a dedicated method for parsing values originating from environment variables, distinct from command-line argument parsing.",
+    "difficulty": "medium",
+    "category": "Parameter Types",
+    "motivation": "The string representation and parsing rules for a value might differ significantly depending on whether it comes from a command-line argument or an environment variable. For instance, a list of paths might be space-separated on the command line but colon-separated in an environment variable (`os.pathsep`). This feature provides a clean way for custom types to handle these distinctions, improving robustness and flexibility.",
+    "target_files": [
+      "src/click/types.py",
+      "src/click/core.py",
+      "src/click/parser.py"
+    ],
+    "acceptance_criteria": [
+      "A new method, `convert_envvar(self, value: str, param: Parameter | None, ctx: Context | None) -> _ValueT_co`, is added to the `click.ParamType` base class.",
+      "The default implementation of `convert_envvar` calls the existing `convert` method.",
+      "When a parameter's value is sourced from an environment variable, the `convert_envvar` method of its `ParamType` is called.",
+      "When a parameter's value is sourced from the command line, the `convert` method is called as usual.",
+      "A custom `ParamType` subclass can override `convert_envvar` to implement specific environment variable parsing logic (e.g., using `os.pathsep` for splitting a list of paths).",
+      "A test case demonstrates a custom type with differing `convert` and `convert_envvar` logic, verifying that the correct method is invoked based on the source of the input."
+    ],
+    "edge_cases": [
+      "The `envvar_list_splitter` is also defined for the type (the `convert_envvar` method should receive the raw environment variable string, and the type is responsible for splitting if needed).",
+      "The environment variable is empty or unset (should be handled by the type, potentially returning `None` or raising `BadParameter`).",
+      "Type conversion failures within `convert_envvar` (should raise `BadParameter` with appropriate message).",
+      "Interaction with `default` values when an environment variable is present but invalid."
+    ]
+  },
+  "requirements": {
+    "task_id": "click-custom-paramtype-for-environment-variable-parsing-08b803cf",
+    "title": "Custom ParamType for Environment Variable Parsing",
+    "repository": "click",
+    "baseline_commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+    "difficulty": "medium",
+    "feature_category": "Parameter Types",
+    "problem_statement": "A custom type cannot distinguish raw environment text from values supplied through other input sources during conversion.",
+    "background": "Click supports environment-backed parameters and lets types customize their conversion.",
+    "expected_behavior": [
+      "For a non-flag, non-count parameter whose winning input is a nonempty environment variable, an overriding hook receives the full string before splitting. Its return value goes to the parameter callback.",
+      "Existing types without a custom environment converter retain baseline splitting, arity, and flag behavior, including envvar_list_splitter."
+    ],
+    "public_api": [
+      "`click.ParamType.convert_envvar(self, value, param, ctx)` takes a str, a `click.Parameter` or None, and a `click.Context` or None, and returns the converted value."
+    ],
+    "functional_requirements": [
+      "A direct call to the base hook returns the same value as convert with the same input, parameter, and context.",
+      "An overriding hook for a repeated or fixed-arity parameter returns its complete tuple in the same shape as baseline conversion. Its returned elements are not converted again.",
+      "A chosen environment value remains identified as ENVIRONMENT by `click.Context.get_parameter_source`."
+    ],
+    "non_functional_requirements": [
+      "For one parameter resolution with a custom hook and a chosen environment value, the hook is invoked once regardless of tuple length."
+    ],
+    "acceptance_criteria": [
+      "With environment text 'a:b', a custom repeated-option hook receives 'a:b' and can return ('a', 'b') directly to the callback even when the type's existing splitter is whitespace.",
+      "Given both a CLI value 'argv' and a nonempty environment value, the CLI converter receives 'argv' and the environment hook is never called.",
+      "Given empty or absent environment text and a configured default, the command receives the converted default without an environment-hook call.",
+      "A custom hook raising `click.BadParameter` for a nonempty selected environment value produces a parameter error even when a default exists."
+    ],
+    "edge_cases": [
+      "Both explicit envvar names and auto_envvar_prefix supply raw text to the hook when resolved as the winning source.",
+      "A successful custom conversion may return an empty tuple for a repeated option and the source remains ENVIRONMENT."
+    ],
+    "error_handling": [
+      "Propagate `click.BadParameter` from the hook through normal Click parameter error reporting. Under standalone invocation it exits with status 2.",
+      "For a parameter with fixed nargs greater than 1, each returned tuple of values must contain exactly nargs elements. An arity mismatch raises `click.BadParameter`."
+    ],
+    "backward_compatibility": "Types that override only convert receive the same input values as on the baseline, for environment and other sources.",
+    "implementation_constraints": [
+      "The feature changes environment conversion only. CLI input, prompts, default-map values, and regular defaults continue through their baseline conversion paths."
+    ],
+    "out_of_scope": [
+      "Changing flag activation rules or adding built-in types. Custom environment conversion for flag and count options is outside this task."
+    ],
+    "files_in_scope": [
+      "src/click/types.py",
+      "src/click/core.py",
+      "src/click/parser.py"
+    ]
+  },
+  "tests": {
+    "language": "python",
+    "filename": "test_feature.py",
+    "source": "import os\n\nimport click\nfrom click.testing import CliRunner\n\n\nclass _ColonRepeatedType(click.ParamType):\n    name = \"colon_repeated\"\n\n    def __init__(self) -> None:\n        self.env_values: list[str] = []\n        self.convert_values: list[object] = []\n\n    def convert(self, value, param, ctx):\n        self.convert_values.append(value)\n        return str(value)\n\n    def convert_envvar(self, value, param, ctx):\n        self.env_values.append(value)\n        return tuple(value.split(\":\"))\n\n\ndef test_param_type_convert_envvar_public_api_matches_convert():\n    convert_envvar = getattr(click.ParamType, \"convert_envvar\", None)\n    assert callable(convert_envvar), \"click.ParamType.convert_envvar must be callable\"\n\n    string_type = click.STRING\n    sample = \"plain-text\"\n    assert string_type.convert_envvar(sample, None, None) == string_type.convert(\n        sample, None, None\n    )\n\n\ndef test_repeated_option_env_receives_unsplit_string_and_returns_tuple():\n    option_type = _ColonRepeatedType()\n\n    @click.command()\n    @click.option(\"--parts\", multiple=True, type=option_type, envvar=\"PARTS\")\n    def cli(parts):\n        click.echo(\"|\".join(parts))\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], env={\"PARTS\": \"a:b\"})\n    assert result.exit_code == 0, result.output\n    assert option_type.env_values == [\"a:b\"]\n    assert option_type.convert_values == []\n    assert result.output == \"a|b\\n\"\n\n\ndef test_cli_beats_env_and_skips_envvar_hook():\n    option_type = _ColonRepeatedType()\n\n    @click.command()\n    @click.option(\"--parts\", multiple=True, type=option_type, envvar=\"PARTS\")\n    def cli(parts):\n        click.echo(\"|\".join(parts))\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"--parts\", \"argv\"], env={\"PARTS\": \"a:b\"})\n    assert result.exit_code == 0, result.output\n    assert option_type.env_values == []\n    assert option_type.convert_values == [\"argv\"]\n    assert result.output == \"argv\\n\"\n\n\ndef test_empty_env_uses_converted_default_without_envvar_hook():\n    env_calls: list[str] = []\n    convert_calls: list[object] = []\n\n    class TaggedType(click.ParamType[str]):\n        name = \"tagged\"\n\n        def convert(self, value, param, ctx):\n            convert_calls.append(value)\n            return f\"c:{value}\"\n\n        def convert_envvar(self, value, param, ctx):\n            env_calls.append(value)\n            return f\"e:{value}\"\n\n    @click.command()\n    @click.option(\"--name\", type=TaggedType(), default=\"fallback\", envvar=\"NAME\")\n    def cli(name):\n        click.echo(name)\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], env={\"NAME\": \"\"})\n    assert result.exit_code == 0, result.output\n    assert env_calls == []\n    assert convert_calls == [\"fallback\"]\n    assert result.output == \"c:fallback\\n\"\n\n\ndef test_envvar_hook_bad_parameter_wins_over_default():\n    class RejectEnv(click.ParamType[str]):\n        name = \"reject_env\"\n\n        def convert(self, value, param, ctx):\n            return value\n\n        def convert_envvar(self, value, param, ctx):\n            raise click.BadParameter(\"invalid environment value\")\n\n    @click.command()\n    @click.option(\"--item\", type=RejectEnv(), default=\"safe\", envvar=\"ITEM\")\n    def cli(item):\n        click.echo(item)\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], env={\"ITEM\": \"present\"})\n    assert result.exit_code == 2\n    assert \"invalid environment value\" in result.output\n\n\ndef test_env_source_reported_for_custom_envvar_conversion():\n    class ColonNargsType(click.ParamType):\n        name = \"colon_nargs\"\n\n        def convert(self, value, param, ctx):\n            return value\n\n        def convert_envvar(self, value, param, ctx):\n            return tuple(value.split(\":\"))\n\n    @click.command()\n    @click.option(\"--pair\", nargs=2, type=ColonNargsType(), envvar=\"PAIR\")\n    @click.pass_context\n    def cli(ctx, pair):\n        source = ctx.get_parameter_source(\"pair\")\n        click.echo(f\"{pair[0]},{pair[1]}:{source.name}\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], env={\"PAIR\": \"x:y\"})\n    assert result.exit_code == 0, result.output\n    assert result.output == f\"x,y:{click.ParameterSource.ENVIRONMENT.name}\\n\"\n\n\ndef test_explicit_envvar_passes_raw_string_to_hook():\n    seen: list[str] = []\n\n    class RawType(click.ParamType[str]):\n        name = \"raw\"\n\n        def convert(self, value, param, ctx):\n            return value\n\n        def convert_envvar(self, value, param, ctx):\n            seen.append(value)\n            return (value,)\n\n    @click.command()\n    @click.option(\"--arg\", multiple=True, type=RawType(), envvar=\"MY_ARG\")\n    def cli(arg):\n        click.echo(arg[0] if arg else \"\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], env={\"MY_ARG\": \"only-one\"})\n    assert result.exit_code == 0, result.output\n    assert seen == [\"only-one\"]\n\n\ndef test_auto_envvar_prefix_passes_raw_string_to_hook():\n    seen: list[str] = []\n\n    class RawType(click.ParamType[str]):\n        name = \"raw\"\n\n        def convert(self, value, param, ctx):\n            return value\n\n        def convert_envvar(self, value, param, ctx):\n            seen.append(value)\n            return tuple(value.split(\":\"))\n\n    @click.command()\n    @click.option(\"--foo-bar\", multiple=True, type=RawType())\n    def cli(foo_bar):\n        click.echo(\"|\".join(foo_bar))\n\n    runner = CliRunner()\n    result = runner.invoke(\n        cli, [], auto_envvar_prefix=\"TEST\", env={\"TEST_FOO_BAR\": \"a:b\"}\n    )\n    assert result.exit_code == 0, result.output\n    assert seen == [\"a:b\"]\n    assert result.output == \"a|b\\n\"\n\n\ndef test_custom_envvar_returns_empty_tuple_for_repeated_option():\n    class EmptyEnv(click.ParamType):\n        name = \"empty_env\"\n\n        def convert(self, value, param, ctx):\n            return value\n\n        def convert_envvar(self, value, param, ctx):\n            return ()\n\n    @click.command()\n    @click.option(\"--items\", multiple=True, type=EmptyEnv(), envvar=\"ITEMS\")\n    @click.pass_context\n    def cli(ctx, items):\n        source = ctx.get_parameter_source(\"items\")\n        click.echo(f\"{len(items)}:{source.name}\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], env={\"ITEMS\": \"ignored\"})\n    assert result.exit_code == 0, result.output\n    assert result.output == f\"0:{click.ParameterSource.ENVIRONMENT.name}\\n\"\n\n\ndef test_envvar_hook_called_once_for_multi_value_result():\n    calls: list[str] = []\n\n    class SplitOnce(click.ParamType):\n        name = \"split_once\"\n\n        def convert(self, value, param, ctx):\n            return value\n\n        def convert_envvar(self, value, param, ctx):\n            calls.append(value)\n            return tuple(value.split(\":\"))\n\n    @click.command()\n    @click.option(\"--chunks\", multiple=True, type=SplitOnce(), envvar=\"CHUNKS\")\n    def cli(chunks):\n        click.echo(\"|\".join(chunks))\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], env={\"CHUNKS\": \"a:b:c\"})\n    assert result.exit_code == 0, result.output\n    assert calls == [\"a:b:c\"]\n    assert result.output == \"a|b|c\\n\"\n\n\ndef test_envvar_hook_tuple_elements_not_reconverted():\n    class PassthroughTuple(click.ParamType):\n        name = \"passthrough\"\n\n        def convert(self, value, param, ctx):\n            return f\"wrapped-{value}\"\n\n        def convert_envvar(self, value, param, ctx):\n            return (\"inner-a\", \"inner-b\")\n\n    @click.command()\n    @click.option(\"--pair\", multiple=True, type=PassthroughTuple(), envvar=\"PAIR\")\n    def cli(pair):\n        click.echo(\"|\".join(pair))\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], env={\"PAIR\": \"a:b\"})\n    assert result.exit_code == 0, result.output\n    assert result.output == \"inner-a|inner-b\\n\"\n\n\ndef test_fixed_nargs_envvar_hook_returns_exact_arity():\n    class ColonPair(click.ParamType):\n        name = \"colon_pair\"\n\n        def convert(self, value, param, ctx):\n            return value\n\n        def convert_envvar(self, value, param, ctx):\n            return tuple(value.split(\":\"))\n\n    @click.command()\n    @click.option(\"--pair\", nargs=2, type=ColonPair(), envvar=\"PAIR\")\n    def cli(pair):\n        click.echo(f\"{pair[0]}|{pair[1]}\")\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], env={\"PAIR\": \"left:right\"})\n    assert result.exit_code == 0, result.output\n    assert result.output == \"left|right\\n\"\n\n\ndef test_fixed_nargs_envvar_hook_arity_mismatch_raises():\n    class BadArity(click.ParamType):\n        name = \"bad_arity\"\n\n        def convert(self, value, param, ctx):\n            return value\n\n        def convert_envvar(self, value, param, ctx):\n            return (\"only-one\",)\n\n    @click.command()\n    @click.option(\"--pair\", nargs=2, type=BadArity(), envvar=\"PAIR\")\n    def cli(pair):\n        click.echo(pair)\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], env={\"PAIR\": \"x:y\"})\n    assert result.exit_code == 2\n\n\ndef test_convert_only_type_env_multiple_whitespace_split_unchanged():\n    received: list[object] = []\n\n    class RecordType(click.ParamType[str]):\n        name = \"record\"\n\n        def convert(self, value, param, ctx):\n            received.append(value)\n            return value\n\n    @click.command()\n    @click.option(\"--items\", multiple=True, type=RecordType(), envvar=\"ITEMS\")\n    def cli(items):\n        click.echo(\"|\".join(items))\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], env={\"ITEMS\": \"foo bar baz\"})\n    assert result.exit_code == 0, result.output\n    assert received == [\"foo\", \"bar\", \"baz\"]\n    assert result.output == \"foo|bar|baz\\n\"\n\n\ndef test_builtin_path_type_keeps_pathsep_envvar_splitting():\n    @click.command()\n    @click.option(\"--paths\", multiple=True, type=click.Path())\n    def cli(paths):\n        click.echo(\"|\".join(paths))\n\n    runner = CliRunner()\n    result = runner.invoke(\n        cli,\n        [],\n        auto_envvar_prefix=\"TEST\",\n        env={\"TEST_PATHS\": f\"one{os.path.pathsep}two\"},\n    )\n    assert result.exit_code == 0, result.output\n    assert result.output == \"one|two\\n\"\n\n\ndef test_cli_multiple_passes_each_argv_value_through_convert():\n    received: list[object] = []\n\n    class RecordType(click.ParamType[str]):\n        name = \"record\"\n\n        def convert(self, value, param, ctx):\n            received.append(value)\n            return value\n\n        def convert_envvar(self, value, param, ctx):\n            raise AssertionError(\"convert_envvar must not run for command-line values\")\n\n    @click.command()\n    @click.option(\"--items\", multiple=True, type=RecordType())\n    def cli(items):\n        click.echo(\"|\".join(items))\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [\"--items\", \"one\", \"--items\", \"two\"])\n    assert result.exit_code == 0, result.output\n    assert received == [\"one\", \"two\"]\n    assert result.output == \"one|two\\n\"\n\n\ndef test_default_map_still_uses_convert_not_envvar_hook():\n    env_calls: list[str] = []\n    convert_calls: list[object] = []\n\n    class Tracked(click.ParamType[str]):\n        name = \"tracked\"\n\n        def convert(self, value, param, ctx):\n            convert_calls.append(value)\n            return value.upper()\n\n        def convert_envvar(self, value, param, ctx):\n            env_calls.append(value)\n            return value.lower()\n\n    @click.command()\n    @click.option(\"--tag\", type=Tracked())\n    def cli(tag):\n        click.echo(tag)\n\n    runner = CliRunner()\n    result = runner.invoke(cli, [], default_map={\"tag\": \"from-map\"})\n    assert result.exit_code == 0, result.output\n    assert env_calls == []\n    assert convert_calls == [\"from-map\"]\n    assert result.output == \"FROM-MAP\\n\"",
+    "runner_hint": ""
+  },
+  "solution": {
+    "summary": "Adds ParamType.convert_envvar with optional subclass overrides, skips envvar splitting for custom types on non-flag/count parameters, and routes environment-sourced values through a single convert_envvar call in Parameter.type_cast_value.",
+    "edits": [
+      {
+        "path": "src/click/types.py",
+        "old_code": "        # The default returns the value as-is so subclasses that only customize\n        # metadata are not forced to redeclare ``convert``.\n        return t.cast(\"_ValueT_co\", value)\n\n    def split_envvar_value(self, rv: str) -> cabc.Sequence[str]:",
+        "new_code": "        # The default returns the value as-is so subclasses that only customize\n        # metadata are not forced to redeclare ``convert``.\n        return t.cast(\"_ValueT_co\", value)\n\n    def convert_envvar(\n        self, value: str, param: Parameter | None, ctx: Context | None\n    ) -> _ValueT_co:\n        \"\"\"Convert a value from an environment variable.\n\n        Subclasses may override this to parse environment text differently from\n        command-line input. The default delegates to :meth:`convert`.\n        \"\"\"\n        return self.convert(value, param, ctx)\n\n    def uses_custom_envvar_conversion(self) -> bool:\n        \"\"\"``True`` when :meth:`convert_envvar` is overridden on a subclass.\"\"\"\n        for cls in type(self).__mro__:\n            if cls is ParamType:\n                break\n            if \"convert_envvar\" in cls.__dict__:\n                return True\n        return False\n\n    def split_envvar_value(self, rv: str) -> cabc.Sequence[str]:"
+      },
+      {
+        "path": "src/click/core.py",
+        "old_code": "        return value, source\n\n    def type_cast_value(self, ctx: Context, value: t.Any) -> t.Any:\n        \"\"\"Convert and validate a value against the parameter's\n        :attr:`type`, :attr:`multiple`, and :attr:`nargs`.\n        \"\"\"\n        if value is None:",
+        "new_code": "        return value, source\n\n    def _type_cast_envvar_value(self, ctx: Context, value: str) -> t.Any:\n        \"\"\"Type-cast a raw environment string via :meth:`~types.ParamType.convert_envvar`.\n\n        :meta private:\n        \"\"\"\n        converted = self.type.convert_envvar(value, self, ctx)\n\n        if self.multiple:\n            if isinstance(converted, tuple):\n                return converted\n            return (converted,)\n\n        if self.nargs > 1:\n            if not isinstance(converted, tuple):\n                converted = (converted,)\n\n            if len(converted) != self.nargs:\n                raise BadParameter(\n                    ngettext(\n                        \"Takes {nargs} values but 1 was given.\",\n                        \"Takes {nargs} values but {len} were given.\",\n                        len(converted),\n                    ).format(nargs=self.nargs, len=len(converted)),\n                    ctx=ctx,\n                    param=self,\n                )\n\n            return converted\n\n        return converted\n\n    def type_cast_value(self, ctx: Context, value: t.Any) -> t.Any:\n        \"\"\"Convert and validate a value against the parameter's\n        :attr:`type`, :attr:`multiple`, and :attr:`nargs`.\n        \"\"\"\n        if (\n            isinstance(value, str)\n            and ctx.get_parameter_source(self.name) is ParameterSource.ENVIRONMENT\n            and self.type.uses_custom_envvar_conversion()\n            and not (\n                isinstance(self, Option) and (self.is_flag or self.count)\n            )\n        ):\n            return self._type_cast_envvar_value(ctx, value)\n\n        if value is None:"
+      },
+      {
+        "path": "src/click/core.py",
+        "old_code": "        rv = self.resolve_envvar_value(ctx)\n\n        if rv is not None and self.nargs != 1:\n            return self.type.split_envvar_value(rv)\n\n        return rv\n\n    def handle_parse_result(\n        self, ctx: Context, opts: cabc.Mapping[str, t.Any], args: list[str]\n    ) -> tuple[t.Any, list[str]]:\n        \"\"\"Process the value produced by the parser from user input.",
+        "new_code": "        rv = self.resolve_envvar_value(ctx)\n\n        if rv is not None:\n            if self.type.uses_custom_envvar_conversion() and (\n                self.multiple or self.nargs != 1\n            ):\n                return rv\n\n            if self.nargs != 1:\n                return self.type.split_envvar_value(rv)\n\n        return rv\n\n    def handle_parse_result(\n        self, ctx: Context, opts: cabc.Mapping[str, t.Any], args: list[str]\n    ) -> tuple[t.Any, list[str]]:\n        \"\"\"Process the value produced by the parser from user input."
+      },
+      {
+        "path": "src/click/core.py",
+        "old_code": "            return self.flag_value if parsed else False\n\n        # Split the envvar value if it is allowed to be repeated.\n        value_depth = (self.nargs != 1) + bool(self.multiple)\n        if value_depth > 0:\n            multi_rv = self.type.split_envvar_value(rv)",
+        "new_code": "            return self.flag_value if parsed else False\n\n        if (\n            not self.is_flag\n            and not self.count\n            and self.type.uses_custom_envvar_conversion()\n        ):\n            return rv\n\n        # Split the envvar value if it is allowed to be repeated.\n        value_depth = (self.nargs != 1) + bool(self.multiple)\n        if value_depth > 0:\n            multi_rv = self.type.split_envvar_value(rv)"
+      }
+    ],
+    "files": [],
+    "patch": "--- a/src/click/core.py\n+++ b/src/click/core.py\n@@ -2713,10 +2713,51 @@\n \n         return value, source\n \n+    def _type_cast_envvar_value(self, ctx: Context, value: str) -> t.Any:\n+        \"\"\"Type-cast a raw environment string via :meth:`~types.ParamType.convert_envvar`.\n+\n+        :meta private:\n+        \"\"\"\n+        converted = self.type.convert_envvar(value, self, ctx)\n+\n+        if self.multiple:\n+            if isinstance(converted, tuple):\n+                return converted\n+            return (converted,)\n+\n+        if self.nargs > 1:\n+            if not isinstance(converted, tuple):\n+                converted = (converted,)\n+\n+            if len(converted) != self.nargs:\n+                raise BadParameter(\n+                    ngettext(\n+                        \"Takes {nargs} values but 1 was given.\",\n+                        \"Takes {nargs} values but {len} were given.\",\n+                        len(converted),\n+                    ).format(nargs=self.nargs, len=len(converted)),\n+                    ctx=ctx,\n+                    param=self,\n+                )\n+\n+            return converted\n+\n+        return converted\n+\n     def type_cast_value(self, ctx: Context, value: t.Any) -> t.Any:\n         \"\"\"Convert and validate a value against the parameter's\n         :attr:`type`, :attr:`multiple`, and :attr:`nargs`.\n         \"\"\"\n+        if (\n+            isinstance(value, str)\n+            and ctx.get_parameter_source(self.name) is ParameterSource.ENVIRONMENT\n+            and self.type.uses_custom_envvar_conversion()\n+            and not (\n+                isinstance(self, Option) and (self.is_flag or self.count)\n+            )\n+        ):\n+            return self._type_cast_envvar_value(ctx, value)\n+\n         if value is None:\n             if self.multiple or self.nargs == -1:\n                 return ()\n@@ -2905,8 +2946,14 @@\n         \"\"\"\n         rv = self.resolve_envvar_value(ctx)\n \n-        if rv is not None and self.nargs != 1:\n-            return self.type.split_envvar_value(rv)\n+        if rv is not None:\n+            if self.type.uses_custom_envvar_conversion() and (\n+                self.multiple or self.nargs != 1\n+            ):\n+                return rv\n+\n+            if self.nargs != 1:\n+                return self.type.split_envvar_value(rv)\n \n         return rv\n \n@@ -3789,6 +3836,13 @@\n                 return None\n             return self.flag_value if parsed else False\n \n+        if (\n+            not self.is_flag\n+            and not self.count\n+            and self.type.uses_custom_envvar_conversion()\n+        ):\n+            return rv\n+\n         # Split the envvar value if it is allowed to be repeated.\n         value_depth = (self.nargs != 1) + bool(self.multiple)\n         if value_depth > 0:\n--- a/src/click/types.py\n+++ b/src/click/types.py\n@@ -201,6 +201,25 @@\n         # The default returns the value as-is so subclasses that only customize\n         # metadata are not forced to redeclare ``convert``.\n         return t.cast(\"_ValueT_co\", value)\n+\n+    def convert_envvar(\n+        self, value: str, param: Parameter | None, ctx: Context | None\n+    ) -> _ValueT_co:\n+        \"\"\"Convert a value from an environment variable.\n+\n+        Subclasses may override this to parse environment text differently from\n+        command-line input. The default delegates to :meth:`convert`.\n+        \"\"\"\n+        return self.convert(value, param, ctx)\n+\n+    def uses_custom_envvar_conversion(self) -> bool:\n+        \"\"\"``True`` when :meth:`convert_envvar` is overridden on a subclass.\"\"\"\n+        for cls in type(self).__mro__:\n+            if cls is ParamType:\n+                break\n+            if \"convert_envvar\" in cls.__dict__:\n+                return True\n+        return False\n \n     def split_envvar_value(self, rv: str) -> cabc.Sequence[str]:\n         \"\"\"Given a value from an environment variable this splits it up\n",
+    "notes": "src/click/parser.py is unchanged. Types without a convert_envvar override keep baseline split_envvar_value and per-element convert. CLI, prompts, default_map, and parameter defaults still use type_cast_value / convert."
+  },
+  "validation": {
+    "passed": true,
+    "gates": [
+      {
+        "name": "build",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 4.360496208013501,
+        "log_excerpt": "#0 building with \"desktop-linux\" instance using docker driver\n\n#1 [internal] load build definition from Dockerfile\n#1 transferring dockerfile: 670B done\n#1 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\n#2 ...\n\n#3 [auth] library/python:pull token for registry-1.docker.io\n#3 DONE 0.0s\n\n#2 [internal] load metadata for docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\n#2 DONE 1.6s\n\n#4 [internal] load .dockerignore\n#4 transferring context: 2B done\n#4 DONE 0.0s\n\n#5 [1/7] FROM docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016\n#5 resolve docker.io/library/python@sha256:5b5fe805d367f8f5a359ded6ab2652b7f9a206453ee6ee789c0045ba6ec15016 0.0s done\n#5 DONE 0.0s\n\n#6 [internal] load build context\n#6 transferring context: 1.81MB 0.0s done\n#6 DONE 0.0s\n\n#7 [2/7] RUN apt-get update && apt-get install -y --no-install-recommends patch=2.8-2+deb13u1 bash=5.2.37-2+b10 less=668-1 && rm -rf /var/lib/apt/lists/*\n#7 CACHED\n\n#8 [3/7] WORKDIR /app\n#8 CACHED\n\n#9 [5/7] RUN tar -xf /tmp/repo.tar -C /app && rm /tmp/repo.tar\n#9 CACHED\n\n#10 [4/7] COPY repo.tar /tmp/repo.tar\n#10 CACHED\n\n#11 [6/7] RUN python -m pip install --no-cache-dir --no-deps flit_core==3.12.0 pytest==9.2.0 iniconfig==2.3.1 packaging==26.4 pluggy==1.7.0 pygments==2.21.0 && python -m pip install --no-cache-dir --no-deps --no-build-isolation -e .\n#11 CACHED\n\n#12 [7/7] RUN useradd --create-home --uid 2000 codeforge && chown -R codeforge:codeforge /app\n#12 CACHED\n\n#13 exporting to image\n#13 exporting layers done\n#13 exporting manifest sha256:b89c3dbb5969a9ab1024ac86a5dab343e342c76e0f45f43b18e2f195619fb723 done\n#13 exporting config sha256:c0e1e9606581142fd2b3171b7a67daf60a8a11b51c5fd43687c9cc492963da9d done\n#13 exporting attestation manifest sha256:0319ba11b29029ef5392323a1e0f8de8e863bedf2e0eb8f2208bb88f612e084e done\n#13 exporting manifest list sha256:21ac03479e99d59e292739b8acfc6675c46b11a2a9eed479ec73b1b3fc98ef72 done\n#13 naming to docker.io/codeforge/validation:f1ff3a3a231a4849120ee6b6e3f0573dfcdcba6debf29bbc0b094c04b4dffc4b done\n#13 unpacking to docker.io/codeforge/validation:f1ff3a3a231a4849120ee6b6e3f0573dfcdcba6debf29bbc0b094c04b4dffc4b done\n#13 DONE 0.0s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/build.log"
+      },
+      {
+        "name": "baseline-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.13900108300731517,
+        "log_excerpt": "ec29427d3de576213a4621b8badc164fb5b35fb9bd7af5bf125345c6acd6d4e2\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/baseline-setup-create.log"
+      },
+      {
+        "name": "baseline-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.041238624980906025,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/baseline-setup-cp.log"
+      },
+      {
+        "name": "baseline",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 3.986235416989075,
+        "log_excerpt": "........................................................................ [  2%]\n........................................................................ [  5%]\n........................................................................ [  8%]\n........................................................................ [ 10%]\n..................................................x..................... [ 13%]\n........................................................................ [ 16%]\n........................................................................ [ 18%]\n........................................................................ [ 21%]\n........................................................................ [ 24%]\n........................................................................ [ 27%]\n........................................................................ [ 29%]\n........................................................................ [ 32%]\n........................................................................ [ 35%]\n........................................................................ [ 37%]\n........................................................................ [ 40%]\n........................................................................ [ 43%]\n........................................................................ [ 46%]\n........................................................................ [ 48%]\n........................................................................ [ 51%]\n........................................................................ [ 54%]\n........................................................................ [ 56%]\n........................................................................ [ 59%]\n........................................................................ [ 62%]\n..........................................................ssssssssssssss [ 65%]\nsssssss..................ss............................................. [ 67%]\n........................................................................ [ 70%]\n........................................................................ [ 73%]\n.......................................................s................ [ 75%]\n........................................................................ [ 78%]\n........................................................................ [ 81%]\n........................................................................ [ 84%]\n........................................................................ [ 86%]\n........................................................................ [ 89%]\n........................................................................ [ 92%]\n........................................................................ [ 94%]\n........................................................................ [ 97%]\n.............................................................            [100%]\n2628 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.04s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/baseline.log"
+      },
+      {
+        "name": "noop-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.07843316701473668,
+        "log_excerpt": "eb839a0679f7aeb47ffd7569717520635f9e0bd694e4396fdec867e7a5e3ad97\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/noop-setup-create.log"
+      },
+      {
+        "name": "noop-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.04343433401663788,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/noop-setup-cp.log"
+      },
+      {
+        "name": "noop",
+        "passed": true,
+        "expected": "10",
+        "observed": "10",
+        "duration_sec": 0.40661429200554267,
+        "log_excerpt": "olonNargsType(click.ParamType):\n            name = \"colon_nargs\"\n    \n            def convert(self, value, param, ctx):\n                return value\n    \n            def convert_envvar(self, value, param, ctx):\n                return tuple(value.split(\":\"))\n    \n        @click.command()\n        @click.option(\"--pair\", nargs=2, type=ColonNargsType(), envvar=\"PAIR\")\n        @click.pass_context\n        def cli(ctx, pair):\n            source = ctx.get_parameter_source(\"pair\")\n            click.echo(f\"{pair[0]},{pair[1]}:{source.name}\")\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [], env={\"PAIR\": \"x:y\"})\n>       assert result.exit_code == 0, result.output\nE       AssertionError: Usage: cli [OPTIONS]\nE         Try 'cli --help' for help.\nE         \nE         Error: Invalid value for '--pair': Takes 2 values but 1 was given.\nE         \nE       assert 2 == 0\nE        +  where 2 = <Result SystemExit(2)>.exit_code\n\n/tests/test_feature.py:134: AssertionError\n________________ test_explicit_envvar_passes_raw_string_to_hook ________________\n\n    def test_explicit_envvar_passes_raw_string_to_hook():\n        seen: list[str] = []\n    \n        class RawType(click.ParamType[str]):\n            name = \"raw\"\n    \n            def convert(self, value, param, ctx):\n                return value\n    \n            def convert_envvar(self, value, param, ctx):\n                seen.append(value)\n                return (value,)\n    \n        @click.command()\n        @click.option(\"--arg\", multiple=True, type=RawType(), envvar=\"MY_ARG\")\n        def cli(arg):\n            click.echo(arg[0] if arg else \"\")\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [], env={\"MY_ARG\": \"only-one\"})\n        assert result.exit_code == 0, result.output\n>       assert seen == [\"only-one\"]\nE       AssertionError: assert [] == ['only-one']\nE         \nE         Right contains one more item: 'only-one'\nE         Use -v to get more diff\n\n/tests/test_feature.py:159: AssertionError\n______________ test_auto_envvar_prefix_passes_raw_string_to_hook _______________\n\n    def test_auto_envvar_prefix_passes_raw_string_to_hook():\n        seen: list[str] = []\n    \n        class RawType(click.ParamType[str]):\n            name = \"raw\"\n    \n            def convert(self, value, param, ctx):\n                return value\n    \n            def convert_envvar(self, value, param, ctx):\n                seen.append(value)\n                return tuple(value.split(\":\"))\n    \n        @click.command()\n        @click.option(\"--foo-bar\", multiple=True, type=RawType())\n        def cli(foo_bar):\n            click.echo(\"|\".join(foo_bar))\n    \n        runner = CliRunner()\n        result = runner.invoke(\n            cli, [], auto_envvar_prefix=\"TEST\", env={\"TEST_FOO_BAR\": \"a:b\"}\n        )\n        assert result.exit_code == 0, result.output\n>       assert seen == [\"a:b\"]\nE       AssertionError: assert [] == ['a:b']\nE         \nE         Right contains one more item: 'a:b'\nE         Use -v to get more diff\n\n/tests/test_feature.py:185: AssertionError\n__________ test_custom_envvar_returns_empty_tuple_for_repeated_option __________\n\n    def test_custom_envvar_returns_empty_tuple_for_repeated_option():\n        class EmptyEnv(click.ParamType):\n            name = \"empty_env\"\n    \n            def convert(self, value, param, ctx):\n                return value\n    \n            def convert_envvar(self, value, param, ctx):\n                return ()\n    \n        @click.command()\n        @click.option(\"--items\", multiple=True, type=EmptyEnv(), envvar=\"ITEMS\")\n        @click.pass_context\n        def cli(ctx, items):\n            source = ctx.get_parameter_source(\"items\")\n            click.echo(f\"{len(items)}:{source.name}\")\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [], env={\"ITEMS\": \"ignored\"})\n        assert result.exit_code == 0, result.output\n>       assert result.output == f\"0:{click.ParameterSource.ENVIRONMENT.name}\\n\"\nE       AssertionError: assert '1:ENVIRONMENT\\n' == '0:ENVIRONMENT\\n'\nE         \nE         - 0:ENVIRONMENT\nE         ? ^\nE         + 1:ENVIRONMENT\nE         ? ^\n\n/tests/test_feature.py:209: AssertionError\n_____________ test_envvar_hook_called_once_for_multi_value_result ______________\n\n    def test_envvar_hook_called_once_for_multi_value_result():\n        calls: list[str] = []\n    \n        class SplitOnce(click.ParamType):\n            name = \"split_once\"\n    \n            def convert(self, value, param, ctx):\n                return value\n    \n            def convert_envvar(self, value, param, ctx):\n                calls.append(value)\n                return tuple(value.split(\":\"))\n    \n        @click.command()\n        @click.option(\"--chunks\", multiple=True, type=SplitOnce(), envvar=\"CHUNKS\")\n        def cli(chunks):\n            click.echo(\"|\".join(chunks))\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [], env={\"CHUNKS\": \"a:b:c\"})\n        assert result.exit_code == 0, result.output\n>       assert calls == [\"a:b:c\"]\nE       AssertionError: assert [] == ['a:b:c']\nE         \nE         Right contains one more item: 'a:b:c'\nE         Use -v to get more diff\n\n/tests/test_feature.py:233: AssertionError\n_______________ test_envvar_hook_tuple_elements_not_reconverted ________________\n\n    def test_envvar_hook_tuple_elements_not_reconverted():\n        class PassthroughTuple(click.ParamType):\n            name = \"passthrough\"\n    \n            def convert(self, value, param, ctx):\n                return f\"wrapped-{value}\"\n    \n            def convert_envvar(self, value, param, ctx):\n                return (\"inner-a\", \"inner-b\")\n    \n        @click.command()\n        @click.option(\"--pair\", multiple=True, type=PassthroughTuple(), envvar=\"PAIR\")\n        def cli(pair):\n            click.echo(\"|\".join(pair))\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [], env={\"PAIR\": \"a:b\"})\n        assert result.exit_code == 0, result.output\n>       assert result.output == \"inner-a|inner-b\\n\"\nE       AssertionError: assert 'wrapped-a:b\\n' == 'inner-a|inner-b\\n'\nE         \nE         - inner-a|inner-b\nE         + wrapped-a:b\n\n/tests/test_feature.py:255: AssertionError\n_______________ test_fixed_nargs_envvar_hook_returns_exact_arity _______________\n\n    def test_fixed_nargs_envvar_hook_returns_exact_arity():\n        class ColonPair(click.ParamType):\n            name = \"colon_pair\"\n    \n            def convert(self, value, param, ctx):\n                return value\n    \n            def convert_envvar(self, value, param, ctx):\n                return tuple(value.split(\":\"))\n    \n        @click.command()\n        @click.option(\"--pair\", nargs=2, type=ColonPair(), envvar=\"PAIR\")\n        def cli(pair):\n            click.echo(f\"{pair[0]}|{pair[1]}\")\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [], env={\"PAIR\": \"left:right\"})\n>       assert result.exit_code == 0, result.output\nE       AssertionError: Usage: cli [OPTIONS]\nE         Try 'cli --help' for help.\nE         \nE         Error: Invalid value for '--pair': Takes 2 values but 1 was given.\nE         \nE       assert 2 == 0\nE        +  where 2 = <Result SystemExit(2)>.exit_code\n\n/tests/test_feature.py:275: AssertionError\n=========================== short test summary info ============================\nFAILED ../tests/test_feature.py::test_param_type_convert_envvar_public_api_matches_convert\nFAILED ../tests/test_feature.py::test_repeated_option_env_receives_unsplit_string_and_returns_tuple\nFAILED ../tests/test_feature.py::test_envvar_hook_bad_parameter_wins_over_default\nFAILED ../tests/test_feature.py::test_env_source_reported_for_custom_envvar_conversion\nFAILED ../tests/test_feature.py::test_explicit_envvar_passes_raw_string_to_hook\nFAILED ../tests/test_feature.py::test_auto_envvar_prefix_passes_raw_string_to_hook\nFAILED ../tests/test_feature.py::test_custom_envvar_returns_empty_tuple_for_repeated_option\nFAILED ../tests/test_feature.py::test_envvar_hook_called_once_for_multi_value_result\nFAILED ../tests/test_feature.py::test_envvar_hook_tuple_elements_not_reconverted\nFAILED ../tests/test_feature.py::test_fixed_nargs_envvar_hook_returns_exact_arity\n10 failed, 7 passed in 0.11s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/noop.log"
+      },
+      {
+        "name": "oracle-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.07646620800369419,
+        "log_excerpt": "1e87cad9c720e3593627b762f0635a995e790f5a712a2de2ddb81e9ae774022d\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/oracle-setup-create.log"
+      },
+      {
+        "name": "oracle-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.04511879198253155,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/oracle-setup-cp.log"
+      },
+      {
+        "name": "oracle",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.3572113339905627,
+        "log_excerpt": "patching file src/click/core.py\npatching file src/click/types.py\n.................                                                        [100%]\n17 passed in 0.07s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/oracle.log"
+      },
+      {
+        "name": "regression-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.07989233298576437,
+        "log_excerpt": "e6876c68ec191c1ad25cecdb9351817b1f17f257fed6fcac54a38ac607c8e6c8\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/regression-setup-create.log"
+      },
+      {
+        "name": "regression-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.03898708400083706,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/regression-setup-cp.log"
+      },
+      {
+        "name": "regression",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 3.8289981660200283,
+        "log_excerpt": "patching file src/click/core.py\npatching file src/click/types.py\n........................................................................ [  2%]\n........................................................................ [  5%]\n........................................................................ [  8%]\n........................................................................ [ 10%]\n..................................................x..................... [ 13%]\n........................................................................ [ 16%]\n........................................................................ [ 18%]\n........................................................................ [ 21%]\n........................................................................ [ 24%]\n........................................................................ [ 27%]\n........................................................................ [ 29%]\n........................................................................ [ 32%]\n........................................................................ [ 35%]\n........................................................................ [ 37%]\n........................................................................ [ 40%]\n........................................................................ [ 43%]\n........................................................................ [ 46%]\n........................................................................ [ 48%]\n........................................................................ [ 51%]\n........................................................................ [ 54%]\n........................................................................ [ 56%]\n........................................................................ [ 59%]\n........................................................................ [ 62%]\n..........................................................ssssssssssssss [ 65%]\nsssssss..................ss............................................. [ 67%]\n........................................................................ [ 70%]\n........................................................................ [ 73%]\n.......................................................s................ [ 75%]\n........................................................................ [ 78%]\n........................................................................ [ 81%]\n........................................................................ [ 84%]\n........................................................................ [ 86%]\n........................................................................ [ 89%]\n........................................................................ [ 92%]\n........................................................................ [ 94%]\n........................................................................ [ 97%]\n.............................................................            [100%]\n2628 passed, 24 skipped, 31000 deselected, 1 xfailed in 3.03s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/regression.log"
+      },
+      {
+        "name": "mutation-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.07797245800611563,
+        "log_excerpt": "98a63013d8cc9cc9d2d6088fc863b09203e97527b9fc73ad5dac75b9994935b1\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/mutation-setup-create.log"
+      },
+      {
+        "name": "mutation-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.03810629199142568,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/mutation-setup-cp.log"
+      },
+      {
+        "name": "mutation",
+        "passed": true,
+        "expected": "10",
+        "observed": "10",
+        "duration_sec": 0.47250295800040476,
+        "log_excerpt": "patching file src/click/core.py\npatching file src/click/types.py\npatching file src/click/core.py\n........F........                                                        [100%]\n=================================== FAILURES ===================================\n__________ test_custom_envvar_returns_empty_tuple_for_repeated_option __________\n\n    def test_custom_envvar_returns_empty_tuple_for_repeated_option():\n        class EmptyEnv(click.ParamType):\n            name = \"empty_env\"\n    \n            def convert(self, value, param, ctx):\n                return value\n    \n            def convert_envvar(self, value, param, ctx):\n                return ()\n    \n        @click.command()\n        @click.option(\"--items\", multiple=True, type=EmptyEnv(), envvar=\"ITEMS\")\n        @click.pass_context\n        def cli(ctx, items):\n            source = ctx.get_parameter_source(\"items\")\n            click.echo(f\"{len(items)}:{source.name}\")\n    \n        runner = CliRunner()\n        result = runner.invoke(cli, [], env={\"ITEMS\": \"ignored\"})\n        assert result.exit_code == 0, result.output\n>       assert result.output == f\"0:{click.ParameterSource.ENVIRONMENT.name}\\n\"\nE       AssertionError: assert '1:ENVIRONMENT\\n' == '0:ENVIRONMENT\\n'\nE         \nE         - 0:ENVIRONMENT\nE         ? ^\nE         + 1:ENVIRONMENT\nE         ? ^\n\n/tests/test_feature.py:209: AssertionError\n=========================== short test summary info ============================\nFAILED ../tests/test_feature.py::test_custom_envvar_returns_empty_tuple_for_repeated_option\n1 failed, 16 passed in 0.08s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/mutation.log"
+      },
+      {
+        "name": "repeat-1-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.07149000000208616,
+        "log_excerpt": "2eee77f2bcb3e971514b46f1e80a76a74f8f0d0c30a53d116cb117cbaa4209f7\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/repeat-1-setup-create.log"
+      },
+      {
+        "name": "repeat-1-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.042361667001387104,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/repeat-1-setup-cp.log"
+      },
+      {
+        "name": "repeat-1",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.36089695800910704,
+        "log_excerpt": "patching file src/click/core.py\npatching file src/click/types.py\n.................                                                        [100%]\n17 passed in 0.07s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/repeat-1.log"
+      },
+      {
+        "name": "repeat-2-setup-create",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.07480670799850486,
+        "log_excerpt": "fe29ce569730540dbe1e2a29571dfbda27c53d3bb75c12f3526c0f4476306b55\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/repeat-2-setup-create.log"
+      },
+      {
+        "name": "repeat-2-setup-cp",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.0411847080104053,
+        "log_excerpt": "",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/repeat-2-setup-cp.log"
+      },
+      {
+        "name": "repeat-2",
+        "passed": true,
+        "expected": "0",
+        "observed": "0",
+        "duration_sec": 0.35840741702122614,
+        "log_excerpt": "patching file src/click/core.py\npatching file src/click/types.py\n.................                                                        [100%]\n17 passed in 0.07s\n",
+        "log_path": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/repeat-2.log"
+      }
+    ],
+    "heal_attempts": 0,
+    "harbor_lint": {
+      "args": [
+        "lint",
+        "--json",
+        "/Users/sunny/Documents/CodeforgeAI/tasks/click/.trial-kq48cevs/custom-paramtype-for-environment-variable-parsing"
+      ],
+      "returncode": 0,
+      "stdout": "[]\n",
+      "stderr": "",
+      "passed": true
+    },
+    "harbor_oracle": {
+      "args": [
+        "run",
+        "-p",
+        "/Users/sunny/Documents/CodeforgeAI/tasks/click/.trial-kq48cevs/custom-paramtype-for-environment-variable-parsing",
+        "-a",
+        "oracle",
+        "-o",
+        "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/harbor",
+        "--job-name",
+        "oracle-737d308492dd2589",
+        "-n",
+        "1",
+        "-y"
+      ],
+      "returncode": 0,
+      "stdout": "  1/1 Mean: 1.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:18 0:00:00\nadhoc \u2022 oracle\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 1.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 1.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 18s\nResults written to \n/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-v\nariable-parsing/attempt-1-kq48cevs/harbor/oracle-737d308492dd2589/result.json\nInspect results by running `harbor view \n/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-v\nariable-parsing/attempt-1-kq48cevs/harbor`\nShare results by running `harbor upload \n/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-v\nariable-parsing/attempt-1-kq48cevs/harbor/oracle-737d308492dd2589`\n\n",
+      "stderr": "Agent 'oracle' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.\n",
+      "jobs_dir": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/harbor/oracle-737d308492dd2589",
+      "passed": true,
+      "reward": 1.0,
+      "trial": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/harbor/oracle-737d308492dd2589/custom-paramtype-for-environment__NUg7ftH/result.json"
+    },
+    "harbor_nop": {
+      "args": [
+        "run",
+        "-p",
+        "/Users/sunny/Documents/CodeforgeAI/tasks/click/.trial-kq48cevs/custom-paramtype-for-environment-variable-parsing",
+        "-a",
+        "nop",
+        "-o",
+        "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/harbor",
+        "--job-name",
+        "nop-8e3caeafba4608a8",
+        "-n",
+        "1",
+        "-y"
+      ],
+      "returncode": 0,
+      "stdout": "  1/1 Mean: 0.000 \u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501 0:00:20 0:00:00\nadhoc \u2022 nop\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Trials \u2503 Exceptions \u2503  Mean \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502      1 \u2502          0 \u2502 0.000 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\n\u250f\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2533\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2513\n\u2503 Reward \u2503 Count \u2503\n\u2521\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2547\u2501\u2501\u2501\u2501\u2501\u2501\u2501\u2529\n\u2502 0.0    \u2502     1 \u2502\n\u2514\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2534\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2518\n\nJob Info\nTotal runtime: 20s\nResults written to \n/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-v\nariable-parsing/attempt-1-kq48cevs/harbor/nop-8e3caeafba4608a8/result.json\nInspect results by running `harbor view \n/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-v\nariable-parsing/attempt-1-kq48cevs/harbor`\nShare results by running `harbor upload \n/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-v\nariable-parsing/attempt-1-kq48cevs/harbor/nop-8e3caeafba4608a8`\n\n",
+      "stderr": "Agent 'nop' exposes no native web search or fetch tools for Harbor to disable; continuing. Sandbox network policy still applies.\n",
+      "jobs_dir": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/harbor/nop-8e3caeafba4608a8",
+      "passed": true,
+      "reward": 0.0,
+      "trial": "/Users/sunny/Documents/CodeforgeAI/logs/click/custom-paramtype-for-environment-variable-parsing/attempt-1-kq48cevs/harbor/nop-8e3caeafba4608a8/custom-paramtype-for-environment__9z3oaez/result.json"
+    }
+  },
+  "task_dir": "tasks/click/custom-paramtype-for-environment-variable-parsing",
+  "status": "validated",
+  "error": null,
+  "fingerprint": "e1781b51437bfe5030cfa38de4097dd8de515b93698a51f4537ae4b2f51c6920"
+}

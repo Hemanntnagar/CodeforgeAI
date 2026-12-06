@@ -1,0 +1,39 @@
+patching file src/click/core.py
+patching file src/click/types.py
+patching file src/click/core.py
+........F........                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_custom_envvar_returns_empty_tuple_for_repeated_option __________
+
+    def test_custom_envvar_returns_empty_tuple_for_repeated_option():
+        class EmptyEnv(click.ParamType):
+            name = "empty_env"
+    
+            def convert(self, value, param, ctx):
+                return value
+    
+            def convert_envvar(self, value, param, ctx):
+                return ()
+    
+        @click.command()
+        @click.option("--items", multiple=True, type=EmptyEnv(), envvar="ITEMS")
+        @click.pass_context
+        def cli(ctx, items):
+            source = ctx.get_parameter_source("items")
+            click.echo(f"{len(items)}:{source.name}")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [], env={"ITEMS": "ignored"})
+        assert result.exit_code == 0, result.output
+>       assert result.output == f"0:{click.ParameterSource.ENVIRONMENT.name}\n"
+E       AssertionError: assert '1:ENVIRONMENT\n' == '0:ENVIRONMENT\n'
+E         
+E         - 0:ENVIRONMENT
+E         ? ^
+E         + 1:ENVIRONMENT
+E         ? ^
+
+/tests/test_feature.py:209: AssertionError
+=========================== short test summary info ============================
+FAILED ../tests/test_feature.py::test_custom_envvar_returns_empty_tuple_for_repeated_option
+1 failed, 16 passed in 0.08s

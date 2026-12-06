@@ -1,0 +1,102 @@
+patching file src/click/core.py
+patching file src/click/termui.py
+patching file src/click/termui.py
+..F.............F...F...                                                 [100%]
+=================================== FAILURES ===================================
+____ test_ambiguous_prefix_lists_matching_commands_and_index_selects_deploy ____
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffac0b6870>
+
+    def test_ambiguous_prefix_lists_matching_commands_and_index_selects_deploy(monkeypatch):
+        _enable_tty(monkeypatch)
+        cli = _build_delete_deploy_status_group(interactive_selection=True)
+        runner = CliRunner()
+        result = runner.invoke(cli, ["de"], input="2\n")
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 1. delete
+E         2. deploy
+E         Command: 2
+E         Error: invalid choice.
+E         1. delete
+E         2. deploy
+E         Aborted!
+E         Command: 
+E       assert 1 == 0
+E        +  where 1 = <Result Abort()>.exit_code
+
+/tests/test_feature.py:125: AssertionError
+_____________ test_remaining_args_forwarded_after_ambiguous_prefix _____________
+
+monkeypatch = <_pytest.monkeypatch.MonkeyPatch object at 0xffffac0e7bc0>
+
+    def test_remaining_args_forwarded_after_ambiguous_prefix(monkeypatch):
+        _enable_tty(monkeypatch)
+    
+        @click.group(**_group_kwargs(interactive_selection=True))
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("path")
+        @click.pass_context
+        def delete(ctx, path):
+            click.echo(f"delete:{ctx.parent is not None}:{path}")
+    
+        @cli.command()
+        @click.argument("path")
+        @click.pass_context
+        def deploy(ctx, path):
+            click.echo(f"deploy:{ctx.parent is not None}:{path}")
+    
+        runner = CliRunner()
+        selected = runner.invoke(cli, ["de", "report.txt"], input="2\n")
+        explicit = runner.invoke(cli, ["deploy", "report.txt"])
+>       assert selected.exit_code == 0, selected.output
+E       AssertionError: Error: invalid choice.
+E         Aborted!
+E         
+E       assert 1 == 0
+E        +  where 1 = <Result Abort()>.exit_code
+
+/tests/test_feature.py:334: AssertionError
+__ test_disabled_interactive_selection_matches_baseline_for_empty_invocation ___
+
+    def test_disabled_interactive_selection_matches_baseline_for_empty_invocation():
+        @click.group()
+        def baseline():
+            pass
+    
+        @baseline.command()
+        def delete():
+            click.echo("DELETE")
+    
+        @click.group(**_group_kwargs(interactive_selection=False))
+        def interactive():
+            pass
+    
+        @interactive.command()
+        def delete():
+            click.echo("DELETE")
+    
+        runner = CliRunner()
+        baseline_result = runner.invoke(baseline, [])
+        interactive_result = runner.invoke(interactive, [])
+        assert baseline_result.exit_code == interactive_result.exit_code == 2
+>       assert baseline_result.output == interactive_result.output
+E       AssertionError: assert 'Usage: basel...:\n  delete\n' == 'Usage: inter...:\n  delete\n'
+E         
+E         - Usage: interactive [OPTIONS] COMMAND [ARGS]...
+E         ?          - -------
+E         + Usage: baseline [OPTIONS] COMMAND [ARGS]...
+E         ?        +++++
+E           
+E           Options:...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+/tests/test_feature.py:407: AssertionError
+=========================== short test summary info ============================
+FAILED ../tests/test_feature.py::test_ambiguous_prefix_lists_matching_commands_and_index_selects_deploy
+FAILED ../tests/test_feature.py::test_remaining_args_forwarded_after_ambiguous_prefix
+FAILED ../tests/test_feature.py::test_disabled_interactive_selection_matches_baseline_for_empty_invocation
+3 failed, 21 passed in 0.12s

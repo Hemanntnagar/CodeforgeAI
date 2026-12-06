@@ -1,0 +1,29 @@
+schema_version = "1.4"
+artifacts = ["/app/src/click/core.py", "/app/src/click/parser.py", "/app/src/click/types.py"]
+
+[task]
+name = "codeforge/click-custom-paramtype-for-environment-variable-parsing"
+description = "A custom type cannot distinguish raw environment text from values supplied through other input sources during conversion."
+keywords = ["click", "medium", "codeforge"]
+
+[metadata]
+difficulty = "medium"
+category = "feature-development"
+repository = "click"
+commit = "08b803cf32ceb2ae6a772c62d5da42757a897d44"
+harbor_version = "0.25.0"
+author_name = "CodeForgeAI"
+
+[verifier]
+timeout_sec = 600
+environment_mode = "separate"
+
+[agent]
+timeout_sec = 900
+user = "codeforge"
+
+[environment]
+build_timeout_sec = 900
+cpus = 2
+memory_mb = 2048
+network_mode = "no-network"

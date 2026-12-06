@@ -1,0 +1,349 @@
+F.FFFFFFFFFFFFFFFF...                                                    [100%]
+=================================== FAILURES ===================================
+_____________ test_default_runs_with_no_args_when_no_args_is_help ______________
+
+    def test_default_runs_with_no_args_when_no_args_is_help():
+        @click.group(context_settings=CONTEXT_SETTINGS, no_args_is_help=True)
+        def cli():
+            pass
+    
+        @cli.command()
+        def run():
+            click.echo("run")
+    
+        @cli.command()
+        def status():
+            pass
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.exit_code
+
+/tests/test_feature.py:47: AssertionError
+________ test_unrecognized_operand_dispatches_default_with_same_context ________
+
+    def test_unrecognized_operand_dispatches_default_with_same_context():
+        @click.group(context_settings=CONTEXT_SETTINGS)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("path")
+        @click.pass_context
+        def run(ctx, path):
+            click.echo(f"{ctx.parent is not None}:{ctx.info_name}:{path}")
+    
+        @cli.command()
+        def status():
+            pass
+    
+        runner = CliRunner()
+        implicit = runner.invoke(cli, ["report.txt"])
+        explicit = runner.invoke(cli, ["run", "report.txt"])
+    
+>       assert implicit.exit_code == 0, implicit.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.exit_code
+
+/tests/test_feature.py:79: AssertionError
+__________________ test_explicit_subcommand_wins_over_default __________________
+
+    def test_explicit_subcommand_wins_over_default():
+        @click.group(context_settings=CONTEXT_SETTINGS)
+        def cli():
+            pass
+    
+        @cli.command()
+        def run():
+            click.echo("RUN")
+    
+        @cli.command()
+        def status():
+            click.echo("STATUS")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["status"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.exit_code
+
+/tests/test_feature.py:99: AssertionError
+_______________ test_group_help_flag_skips_default_and_callbacks _______________
+
+    def test_group_help_flag_skips_default_and_callbacks():
+        @click.group(context_settings=CONTEXT_SETTINGS)
+        def cli():
+            click.echo("GROUP_INVOKED")
+    
+        @cli.command()
+        def run():
+            click.echo("RUN_INVOKED")
+    
+        @cli.command()
+        def status():
+            pass
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--help"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.exit_code
+
+/tests/test_feature.py:119: AssertionError
+_____________ test_context_settings_mapping_unchanged_after_invoke _____________
+
+    def test_context_settings_mapping_unchanged_after_invoke():
+        settings = {"default_command": "run", "help_option_names": ["-h", "--help"]}
+        initial = dict(settings)
+    
+        @click.group(context_settings=settings)
+        def cli():
+            pass
+    
+        @cli.command()
+        def run():
+            click.echo("run")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.exit_code
+
+/tests/test_feature.py:140: AssertionError
+____________ test_missing_configured_default_raises_no_such_command ____________
+
+    def test_missing_configured_default_raises_no_such_command():
+        settings = {"default_command": "missing"}
+    
+        @click.group(context_settings=settings)
+        def cli():
+            pass
+    
+        @cli.command()
+        def run():
+            click.echo("run")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [])
+        assert result.exit_code != 0
+>       assert "No such command 'missing'." in result.output
+E       assert "No such command 'missing'." in ''
+E        +  where '' = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.output
+
+/tests/test_feature.py:158: AssertionError
+_________________ test_explicit_none_default_disables_dispatch _________________
+
+    def test_explicit_none_default_disables_dispatch():
+        @click.group(context_settings={"default_command": None}, no_args_is_help=True)
+        def cli():
+            pass
+    
+        @cli.command()
+        def run():
+            click.echo("run")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.exit_code
+
+/tests/test_feature.py:172: AssertionError
+________ test_invalid_default_subcommand_args_match_explicit_invocation ________
+
+    def test_invalid_default_subcommand_args_match_explicit_invocation():
+        @click.group(context_settings=CONTEXT_SETTINGS)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.argument("path")
+        def run(path):
+            click.echo(path)
+    
+        runner = CliRunner()
+        implicit = runner.invoke(cli, [])
+        explicit = runner.invoke(cli, ["run"])
+    
+>       assert "Missing argument 'PATH'." in implicit.output
+E       assert "Missing argument 'PATH'." in ''
+E        +  where '' = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.output
+
+/tests/test_feature.py:191: AssertionError
+______________ test_non_string_default_command_raises_type_error _______________
+
+    def test_non_string_default_command_raises_type_error():
+>       with pytest.raises(TypeError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE TypeError
+
+/tests/test_feature.py:197: Failed
+________________ test_empty_default_command_raises_value_error _________________
+
+    def test_empty_default_command_raises_value_error():
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+/tests/test_feature.py:202: Failed
+_______________ test_default_command_rejected_when_chain_enabled _______________
+
+    def test_default_command_rejected_when_chain_enabled():
+        @click.command()
+        def run():
+            pass
+    
+>       with pytest.raises(ValueError):
+             ^^^^^^^^^^^^^^^^^^^^^^^^^
+E       Failed: DID NOT RAISE ValueError
+
+/tests/test_feature.py:211: Failed
+__________________ test_default_command_via_click_group_class __________________
+
+    def test_default_command_via_click_group_class():
+        @click.command()
+        def run():
+            click.echo("run")
+    
+        cli = click.Group(context_settings={"default_command": "run"}, commands={"run": run})
+        runner = CliRunner()
+        result = runner.invoke(cli, [])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.exit_code
+
+/tests/test_feature.py:227: AssertionError
+________________ test_default_command_via_click_group_decorator ________________
+
+    def test_default_command_via_click_group_decorator():
+        @click.group(context_settings={"default_command": "run"})
+        def cli():
+            pass
+    
+        @cli.command()
+        def run():
+            click.echo("run")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.exit_code
+
+/tests/test_feature.py:242: AssertionError
+_______________ test_group_option_parsed_before_default_dispatch _______________
+
+    def test_group_option_parsed_before_default_dispatch():
+        @click.group(context_settings=CONTEXT_SETTINGS)
+        @click.option("--verbose", is_flag=True)
+        def cli(verbose):
+            click.echo(f"group:{verbose}")
+    
+        @cli.command()
+        def run():
+            click.echo("run")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--verbose"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.exit_code
+
+/tests/test_feature.py:258: AssertionError
+_______________ test_double_dash_passes_default_command_options ________________
+
+    def test_double_dash_passes_default_command_options():
+        @click.group(context_settings=CONTEXT_SETTINGS)
+        def cli():
+            pass
+    
+        @cli.command()
+        @click.option("--force", is_flag=True)
+        def run(force):
+            click.echo(f"force:{force}")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--", "--force"])
+>       assert result.exit_code == 0, result.output
+E       AssertionError: 
+E       assert 1 == 0
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.exit_code
+
+/tests/test_feature.py:274: AssertionError
+_________ test_unknown_group_option_before_double_dash_is_parse_error __________
+
+    def test_unknown_group_option_before_double_dash_is_parse_error():
+        @click.group(context_settings=CONTEXT_SETTINGS)
+        def cli():
+            pass
+    
+        @cli.command()
+        def run():
+            click.echo("run")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--unknown", "--", "x"])
+        assert result.exit_code != 0
+>       assert "no such option" in result.output.lower()
+E       assert 'no such option' in ''
+E        +  where '' = <built-in method lower of str object at 0xffff84a13898>()
+E        +    where <built-in method lower of str object at 0xffff84a13898> = ''.lower
+E        +      where '' = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.output
+
+/tests/test_feature.py:290: AssertionError
+_____________ test_child_group_without_default_keeps_baseline_help _____________
+
+    def test_child_group_without_default_keeps_baseline_help():
+        @click.group(context_settings=CONTEXT_SETTINGS)
+        def root():
+            pass
+    
+        @root.group()
+        def nested():
+            pass
+    
+        @root.command()
+        def run():
+            click.echo("run")
+    
+        @nested.command()
+        def leaf():
+            click.echo("LEAF_INVOKED")
+    
+        runner = CliRunner()
+        result = runner.invoke(root, ["nested"])
+>       assert result.exit_code == 2
+E       assert 1 == 2
+E        +  where 1 = <Result TypeError("Context.__init__() got an unexpected keyword argument 'default_command'")>.exit_code
+
+/tests/test_feature.py:312: AssertionError
+=========================== short test summary info ============================
+FAILED ../tests/test_feature.py::test_default_runs_with_no_args_when_no_args_is_help
+FAILED ../tests/test_feature.py::test_unrecognized_operand_dispatches_default_with_same_context
+FAILED ../tests/test_feature.py::test_explicit_subcommand_wins_over_default
+FAILED ../tests/test_feature.py::test_group_help_flag_skips_default_and_callbacks
+FAILED ../tests/test_feature.py::test_context_settings_mapping_unchanged_after_invoke
+FAILED ../tests/test_feature.py::test_missing_configured_default_raises_no_such_command
+FAILED ../tests/test_feature.py::test_explicit_none_default_disables_dispatch
+FAILED ../tests/test_feature.py::test_invalid_default_subcommand_args_match_explicit_invocation
+FAILED ../tests/test_feature.py::test_non_string_default_command_raises_type_error
+FAILED ../tests/test_feature.py::test_empty_default_command_raises_value_error
+FAILED ../tests/test_feature.py::test_default_command_rejected_when_chain_enabled
+FAILED ../tests/test_feature.py::test_default_command_via_click_group_class
+FAILED ../tests/test_feature.py::test_default_command_via_click_group_decorator
+FAILED ../tests/test_feature.py::test_group_option_parsed_before_default_dispatch
+FAILED ../tests/test_feature.py::test_double_dash_passes_default_command_options
+FAILED ../tests/test_feature.py::test_unknown_group_option_before_double_dash_is_parse_error
+FAILED ../tests/test_feature.py::test_child_group_without_default_keeps_baseline_help
+17 failed, 4 passed in 0.12s

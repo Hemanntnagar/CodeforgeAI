@@ -1,0 +1,11 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2204,7 +2204,7 @@
+                     raise NoSuchCommand(
+                         default_name, possibilities=self.commands, ctx=ctx
+                     )
+-                return default_name, cmd, args
++                return default_name, cmd, args[1:]
+             if _split_opt(cmd_name)[0]:
+                 self.parse_args(ctx, args)
+             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)

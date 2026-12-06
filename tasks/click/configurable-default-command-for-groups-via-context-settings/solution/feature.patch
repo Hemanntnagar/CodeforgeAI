@@ -1,0 +1,119 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -1805,6 +1805,42 @@
+                         "A group in chain mode cannot have optional arguments."
+                     )
+ 
++        default_command = self.context_settings.get("default_command")
++        if default_command is not None:
++            if not isinstance(default_command, str):
++                raise TypeError("default_command must be a string or None.")
++            if not default_command:
++                raise ValueError("default_command must not be empty.")
++            if self.chain:
++                raise ValueError(
++                    "default_command is not supported with chain mode."
++                )
++
++    def _default_command_name(self) -> str | None:
++        default_command = self.context_settings.get("default_command")
++        if default_command is None:
++            return None
++        return default_command
++
++    def make_context(
++        self,
++        info_name: str | None,
++        args: list[str],
++        parent: Context | None = None,
++        **extra: t.Any,
++    ) -> Context:
++        for key, value in self.context_settings.items():
++            if key == "default_command":
++                continue
++            if key not in extra:
++                extra[key] = value
++
++        ctx = self.context_class(self, info_name=info_name, parent=parent, **extra)
++
++        with ctx.scope(cleanup=False):
++            self.parse_args(ctx, args)
++        return ctx
++
+     def to_info_dict(self, ctx: Context) -> dict[str, t.Any]:
+         info_dict = super().to_info_dict(ctx)
+         commands = {}
+@@ -2027,10 +2063,22 @@
+                     formatter.write_dl(rows)
+ 
+     def parse_args(self, ctx: Context, args: list[str]) -> list[str]:
+-        if not args and self.no_args_is_help and not ctx.resilient_parsing:
++        default_command = self._default_command_name()
++        if (
++            not args
++            and self.no_args_is_help
++            and not ctx.resilient_parsing
++            and default_command is None
++        ):
+             raise NoArgsIsHelpError(ctx)
+ 
+-        rest = super().parse_args(ctx, args)
++        no_args_is_help = self.no_args_is_help
++        if default_command is not None:
++            self.no_args_is_help = False
++        try:
++            rest = super().parse_args(ctx, args)
++        finally:
++            self.no_args_is_help = no_args_is_help
+ 
+         if self.chain:
+             ctx._protected_args = rest
+@@ -2047,6 +2095,15 @@
+             return value
+ 
+         if not ctx._protected_args:
++            if self._default_command_name() is not None:
++                with ctx:
++                    cmd_name, cmd, args = self.resolve_command(ctx, [])
++                    assert cmd is not None
++                    ctx.invoked_subcommand = cmd_name
++                    super().invoke(ctx)
++                    sub_ctx = cmd.make_context(cmd_name, args, parent=ctx)
++                    with sub_ctx:
++                        return _process_result(sub_ctx.command.invoke(sub_ctx))
+             if self.invoke_without_command:
+                 # No subcommand was invoked, so the result callback is
+                 # invoked with the group return value for regular
+@@ -2111,6 +2168,17 @@
+     def resolve_command(
+         self, ctx: Context, args: list[str]
+     ) -> tuple[str | None, Command | None, list[str]]:
++        if not args:
++            default_name = self._default_command_name()
++            if default_name is None:
++                return None, None, []
++            cmd = self.get_command(ctx, default_name)
++            if cmd is None:
++                raise NoSuchCommand(
++                    default_name, possibilities=self.commands, ctx=ctx
++                )
++            return default_name, cmd, []
++
+         cmd_name = make_str(args[0])
+ 
+         # Get the command
+@@ -2129,6 +2197,14 @@
+         # resolve things like --help which now should go to the main
+         # place.
+         if cmd is None and not ctx.resilient_parsing:
++            default_name = self._default_command_name()
++            if default_name is not None:
++                cmd = self.get_command(ctx, default_name)
++                if cmd is None:
++                    raise NoSuchCommand(
++                        default_name, possibilities=self.commands, ctx=ctx
++                    )
++                return default_name, cmd, args
+             if _split_opt(cmd_name)[0]:
+                 self.parse_args(ctx, args)
+             raise NoSuchCommand(cmd_name, possibilities=self.commands, ctx=ctx)

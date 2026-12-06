@@ -1,0 +1,278 @@
+FF..FFFFFFFF.....                                                        [100%]
+=================================== FAILURES ===================================
+__________ test_param_type_convert_envvar_public_api_matches_convert ___________
+
+    def test_param_type_convert_envvar_public_api_matches_convert():
+        convert_envvar = getattr(click.ParamType, "convert_envvar", None)
+>       assert callable(convert_envvar), "click.ParamType.convert_envvar must be callable"
+E       AssertionError: click.ParamType.convert_envvar must be callable
+E       assert False
+E        +  where False = callable(None)
+
+/tests/test_feature.py:25: AssertionError
+______ test_repeated_option_env_receives_unsplit_string_and_returns_tuple ______
+
+    def test_repeated_option_env_receives_unsplit_string_and_returns_tuple():
+        option_type = _ColonRepeatedType()
+    
+        @click.command()
+        @click.option("--parts", multiple=True, type=option_type, envvar="PARTS")
+        def cli(parts):
+            click.echo("|".join(parts))
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [], env={"PARTS": "a:b"})
+        assert result.exit_code == 0, result.output
+>       assert option_type.env_values == ["a:b"]
+E       AssertionError: assert [] == ['a:b']
+E         
+E         Right contains one more item: 'a:b'
+E         Use -v to get more diff
+
+/tests/test_feature.py:45: AssertionError
+_______________ test_envvar_hook_bad_parameter_wins_over_default _______________
+
+    def test_envvar_hook_bad_parameter_wins_over_default():
+        class RejectEnv(click.ParamType[str]):
+            name = "reject_env"
+    
+            def convert(self, value, param, ctx):
+                return value
+    
+            def convert_envvar(self, value, param, ctx):
+                raise click.BadParameter("invalid environment value")
+    
+        @click.command()
+        @click.option("--item", type=RejectEnv(), default="safe", envvar="ITEM")
+        def cli(item):
+            click.echo(item)
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [], env={"ITEM": "present"})
+>       assert result.exit_code == 2
+E       assert 0 == 2
+E        +  where 0 = <Result okay>.exit_code
+
+/tests/test_feature.py:111: AssertionError
+____________ test_env_source_reported_for_custom_envvar_conversion _____________
+
+    def test_env_source_reported_for_custom_envvar_conversion():
+        class ColonNargsType(click.ParamType):
+            name = "colon_nargs"
+    
+            def convert(self, value, param, ctx):
+                return value
+    
+            def convert_envvar(self, value, param, ctx):
+                return tuple(value.split(":"))
+    
+        @click.command()
+        @click.option("--pair", nargs=2, type=ColonNargsType(), envvar="PAIR")
+        @click.pass_context
+        def cli(ctx, pair):
+            source = ctx.get_parameter_source("pair")
+            click.echo(f"{pair[0]},{pair[1]}:{source.name}")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [], env={"PAIR": "x:y"})
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Usage: cli [OPTIONS]
+E         Try 'cli --help' for help.
+E         
+E         Error: Invalid value for '--pair': Takes 2 values but 1 was given.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+/tests/test_feature.py:134: AssertionError
+________________ test_explicit_envvar_passes_raw_string_to_hook ________________
+
+    def test_explicit_envvar_passes_raw_string_to_hook():
+        seen: list[str] = []
+    
+        class RawType(click.ParamType[str]):
+            name = "raw"
+    
+            def convert(self, value, param, ctx):
+                return value
+    
+            def convert_envvar(self, value, param, ctx):
+                seen.append(value)
+                return (value,)
+    
+        @click.command()
+        @click.option("--arg", multiple=True, type=RawType(), envvar="MY_ARG")
+        def cli(arg):
+            click.echo(arg[0] if arg else "")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [], env={"MY_ARG": "only-one"})
+        assert result.exit_code == 0, result.output
+>       assert seen == ["only-one"]
+E       AssertionError: assert [] == ['only-one']
+E         
+E         Right contains one more item: 'only-one'
+E         Use -v to get more diff
+
+/tests/test_feature.py:159: AssertionError
+______________ test_auto_envvar_prefix_passes_raw_string_to_hook _______________
+
+    def test_auto_envvar_prefix_passes_raw_string_to_hook():
+        seen: list[str] = []
+    
+        class RawType(click.ParamType[str]):
+            name = "raw"
+    
+            def convert(self, value, param, ctx):
+                return value
+    
+            def convert_envvar(self, value, param, ctx):
+                seen.append(value)
+                return tuple(value.split(":"))
+    
+        @click.command()
+        @click.option("--foo-bar", multiple=True, type=RawType())
+        def cli(foo_bar):
+            click.echo("|".join(foo_bar))
+    
+        runner = CliRunner()
+        result = runner.invoke(
+            cli, [], auto_envvar_prefix="TEST", env={"TEST_FOO_BAR": "a:b"}
+        )
+        assert result.exit_code == 0, result.output
+>       assert seen == ["a:b"]
+E       AssertionError: assert [] == ['a:b']
+E         
+E         Right contains one more item: 'a:b'
+E         Use -v to get more diff
+
+/tests/test_feature.py:185: AssertionError
+__________ test_custom_envvar_returns_empty_tuple_for_repeated_option __________
+
+    def test_custom_envvar_returns_empty_tuple_for_repeated_option():
+        class EmptyEnv(click.ParamType):
+            name = "empty_env"
+    
+            def convert(self, value, param, ctx):
+                return value
+    
+            def convert_envvar(self, value, param, ctx):
+                return ()
+    
+        @click.command()
+        @click.option("--items", multiple=True, type=EmptyEnv(), envvar="ITEMS")
+        @click.pass_context
+        def cli(ctx, items):
+            source = ctx.get_parameter_source("items")
+            click.echo(f"{len(items)}:{source.name}")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [], env={"ITEMS": "ignored"})
+        assert result.exit_code == 0, result.output
+>       assert result.output == f"0:{click.ParameterSource.ENVIRONMENT.name}\n"
+E       AssertionError: assert '1:ENVIRONMENT\n' == '0:ENVIRONMENT\n'
+E         
+E         - 0:ENVIRONMENT
+E         ? ^
+E         + 1:ENVIRONMENT
+E         ? ^
+
+/tests/test_feature.py:209: AssertionError
+_____________ test_envvar_hook_called_once_for_multi_value_result ______________
+
+    def test_envvar_hook_called_once_for_multi_value_result():
+        calls: list[str] = []
+    
+        class SplitOnce(click.ParamType):
+            name = "split_once"
+    
+            def convert(self, value, param, ctx):
+                return value
+    
+            def convert_envvar(self, value, param, ctx):
+                calls.append(value)
+                return tuple(value.split(":"))
+    
+        @click.command()
+        @click.option("--chunks", multiple=True, type=SplitOnce(), envvar="CHUNKS")
+        def cli(chunks):
+            click.echo("|".join(chunks))
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [], env={"CHUNKS": "a:b:c"})
+        assert result.exit_code == 0, result.output
+>       assert calls == ["a:b:c"]
+E       AssertionError: assert [] == ['a:b:c']
+E         
+E         Right contains one more item: 'a:b:c'
+E         Use -v to get more diff
+
+/tests/test_feature.py:233: AssertionError
+_______________ test_envvar_hook_tuple_elements_not_reconverted ________________
+
+    def test_envvar_hook_tuple_elements_not_reconverted():
+        class PassthroughTuple(click.ParamType):
+            name = "passthrough"
+    
+            def convert(self, value, param, ctx):
+                return f"wrapped-{value}"
+    
+            def convert_envvar(self, value, param, ctx):
+                return ("inner-a", "inner-b")
+    
+        @click.command()
+        @click.option("--pair", multiple=True, type=PassthroughTuple(), envvar="PAIR")
+        def cli(pair):
+            click.echo("|".join(pair))
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [], env={"PAIR": "a:b"})
+        assert result.exit_code == 0, result.output
+>       assert result.output == "inner-a|inner-b\n"
+E       AssertionError: assert 'wrapped-a:b\n' == 'inner-a|inner-b\n'
+E         
+E         - inner-a|inner-b
+E         + wrapped-a:b
+
+/tests/test_feature.py:255: AssertionError
+_______________ test_fixed_nargs_envvar_hook_returns_exact_arity _______________
+
+    def test_fixed_nargs_envvar_hook_returns_exact_arity():
+        class ColonPair(click.ParamType):
+            name = "colon_pair"
+    
+            def convert(self, value, param, ctx):
+                return value
+    
+            def convert_envvar(self, value, param, ctx):
+                return tuple(value.split(":"))
+    
+        @click.command()
+        @click.option("--pair", nargs=2, type=ColonPair(), envvar="PAIR")
+        def cli(pair):
+            click.echo(f"{pair[0]}|{pair[1]}")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, [], env={"PAIR": "left:right"})
+>       assert result.exit_code == 0, result.output
+E       AssertionError: Usage: cli [OPTIONS]
+E         Try 'cli --help' for help.
+E         
+E         Error: Invalid value for '--pair': Takes 2 values but 1 was given.
+E         
+E       assert 2 == 0
+E        +  where 2 = <Result SystemExit(2)>.exit_code
+
+/tests/test_feature.py:275: AssertionError
+=========================== short test summary info ============================
+FAILED ../tests/test_feature.py::test_param_type_convert_envvar_public_api_matches_convert
+FAILED ../tests/test_feature.py::test_repeated_option_env_receives_unsplit_string_and_returns_tuple
+FAILED ../tests/test_feature.py::test_envvar_hook_bad_parameter_wins_over_default
+FAILED ../tests/test_feature.py::test_env_source_reported_for_custom_envvar_conversion
+FAILED ../tests/test_feature.py::test_explicit_envvar_passes_raw_string_to_hook
+FAILED ../tests/test_feature.py::test_auto_envvar_prefix_passes_raw_string_to_hook
+FAILED ../tests/test_feature.py::test_custom_envvar_returns_empty_tuple_for_repeated_option
+FAILED ../tests/test_feature.py::test_envvar_hook_called_once_for_multi_value_result
+FAILED ../tests/test_feature.py::test_envvar_hook_tuple_elements_not_reconverted
+FAILED ../tests/test_feature.py::test_fixed_nargs_envvar_hook_returns_exact_arity
+10 failed, 7 passed in 0.11s

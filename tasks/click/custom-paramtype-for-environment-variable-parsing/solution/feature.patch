@@ -1,0 +1,113 @@
+--- a/src/click/core.py
++++ b/src/click/core.py
+@@ -2713,10 +2713,51 @@
+ 
+         return value, source
+ 
++    def _type_cast_envvar_value(self, ctx: Context, value: str) -> t.Any:
++        """Type-cast a raw environment string via :meth:`~types.ParamType.convert_envvar`.
++
++        :meta private:
++        """
++        converted = self.type.convert_envvar(value, self, ctx)
++
++        if self.multiple:
++            if isinstance(converted, tuple):
++                return converted
++            return (converted,)
++
++        if self.nargs > 1:
++            if not isinstance(converted, tuple):
++                converted = (converted,)
++
++            if len(converted) != self.nargs:
++                raise BadParameter(
++                    ngettext(
++                        "Takes {nargs} values but 1 was given.",
++                        "Takes {nargs} values but {len} were given.",
++                        len(converted),
++                    ).format(nargs=self.nargs, len=len(converted)),
++                    ctx=ctx,
++                    param=self,
++                )
++
++            return converted
++
++        return converted
++
+     def type_cast_value(self, ctx: Context, value: t.Any) -> t.Any:
+         """Convert and validate a value against the parameter's
+         :attr:`type`, :attr:`multiple`, and :attr:`nargs`.
+         """
++        if (
++            isinstance(value, str)
++            and ctx.get_parameter_source(self.name) is ParameterSource.ENVIRONMENT
++            and self.type.uses_custom_envvar_conversion()
++            and not (
++                isinstance(self, Option) and (self.is_flag or self.count)
++            )
++        ):
++            return self._type_cast_envvar_value(ctx, value)
++
+         if value is None:
+             if self.multiple or self.nargs == -1:
+                 return ()
+@@ -2905,8 +2946,14 @@
+         """
+         rv = self.resolve_envvar_value(ctx)
+ 
+-        if rv is not None and self.nargs != 1:
+-            return self.type.split_envvar_value(rv)
++        if rv is not None:
++            if self.type.uses_custom_envvar_conversion() and (
++                self.multiple or self.nargs != 1
++            ):
++                return rv
++
++            if self.nargs != 1:
++                return self.type.split_envvar_value(rv)
+ 
+         return rv
+ 
+@@ -3789,6 +3836,13 @@
+                 return None
+             return self.flag_value if parsed else False
+ 
++        if (
++            not self.is_flag
++            and not self.count
++            and self.type.uses_custom_envvar_conversion()
++        ):
++            return rv
++
+         # Split the envvar value if it is allowed to be repeated.
+         value_depth = (self.nargs != 1) + bool(self.multiple)
+         if value_depth > 0:
+--- a/src/click/types.py
++++ b/src/click/types.py
+@@ -201,6 +201,25 @@
+         # The default returns the value as-is so subclasses that only customize
+         # metadata are not forced to redeclare ``convert``.
+         return t.cast("_ValueT_co", value)
++
++    def convert_envvar(
++        self, value: str, param: Parameter | None, ctx: Context | None
++    ) -> _ValueT_co:
++        """Convert a value from an environment variable.
++
++        Subclasses may override this to parse environment text differently from
++        command-line input. The default delegates to :meth:`convert`.
++        """
++        return self.convert(value, param, ctx)
++
++    def uses_custom_envvar_conversion(self) -> bool:
++        """``True`` when :meth:`convert_envvar` is overridden on a subclass."""
++        for cls in type(self).__mro__:
++            if cls is ParamType:
++                break
++            if "convert_envvar" in cls.__dict__:
++                return True
++        return False
+ 
+     def split_envvar_value(self, rv: str) -> cabc.Sequence[str]:
+         """Given a value from an environment variable this splits it up
