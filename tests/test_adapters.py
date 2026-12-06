@@ -27,7 +27,7 @@ from codeforge.settings import get_settings, repositories
          ("node:24-bookworm", "@nubjs/nub@0.8.3", "nub install --frozen-lockfile"),
          "nub run build && nub exec --node vitest run"),
         ("jsoncpp", CppAdapter, "93acc7b155048f1a66c43235cc205519f1e7a6ea",
-         ("ubuntu:24.04", "build-essential", "cmake"),
+         ("ubuntu:24.04", "build-essential", "cmake", "python3"),
          "ctest --test-dir build --output-on-failure --no-tests=error"),
     ],
 )
@@ -74,7 +74,7 @@ def test_generated_repository_package(name, adapter_type, commit, docker_parts, 
     assert all(text in dockerfile for text in docker_parts)
     manifest = tomllib.loads((package / "task.toml").read_text())
     assert manifest["metadata"]["commit"] == commit
-    assert manifest["environment"]["build_timeout_sec"] == (1800 if name == "zod" else 900)
+    assert manifest["environment"]["build_timeout_sec"] == (900 if name == "click" else 1800)
     assert (package / "tests" / spec.filename).is_file()
     for script in (package / "tests/test.sh", package / "solution/solve.sh"):
         subprocess.run(["bash", "-n", script], check=True)

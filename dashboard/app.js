@@ -1,3 +1,4 @@
+const published = document.body.dataset.mode === "published";
 const state = { selected: null, tab: "instruction.md", detailRequest: 0 };
 
 function escapeHTML(value) {
@@ -38,6 +39,10 @@ function gateSummary(task) {
   return `${passed}/${gates.length}`;
 }
 
+function instructionURL(task) {
+  return `/instructions/${encodeURIComponent(task.repository)}/${encodeURIComponent(task.slug)}/instruction.md`;
+}
+
 function renderTasks(tasks) {
   const body = document.getElementById("task-rows");
   if (!tasks.length) {
@@ -46,7 +51,9 @@ function renderTasks(tasks) {
   }
   body.innerHTML = tasks.map((task) => {
     const selected = state.selected && state.selected.repository === task.repository && state.selected.slug === task.slug;
-    const zip = task.status === "validated"
+    const download = published
+      ? `<a href="${instructionURL(task)}" download>Download instruction</a>`
+      : task.status === "validated"
       ? `<a href="/api/tasks/${escapeHTML(task.repository)}/${escapeHTML(task.slug)}/download" download="${escapeHTML(task.slug)}.zip">Download ZIP</a>`
       : "—";
     const klass = task.status === "validated" ? "pass" : task.status.includes("fail") ? "fail" : "pending";
@@ -56,7 +63,7 @@ function renderTasks(tasks) {
       <td>${escapeHTML(task.difficulty)}</td>
       <td class="${klass}">${escapeHTML(task.status)}</td>
       <td>${gateSummary(task)}</td>
-      <td>${zip}</td>
+      <td>${download}</td>
     </tr>`;
   }).join("");
   body.querySelectorAll("tr[data-repo]").forEach((row) => {
@@ -85,7 +92,10 @@ async function loadDetail() {
   const gateResults = document.getElementById("gate-results");
   const validation = state.selected.validation;
   const results = (validation.gates || []).filter((gate) => !gate.name.includes("-setup-"))
-    .map((gate) => `${gate.name}: ${gate.passed ? "passed" : "failed"} (expected ${gate.expected}, observed ${gate.observed})`);
+    .map((gate) => {
+      const outcome = `${gate.name}: ${gate.passed ? "passed" : "failed"}`;
+      return published ? outcome : `${outcome} (expected ${gate.expected}, observed ${gate.observed})`;
+    });
   for (const [name, gate] of Object.entries(validation.harbor || {})) {
     results.push(`${name}: ${gate.passed ? "passed" : "failed"}${gate.reward == null ? "" : ` (reward ${gate.reward})`}`);
   }
@@ -95,6 +105,16 @@ async function loadDetail() {
     return item;
   }));
   const request = ++state.detailRequest;
+  if (published) {
+    const content = await fetch(instructionURL(state.selected)).then((response) => {
+      if (!response.ok) throw new Error("Instruction unavailable.");
+      return response.text();
+    }).catch((error) => error.message);
+    if (request === state.detailRequest) {
+      document.getElementById("file-view").textContent = content;
+    }
+    return;
+  }
   const file = await getJSON(`/api/tasks/${state.selected.repository}/${state.selected.slug}/files/${state.tab}`).catch((err) => ({ content: err.message }));
   if (request !== state.detailRequest) return;
   document.getElementById("file-view").textContent = file.content || "";
@@ -115,8 +135,8 @@ function renderEvents(events) {
 
 async function refresh() {
   try {
-    const status = await getJSON("/api/status");
-    document.getElementById("health").textContent = status.run && status.run.running
+    const status = await getJSON(published ? "/status.json" : "/api/status");
+    document.getElementById("health").textContent = published ? "Published results" : status.run && status.run.running
       ? `Running ${status.run.repository}`
       : "Backend connected";
     document.getElementById("health").className = "health ok";
@@ -127,6 +147,7 @@ async function refresh() {
       renderTasks(tasks);
       state.taskSignature = signature;
     }
+    if (published) return;
     const run = status.run || {};
     document.querySelector("#run-form button").disabled = Boolean(run.running);
     document.getElementById("run-status").textContent = run.error ||
@@ -137,9 +158,10 @@ async function refresh() {
       loadDetail();
     }
   } catch (err) {
-    document.getElementById("health").textContent = "Backend unavailable";
+    document.getElementById("health").textContent = published ? "Results unavailable" : "Backend unavailable";
     document.getElementById("health").className = "health bad";
   }
+  if (published) return;
   try {
     renderEvents(await getJSON("/api/events"));
   } catch {
@@ -178,5 +200,13 @@ document.querySelectorAll(".tabs button").forEach((button) => {
 
 document.getElementById("gate-select").addEventListener("change", loadDetail);
 
+if (published) {
+  document.getElementById("run-section").hidden = true;
+  document.getElementById("events-section").hidden = true;
+  document.getElementById("logs-section").hidden = true;
+  document.getElementById("detail-empty").textContent = "Select a task to view its instruction and validation results.";
+  document.querySelector(".tabs").hidden = true;
+} else {
+  setInterval(refresh, 4000);
+}
 refresh();
-setInterval(refresh, 4000);

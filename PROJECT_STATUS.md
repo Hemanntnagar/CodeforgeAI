@@ -343,3 +343,13 @@ PYTHONPATH=src .venv/bin/python -m codeforge harbor package \
 PYTHONPATH=src .venv/bin/python -m codeforge harbor export \
   /tmp/custom-help-section-ordering /tmp/custom-help-section-ordering.zip
 ```
+
+## 6 December 2026 — Docker and deployment verification
+
+- Click passed the factory's Docker gates with the non-root package user, including the new upstream baseline gate. A separate Harbor 0.25.0 recheck passed lint, with Oracle reward 1.0 and Nop reward 0.0.
+- Zod built from its pinned snapshot and passed 599 Vitest files and 8,504 tests without type errors. The bundle-size suite passed on this revision.
+- JsonCpp's Docker image now includes Python so CMake discovers both reader/writer suites. All three CTest suites passed.
+- The project suite passed 113 tests. Chrome smoke tests exercised the local task detail and operator ZIP download, and the public dashboard's task detail and instruction download.
+- The public Vercel build includes validated results and instructions. Live task generation runs on the local Docker/Harbor host. The benchmark count remains one validated task out of 15. Automated generation of the remaining 14 requires a configured model-provider credential.
+
+[Vercel deployment instructions](README.md#deploy-the-public-dashboard-to-vercel)

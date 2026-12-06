@@ -217,6 +217,8 @@ def _generate_task(task, analyzer, ai):
                     failed = {gate.name: gate for gate in task.validation.gates if not gate.passed}
                     if any(name == "build" or "-setup-" in name for name in failed):
                         raise RuntimeError("Docker environment setup failed. Inspect the build or setup logs.")
+                    if "baseline" in failed:
+                        raise RuntimeError("The pinned upstream regression suite failed. Inspect the baseline log.")
                     if "noop" in failed:
                         task.tests = None
                         test_feedback = (

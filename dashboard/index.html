@@ -22,7 +22,7 @@
       <div id="metrics" class="cards"></div>
     </section>
 
-    <section aria-labelledby="run-heading">
+    <section id="run-section" aria-labelledby="run-heading">
       <h2 id="run-heading">Run pipeline</h2>
       <form id="run-form" class="run-form">
         <label>
@@ -79,13 +79,14 @@
           <pre id="file-view" tabindex="0"></pre>
         </div>
       </div>
-      <div>
+      <div id="logs-section">
         <h2 id="logs-heading">Execution logs</h2>
         <label>
           Gate log
           <select id="gate-select">
             <option value="oracle">oracle</option>
             <option value="build">build</option>
+            <option value="baseline">baseline</option>
             <option value="noop">no-op</option>
             <option value="regression">regression</option>
             <option value="mutation">mutation</option>
@@ -97,7 +98,7 @@
       </div>
     </section>
 
-    <section aria-labelledby="events-heading">
+    <section id="events-section" aria-labelledby="events-heading">
       <h2 id="events-heading">Live progress</h2>
       <ol id="events" class="events"></ol>
     </section>

@@ -73,6 +73,7 @@ def validate_package(task, evidence, regression, mutation, *, timeout=600, repea
     )
     solve = "bash /solution/solve.sh || exit 73; "
     stages = [
+        ("baseline", regression, 0, False),
         ("noop", verify, 10, False),
         ("oracle", solve + verify, 0, True),
         ("regression", solve + regression, 0, True),
@@ -95,6 +96,8 @@ def validate_package(task, evidence, regression, mutation, *, timeout=600, repea
                 "docker", "create", "--name", container, "--network", "none",
                 "--memory", f"{memory_mb}m", "--cpus", str(cpus), "--pids-limit", "512",
                 "--cap-drop", "ALL", "--security-opt", "no-new-privileges",
+                "--user", "codeforge", "--env", "HOME=/home/codeforge",
+                "--tmpfs", "/logs:rw,noexec,nosuid,nodev,size=16m,mode=1777",
                 "--entrypoint", "bash", image, "-c", script,
             ]
             try:
@@ -107,4 +110,6 @@ def validate_package(task, evidence, regression, mutation, *, timeout=600, repea
             finally:
                 subprocess.run(["docker", "rm", "-f", container], capture_output=True,
                                timeout=30, check=False)
+        if name == "baseline" and not gates[-1].passed:
+            break
     return ValidationReport(passed=all(gate.passed for gate in gates), gates=gates)

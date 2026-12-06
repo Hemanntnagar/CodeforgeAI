@@ -44,3 +44,20 @@ harbor run -p "$task" -a nop -y
 ```
 
 The existing package and these verification commands require no Gemini credential. [Architecture](docs/ARCHITECTURE.md) · [Submission notes](docs/SUBMISSION.md) · [Project status](PROJECT_STATUS.md) · [Click recheck evidence](evidence/click/recheck/)
+
+## Deploy the public dashboard to Vercel
+
+From the project root with the virtual environment active, build into an empty
+directory and deploy that directory with the Vercel CLI:
+
+```sh
+PYTHONPATH=src python -m codeforge.public_dashboard dist
+vercel --cwd dist
+```
+
+For a production deployment, use `vercel --cwd dist --prod`. Use a fresh
+output directory for each build. The exporter includes the verified task
+catalog, gate outcomes, and downloadable instructions. Use the local dashboard
+for live generation, logs, reference patches, and complete operator ZIPs.
+Generation requires a configured model provider, Docker, and Harbor on the
+machine running it. The published dashboard requires no runtime credentials.
