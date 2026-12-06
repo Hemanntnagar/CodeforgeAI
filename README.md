@@ -17,7 +17,7 @@ docker info
 export PYTHONPATH=src
 ```
 
-For new task generation, set `GEMINI_API_KEY` in the shell environment or the project's ignored `.env`. `AI_MODEL` overrides the existing default. Execution settings, gate timeouts, retry limits, and the 2 easy / 2 medium / 1 hard target live in `configs/execution.yaml`. Repository layouts and build commands live in `configs/repositories.yaml`.
+For new task generation, set `CURSOR_API_KEY` (or `GEMINI_API_KEY`) in the shell environment or the project's ignored `.env`. See `.env.example`. `AI_MODEL` overrides the provider default. Execution settings, gate timeouts, retry limits, and the 2 easy / 2 medium / 1 hard target live in `configs/execution.yaml`. Repository layouts and build commands live in `configs/repositories.yaml`.
 
 ## Run
 

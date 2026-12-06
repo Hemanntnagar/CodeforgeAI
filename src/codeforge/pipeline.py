@@ -26,8 +26,12 @@ from codeforge.validation.docker import validate_package
 from codeforge.validation.novelty import NoveltyValidator, RepositoryEvidence
 
 REWARD_CHECKS = ("harbor_lint", "harbor_oracle", "harbor_nop")
-KEY_BY_PROVIDER = {"gemini": "GEMINI_API_KEY", "openai": "OPENAI_API_KEY",
-                   "anthropic": "ANTHROPIC_API_KEY"}
+KEY_BY_PROVIDER = {
+    "gemini": "GEMINI_API_KEY",
+    "cursor": "CURSOR_API_KEY",
+    "openai": "OPENAI_API_KEY",
+    "anthropic": "ANTHROPIC_API_KEY",
+}
 
 
 def _write_json(path, data):

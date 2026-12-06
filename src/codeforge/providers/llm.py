@@ -31,11 +31,21 @@ class AIRequestError(RuntimeError):
     pass
 
 
+DEFAULT_MODEL = {
+    "gemini": "gemini-2.5-flash",
+    "cursor": "composer-2.5",
+    "openai": "gpt-4.1",
+    "anthropic": "claude-sonnet-4-20250514",
+}
+
+
 class AIProvider:
 
     def __init__(self, *, max_retries=None, cache_size=128, disk_cache=None):
         self.provider = os.getenv("AI_PROVIDER", "gemini").lower()
-        self.model = os.getenv("AI_MODEL") or "gemini-2.5-flash"
+        self.model = os.getenv("AI_MODEL") or DEFAULT_MODEL.get(
+            self.provider, "gemini-2.5-flash"
+        )
         self.max_retries = (
             int(os.getenv("AI_MAX_RETRIES", "2")) if max_retries is None else max_retries
         )
@@ -66,12 +76,22 @@ class AIProvider:
                 },
             )
 
+        elif self.provider == "cursor":
+            if not os.getenv("CURSOR_API_KEY"):
+                raise ValueError("Set CURSOR_API_KEY for the cursor AI provider.")
+
         elif self.provider == "openai":
             from openai import OpenAI
 
-            self.client = OpenAI(
-                api_key=os.environ["OPENAI_API_KEY"], max_retries=0, timeout=90.0
-            )
+            api_key = os.getenv("CURSOR_API_KEY") or os.getenv("OPENAI_API_KEY")
+            if not api_key:
+                raise ValueError(
+                    "Set CURSOR_API_KEY or OPENAI_API_KEY for the openai AI provider."
+                )
+            kwargs = {"api_key": api_key, "max_retries": 0, "timeout": 90.0}
+            if base_url := os.getenv("OPENAI_BASE_URL"):
+                kwargs["base_url"] = base_url
+            self.client = OpenAI(**kwargs)
 
         elif self.provider == "anthropic":
             from anthropic import Anthropic
@@ -105,14 +125,35 @@ class AIProvider:
 
             result = response.text
 
-        elif self.provider == "openai":
+        elif self.provider == "cursor":
+            from cursor_sdk import Agent, AgentOptions, LocalAgentOptions
 
-            response = self.client.responses.create(
-                model=self.model,
-                input=prompt
+            run = Agent.prompt(
+                prompt,
+                AgentOptions(
+                    api_key=os.environ["CURSOR_API_KEY"],
+                    model=self.model,
+                    local=LocalAgentOptions(cwd=str(ROOT)),
+                ),
             )
+            if run.status != "finished":
+                raise AIResponseError(f"Cursor agent run ended with status {run.status!r}")
+            result = run.result
 
-            result = response.output_text
+        elif self.provider == "openai":
+            if os.getenv("OPENAI_BASE_URL"):
+                response = self.client.chat.completions.create(
+                    model=self.model,
+                    messages=[{"role": "user", "content": prompt}],
+                    temperature=self.temperature,
+                )
+                result = response.choices[0].message.content or ""
+            else:
+                response = self.client.responses.create(
+                    model=self.model,
+                    input=prompt,
+                )
+                result = response.output_text
 
         elif self.provider == "anthropic":
 
