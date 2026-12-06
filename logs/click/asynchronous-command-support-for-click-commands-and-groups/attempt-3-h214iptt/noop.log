@@ -1,0 +1,415 @@
+FFFFFFFFFFFFFFFF...                                                      [100%]
+=================================== FAILURES ===================================
+_________ test_async_command_completes_after_suspension_and_exits_zero _________
+
+    def test_async_command_completes_after_suspension_and_exits_zero():
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            click.echo("done")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli)
+        assert result.exit_code == 0, result.output
+>       assert result.output == "done\n"
+E       AssertionError: assert '' == 'done\n'
+E         
+E         - done
+
+/tests/test_feature.py:19: AssertionError
+________________ test_async_command_return_value_non_standalone ________________
+
+    def test_async_command_return_value_non_standalone():
+        @click.command()
+        async def cli():
+            return 42
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, standalone_mode=False)
+        assert result.exception is None
+>       assert result.return_value == 42
+E       assert <coroutine object test_async_command_return_value_non_standalone.<locals>.cli at 0xffffb31eb740> == 42
+E        +  where <coroutine object test_async_command_return_value_non_standalone.<locals>.cli at 0xffffb31eb740> = <Result okay>.return_value
+
+/tests/test_feature.py:30: AssertionError
+_______________ test_async_group_parent_output_before_sync_child _______________
+
+    def test_async_group_parent_output_before_sync_child():
+        @click.group()
+        async def cli():
+            await asyncio.sleep(0)
+            click.echo("parent")
+    
+        @cli.command()
+        def child():
+            click.echo("child")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["child"])
+        assert result.exit_code == 0, result.output
+>       assert result.output == "parent\nchild\n"
+E       AssertionError: assert 'child\n' == 'parent\nchild\n'
+E         
+E         - parent
+E           child
+
+/tests/test_feature.py:46: AssertionError
+_______________ test_sync_group_parent_output_before_async_child _______________
+
+    def test_sync_group_parent_output_before_async_child():
+        @click.group()
+        def cli():
+            click.echo("parent")
+    
+        @cli.command()
+        async def child():
+            await asyncio.sleep(0)
+            click.echo("child")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["child"])
+        assert result.exit_code == 0, result.output
+>       assert result.output == "parent\nchild\n"
+E       AssertionError: assert 'parent\n' == 'parent\nchild\n'
+E         
+E           parent
+E         - child
+
+/tests/test_feature.py:62: AssertionError
+_____________ test_async_command_abort_after_suspension_exits_one ______________
+
+    def test_async_command_abort_after_suspension_exits_one():
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            raise click.Abort()
+    
+        runner = CliRunner()
+        result = runner.invoke(cli)
+>       assert result.exit_code == 1, result.output
+E       AssertionError: 
+E       assert 0 == 1
+E        +  where 0 = <Result okay>.exit_code
+
+/tests/test_feature.py:73: AssertionError
+_____________ test_async_invoke_on_running_loop_raises_before_body _____________
+
+    def test_async_invoke_on_running_loop_raises_before_body():
+        marker: list[int] = []
+    
+        @click.command()
+        async def cli():
+            marker.append(1)
+    
+        async def trigger() -> None:
+            ctx = click.Context(cli)
+            with warnings.catch_warnings(record=True) as caught:
+                warnings.simplefilter("always")
+                with pytest.raises(RuntimeError):
+                    cli.invoke(ctx)
+            assert marker == []
+            coro_warnings = [
+                w
+                for w in caught
+                if issubclass(w.category, RuntimeWarning)
+                and "coroutine" in str(w.message).lower()
+                and "never awaited" in str(w.message).lower()
+            ]
+            assert coro_warnings == []
+    
+>       asyncio.run(trigger())
+
+/tests/test_feature.py:99: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+/usr/local/lib/python3.12/asyncio/runners.py:195: in run
+    return runner.run(main)
+           ^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/runners.py:118: in run
+    return self._loop.run_until_complete(task)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+/usr/local/lib/python3.12/asyncio/base_events.py:691: in run_until_complete
+    return future.result()
+           ^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ 
+
+    async def trigger() -> None:
+        ctx = click.Context(cli)
+        with warnings.catch_warnings(record=True) as caught:
+            warnings.simplefilter("always")
+>           with pytest.raises(RuntimeError):
+                 ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E           Failed: DID NOT RAISE RuntimeError
+
+/tests/test_feature.py:87: Failed
+__________________ test_async_click_exception_standalone_mode __________________
+
+    def test_async_click_exception_standalone_mode():
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            raise click.ClickException("async error")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli)
+>       assert result.exit_code == 1, result.output
+E       AssertionError: 
+E       assert 0 == 1
+E        +  where 0 = <Result okay>.exit_code
+
+/tests/test_feature.py:110: AssertionError
+_____________ test_async_click_exception_propagates_non_standalone _____________
+
+    def test_async_click_exception_propagates_non_standalone():
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            raise click.ClickException("async error")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, standalone_mode=False, catch_exceptions=False)
+>       assert isinstance(result.exception, click.ClickException)
+E       AssertionError: assert False
+E        +  where False = isinstance(None, <class 'click.exceptions.ClickException'>)
+E        +    where None = <Result okay>.exception
+E        +    and   <class 'click.exceptions.ClickException'> = click.ClickException
+
+/tests/test_feature.py:122: AssertionError
+______________ test_async_plain_exception_propagates_same_object _______________
+
+    def test_async_plain_exception_propagates_same_object():
+        class TaggedError(RuntimeError):
+            pass
+    
+        @click.command()
+        async def cli():
+            await asyncio.sleep(0)
+            raise TaggedError("tagged")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, standalone_mode=False, catch_exceptions=False)
+>       assert type(result.exception) is TaggedError
+E       AssertionError: assert <class 'NoneType'> is <class 'test_feature.test_async_plain_exception_propagates_same_object.<locals>.TaggedError'>
+E        +  where <class 'NoneType'> = type(None)
+E        +    where None = <Result okay>.exception
+
+/tests/test_feature.py:137: AssertionError
+________ test_async_callback_receives_parsed_arguments_after_suspension ________
+
+    def test_async_callback_receives_parsed_arguments_after_suspension():
+        @click.command()
+        @click.option("--name", default="world")
+        async def cli(name):
+            await asyncio.sleep(0)
+            click.echo(f"hello {name}")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["--name", "click"])
+        assert result.exit_code == 0, result.output
+>       assert result.output == "hello click\n"
+E       AssertionError: assert '' == 'hello click\n'
+E         
+E         - hello click
+
+/tests/test_feature.py:151: AssertionError
+__________ test_async_callback_keeps_active_context_after_suspension ___________
+
+    def test_async_callback_keeps_active_context_after_suspension():
+        @click.command()
+        @click.pass_context
+        async def cli(ctx):
+            await asyncio.sleep(0)
+            click.echo(ctx.info_name or "")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, prog_name="mytool")/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:29: RuntimeWarning: coroutine 'test_async_command_return_value_non_standalone.<locals>.cli' was never awaited
+  gc.collect()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:29: RuntimeWarning: coroutine 'test_async_callback_keeps_active_context_after_suspension.<locals>.cli' was never awaited
+  gc.collect()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:29: RuntimeWarning: coroutine 'test_async_command_body_runs_once.<locals>.cli' was never awaited
+  gc.collect()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:29: RuntimeWarning: coroutine 'test_async_command_context_cleanup_runs_once.<locals>.cli' was never awaited
+  gc.collect()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+/usr/local/lib/python3.12/site-packages/_pytest/unraisableexception.py:29: RuntimeWarning: coroutine 'test_command_invoke_accepts_async_callback.<locals>.cmd' was never awaited
+  gc.collect()
+RuntimeWarning: Enable tracemalloc to get the object allocation traceback
+
+        assert result.exit_code == 0, result.output
+>       assert result.output == "cli\n"
+E       AssertionError: assert '' == 'cli\n'
+E         
+E         - cli
+
+/tests/test_feature.py:164: AssertionError
+______________________ test_async_command_body_runs_once _______________________
+
+    def test_async_command_body_runs_once():
+        runs = 0
+    
+        @click.command()
+        async def cli():
+            nonlocal runs
+            runs += 1
+            await asyncio.sleep(0)
+    
+        runner = CliRunner()
+        result = runner.invoke(cli)
+        assert result.exit_code == 0, result.output
+>       assert runs == 1
+E       assert 0 == 1
+
+/tests/test_feature.py:179: AssertionError
+_________________ test_async_command_context_cleanup_runs_once _________________
+
+    def test_async_command_context_cleanup_runs_once():
+        cleanup_count = 0
+    
+        @click.command()
+        @click.pass_context
+        async def cli(ctx):
+            def cleanup() -> None:
+                nonlocal cleanup_count
+                cleanup_count += 1
+    
+            ctx.call_on_close(cleanup)
+            await asyncio.sleep(0)
+    
+        runner = CliRunner()
+        result = runner.invoke(cli)
+        assert result.exit_code == 0, result.output
+>       assert cleanup_count == 1
+E       assert 0 == 1
+
+/tests/test_feature.py:198: AssertionError
+_______ test_chained_group_awaits_async_subcommands_for_result_callback ________
+
+    def test_chained_group_awaits_async_subcommands_for_result_callback():
+        @click.group(chain=True)
+        async def cli():
+            pass
+    
+        @cli.command()
+        async def first():
+            await asyncio.sleep(0)
+            return 1
+    
+        @cli.command()
+        async def second():
+            return 2
+    
+        @cli.result_callback()
+        def aggregate(values):
+            click.echo(",".join(str(v) for v in values))
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["first", "second"])
+        assert result.exit_code == 0, result.output
+>       assert result.output == "1,2\n"
+E       AssertionError: assert '<coroutine o...ffb2e2c040>\n' == '1,2\n'
+E         
+E         - 1,2
+E         + <coroutine object test_chained_group_awaits_async_subcommands_for_result_callback.<locals>.first at 0xffffb2ee7100>,<coroutine object test_chained_group_awaits_async_subcommands_for_result_callback.<locals>.second at 0xffffb2e2c040>
+
+/tests/test_feature.py:222: AssertionError
+_________ test_async_group_result_callback_receives_subcommand_result __________
+
+    def test_async_group_result_callback_receives_subcommand_result():
+        received: list[object] = []
+    
+        @click.group()
+        async def cli():
+            await asyncio.sleep(0)
+            click.echo("group")
+    
+        @cli.command()
+        def sub():
+            click.echo("sub")
+            return "payload"
+    
+        @cli.result_callback()
+        def process_result(value):
+            received.append(value)
+            click.echo(f"rc:{value}")
+    
+        runner = CliRunner()
+        result = runner.invoke(cli, ["sub"])
+        assert result.exit_code == 0, result.output
+        assert received == ["payload"]
+>       assert result.output == "group\nsub\nrc:payload\n"
+E       AssertionError: assert 'sub\nrc:payload\n' == 'group\nsub\nrc:payload\n'
+E         
+E         - group
+E           sub
+E           rc:payload
+
+/tests/test_feature.py:247: AssertionError
+__________________ test_command_invoke_accepts_async_callback __________________
+
+    def test_command_invoke_accepts_async_callback():
+        @click.command()
+        @click.argument("value")
+        async def cmd(value):
+            await asyncio.sleep(0)
+            return value.upper()
+    
+        runner = CliRunner()
+        result = runner.invoke(cmd, ["hello"], standalone_mode=False)
+        assert result.exception is None
+>       assert result.return_value == "HELLO"
+E       AssertionError: assert <coroutine object test_command_invoke_accepts_async_callback.<locals>.cmd at 0xffffb2ee6c80> == 'HELLO'
+E        +  where <coroutine object test_command_invoke_accepts_async_callback.<locals>.cmd at 0xffffb2ee6c80> = <Result okay>.return_value
+
+/tests/test_feature.py:260: AssertionError
+=============================== warnings summary ===============================
+test_feature.py::test_async_group_parent_output_before_sync_child
+  /app/src/click/core.py:2074: RuntimeWarning: coroutine 'test_async_group_parent_output_before_sync_child.<locals>.cli' was never awaited
+    super().invoke(ctx)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+test_feature.py::test_chained_group_awaits_async_subcommands_for_result_callback
+  /app/src/click/core.py:2086: RuntimeWarning: coroutine 'test_chained_group_awaits_async_subcommands_for_result_callback.<locals>.cli' was never awaited
+    super().invoke(ctx)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+test_feature.py::test_chained_group_awaits_async_subcommands_for_result_callback
+  /app/src/click/core.py:1583: RuntimeWarning: coroutine 'test_chained_group_awaits_async_subcommands_for_result_callback.<locals>.second' was never awaited
+    rv = self.invoke(ctx)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+test_feature.py::test_chained_group_awaits_async_subcommands_for_result_callback
+  /app/src/click/core.py:1583: RuntimeWarning: coroutine 'test_chained_group_awaits_async_subcommands_for_result_callback.<locals>.first' was never awaited
+    rv = self.invoke(ctx)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+test_feature.py::test_async_group_result_callback_receives_subcommand_result
+  /app/src/click/core.py:2074: RuntimeWarning: coroutine 'test_async_group_result_callback_receives_subcommand_result.<locals>.cli' was never awaited
+    super().invoke(ctx)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=========================== short test summary info ============================
+FAILED ../tests/test_feature.py::test_async_command_completes_after_suspension_and_exits_zero
+FAILED ../tests/test_feature.py::test_async_command_return_value_non_standalone
+FAILED ../tests/test_feature.py::test_async_group_parent_output_before_sync_child
+FAILED ../tests/test_feature.py::test_sync_group_parent_output_before_async_child
+FAILED ../tests/test_feature.py::test_async_command_abort_after_suspension_exits_one
+FAILED ../tests/test_feature.py::test_async_invoke_on_running_loop_raises_before_body
+FAILED ../tests/test_feature.py::test_async_click_exception_standalone_mode
+FAILED ../tests/test_feature.py::test_async_click_exception_propagates_non_standalone
+FAILED ../tests/test_feature.py::test_async_plain_exception_propagates_same_object
+FAILED ../tests/test_feature.py::test_async_callback_receives_parsed_arguments_after_suspension
+FAILED ../tests/test_feature.py::test_async_callback_keeps_active_context_after_suspension
+FAILED ../tests/test_feature.py::test_async_command_body_runs_once - assert 0...
+FAILED ../tests/test_feature.py::test_async_command_context_cleanup_runs_once
+FAILED ../tests/test_feature.py::test_chained_group_awaits_async_subcommands_for_result_callback
+FAILED ../tests/test_feature.py::test_async_group_result_callback_receives_subcommand_result
+FAILED ../tests/test_feature.py::test_command_invoke_accepts_async_callback
+16 failed, 3 passed, 5 warnings in 0.24s

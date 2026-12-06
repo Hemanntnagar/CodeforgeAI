@@ -1,0 +1,10 @@
+{
+  "repository": "click",
+  "commit": "08b803cf32ceb2ae6a772c62d5da42757a897d44",
+  "validated": {
+    "easy": 2,
+    "medium": 1
+  },
+  "requested": 5,
+  "complete": false
+}

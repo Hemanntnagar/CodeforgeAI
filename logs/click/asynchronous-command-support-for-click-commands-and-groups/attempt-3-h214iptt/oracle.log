@@ -1,0 +1,4 @@
+patching file src/click/core.py
+patching file src/click/decorators.py
+...................                                                      [100%]
+19 passed in 0.18s

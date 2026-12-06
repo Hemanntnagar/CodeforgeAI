@@ -1,0 +1,37 @@
+{
+  "repository": "jsoncpp",
+  "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
+  "slug": "value-tree-nesting-depth-metric",
+  "difficulty": "easy",
+  "feature": {
+    "title": "Value Tree Nesting Depth Metric",
+    "description": "Add a public Json::Value method that reports the maximum nesting depth of arrays and objects in a value tree, treating scalar nodes as depth zero.",
+    "difficulty": "easy",
+    "category": "Value API",
+    "motivation": "Services enforcing depth limits or diagnosing deeply nested payloads need an O(n) introspection helper without reimplementing tree walks in application code.",
+    "target_files": [
+      "include/json/value.h",
+      "src/lib_json/json_value.cpp"
+    ],
+    "acceptance_criteria": [
+      "Json::Value exposes unsigned maxNestingDepth() const documented on the class.",
+      "Scalars (null, bool, numeric, string) and empty arrays/objects return 0.",
+      "A nested array such as [1, [2, [3]]] returns 2; a flat object with only scalar members returns 1.",
+      "Existing jsoncpp unit tests continue to pass without behavioral changes to parsing or serialization.",
+      "New unit coverage in the existing test harness asserts at least five depth scenarios including a wide-but-shallow tree."
+    ],
+    "edge_cases": [
+      "nullValue with no children returns 0 rather than throwing.",
+      "Arrays padded with null slots via operator[] still count toward depth when inner arrays/objects are present.",
+      "Very deep trees (hundreds of levels) complete without stack overflow by using an iterative or tail-recursive walk.",
+      "Shared or cyclic structures are not supported by Value; depth measurement assumes a proper tree."
+    ]
+  },
+  "requirements": null,
+  "tests": null,
+  "solution": null,
+  "validation": null,
+  "task_dir": null,
+  "status": "generation_failed",
+  "error": "Value Tree Nesting Depth Metric: requirements quality gate exhausted: Cursor agent run ended with status 'error'"
+}

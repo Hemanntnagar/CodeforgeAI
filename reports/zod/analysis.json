@@ -89299,9 +89299,9 @@
     "declared_package_managers": {
       "package.json": "nub@0.8.3"
     },
-    "install_command": "npm install -g @nubjs/nub@0.8.3 && nub install",
+    "install_command": "npm install -g @nubjs/nub@0.8.3 && nub install --frozen-lockfile",
     "build_command": "nub run build",
-    "test_command": "nub run test"
+    "test_command": "nub exec --node vitest run"
   },
   "functionality_index": [
     "\"~standard\"",

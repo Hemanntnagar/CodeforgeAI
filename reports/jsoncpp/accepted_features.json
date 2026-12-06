@@ -1,0 +1,169 @@
+{
+  "repository": "jsoncpp",
+  "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
+  "provider": "cursor",
+  "model": "composer-2.5",
+  "run_id": "686d3451b23d4afda03f6ef4a2583086",
+  "target": {
+    "easy": 2,
+    "medium": 2,
+    "hard": 1
+  },
+  "accepted_counts": {
+    "easy": 2,
+    "medium": 0,
+    "hard": 0
+  },
+  "unfilled_slots": [
+    3,
+    4,
+    5
+  ],
+  "novelty_scope": "Local commit and sampled Git history only. Semantic judgments require human review.",
+  "features": [
+    {
+      "slot": 1,
+      "attempt": 0,
+      "feature": {
+        "title": "Value Tree Nesting Depth Metric",
+        "description": "Add a public Json::Value method that reports the maximum nesting depth of arrays and objects in a value tree, treating scalar nodes as depth zero.",
+        "difficulty": "easy",
+        "category": "Value API",
+        "motivation": "Services enforcing depth limits or diagnosing deeply nested payloads need an O(n) introspection helper without reimplementing tree walks in application code.",
+        "target_files": [
+          "include/json/value.h",
+          "src/lib_json/json_value.cpp"
+        ],
+        "acceptance_criteria": [
+          "Json::Value exposes unsigned maxNestingDepth() const documented on the class.",
+          "Scalars (null, bool, numeric, string) and empty arrays/objects return 0.",
+          "A nested array such as [1, [2, [3]]] returns 2; a flat object with only scalar members returns 1.",
+          "Existing jsoncpp unit tests continue to pass without behavioral changes to parsing or serialization.",
+          "New unit coverage in the existing test harness asserts at least five depth scenarios including a wide-but-shallow tree."
+        ],
+        "edge_cases": [
+          "nullValue with no children returns 0 rather than throwing.",
+          "Arrays padded with null slots via operator[] still count toward depth when inner arrays/objects are present.",
+          "Very deep trees (hundreds of levels) complete without stack overflow by using an iterative or tail-recursive walk.",
+          "Shared or cyclic structures are not supported by Value; depth measurement assumes a proper tree."
+        ]
+      },
+      "verdict": {
+        "classification": "novel",
+        "confidence": 0.91,
+        "method": "semantic",
+        "reason": "Json::Value already supports iteration and size/empty introspection (evidence 1, 4) but exposes no method to measure maximum array/object nesting on a constructed tree. Existing depth handling is limited to CharReader parse-time stackLimit enforcement exercised in fuzz tests (evidence 5), which errors during readValue() rather than reporting depth on an existing Value. Adding documented maxNestingDepth() in value.h/json_value.cpp is a small O(n) tree walk with no change to parsing or serialization, matching the stated edge cases.",
+        "evidence": [
+          {
+            "kind": "source",
+            "path": "include/json/value.h",
+            "line": 1096,
+            "excerpt": "  ValueIterator it_;",
+            "provenance": {
+              "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
+              "path": "include/json/value.h",
+              "content_source": "git",
+              "blob": "171f20acf972a806ad4122bafe0ccc3af4155b68"
+            }
+          },
+          {
+            "kind": "source",
+            "path": "src/lib_json/json_valueiterator.inl",
+            "line": 119,
+            "excerpt": "    const Value::ObjectValues::iterator& current)",
+            "provenance": {
+              "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
+              "path": "src/lib_json/json_valueiterator.inl",
+              "content_source": "git",
+              "blob": "4e77f368bb93a054869fe19a45de62a5263624b0"
+            }
+          },
+          {
+            "kind": "test",
+            "path": "src/test_lib_json/fuzz.cpp",
+            "line": 42,
+            "excerpt": "  // the depth-limit error paths are reachable without huge inputs.",
+            "provenance": {
+              "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
+              "path": "src/test_lib_json/fuzz.cpp",
+              "content_source": "git",
+              "blob": "d79f80209791a1646346552a1c400a1d75d7c077"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "slot": 2,
+      "attempt": 0,
+      "feature": {
+        "title": "Recursive Comment Stripping on Value",
+        "description": "Add Json::Value::stripComments() to remove all stored comments from a value and every descendant, leaving payloads and structure unchanged.",
+        "difficulty": "easy",
+        "category": "Value API",
+        "motivation": "Pipelines that normalize JSON for diffing or storage often need to discard comment metadata collected during parse without cloning entire documents manually.",
+        "target_files": [
+          "include/json/value.h",
+          "src/lib_json/json_value.cpp"
+        ],
+        "acceptance_criteria": [
+          "void stripComments() is declared on Json::Value and clears comments on the receiver and all nested values.",
+          "After stripComments(), hasComment() returns false for every CommentPlacement slot on every visited node.",
+          "Member names, array sizes, and scalar payloads match pre-strip state (verified via compare or operator==).",
+          "Round-trip write with StreamWriterBuilder commentStyle \"All\" emits no comment tokens after stripping.",
+          "Calling stripComments() on a default-constructed null Value is a no-op and does not change type()."
+        ],
+        "edge_cases": [
+          "Values with comments only on the root and no children are fully cleared in one call.",
+          "Large object maps strip comments without reordering members.",
+          "stripComments() on an array containing only null elements does not alter array size.",
+          "Comments attached via setComment on nested members are removed while sibling payloads remain independent."
+        ]
+      },
+      "verdict": {
+        "classification": "novel",
+        "confidence": 0.92,
+        "method": "semantic",
+        "reason": "Json::Value already attaches comment text per node across CommentPlacement slots (evidence 1) via setComment/hasComment/getComment, and serialization with commentStyle \"All\" re-emits stored comments (evidence 5), but there is no API to clear comment metadata recursively while keeping payloads and tree shape. Existing swapPayload/copyPayload explicitly swap or copy structure only and leave comments on each node untouched, which is the opposite of bulk stripping and still requires application code to walk the tree. stripComments() is feasible with an O(n) walk over array/object children and resetting comments_ the same way initBasic does (pattern visible near Value internals in json_value.cpp, evidence 4). This is functionally distinct from the previous maxNestingDepth proposal, which only reads nesting and does not mutate comment storage.",
+        "evidence": [
+          {
+            "kind": "source",
+            "path": "include/json/value.h",
+            "line": 133,
+            "excerpt": "  commentBefore = 0,      ///< a comment placed on the line before a value",
+            "provenance": {
+              "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
+              "path": "include/json/value.h",
+              "content_source": "git",
+              "blob": "171f20acf972a806ad4122bafe0ccc3af4155b68"
+            }
+          },
+          {
+            "kind": "source",
+            "path": "src/lib_json/json_value.cpp",
+            "line": 193,
+            "excerpt": "// ValueInternals...",
+            "provenance": {
+              "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
+              "path": "src/lib_json/json_value.cpp",
+              "content_source": "git",
+              "blob": "5d3ddfd8aad29185979c16086ba27039e4a4ba81"
+            }
+          },
+          {
+            "kind": "test",
+            "path": "src/test_lib_json/main.cpp",
+            "line": 2577,
+            "excerpt": "    const Json::String expected(\"\\\"hello\\\" //commentAfterValueOnSameLine\\n\");",
+            "provenance": {
+              "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
+              "path": "src/test_lib_json/main.cpp",
+              "content_source": "git",
+              "blob": "313e9f9472708012b7f7296a36fb431fc896281e"
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

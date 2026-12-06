@@ -12633,8 +12633,8 @@
     "package_managers": {},
     "declared_package_managers": {},
     "install_command": null,
-    "build_command": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJSONCPP_WITH_TESTS=ON && cmake --build build --parallel 2",
-    "test_command": "ctest --test-dir build --output-on-failure"
+    "build_command": "cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DJSONCPP_WITH_TESTS=ON -DCMAKE_REQUIRE_FIND_PACKAGE_Python3=ON && cmake --build build --parallel 2",
+    "test_command": "ctest --test-dir build --output-on-failure --no-tests=error"
   },
   "functionality_index": [
     "(T::*TMemFn)",

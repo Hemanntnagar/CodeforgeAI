@@ -46,6 +46,7 @@ class FeatureDiscovery:
                     "test_file_count", "documentation_count",
                 )
             },
+            "allowed_target_files": sorted(analysis["source_files"]),
             "retrieved_context": retrieved,
         }
 
@@ -72,7 +73,8 @@ Rules:
 3. Do not generate simple documentation-only tasks.
 4. Each feature must be independently testable.
 5. Preserve existing backward compatibility.
-6. Use actual repository file paths.
+6. Copy each target_files entry exactly from allowed_target_files. Test files
+   and paths outside that list cannot be targets.
 7. Include measurable acceptance criteria.
 8. Include meaningful edge cases.
 9. Avoid duplicate or overlapping features.
@@ -110,7 +112,7 @@ Repository context:
         ]:
             raise ValueError("Incorrect difficulty distribution")
 
-        valid_files = set(self.analyzer.analyze()["source_files"])
+        valid_files = set(context["allowed_target_files"])
 
         for feature in features:
             for filename in feature.target_files:
