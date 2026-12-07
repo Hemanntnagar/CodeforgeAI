@@ -1,0 +1,112 @@
+{
+  "repository": "zod",
+  "commit": "9758cb66f47e82328f80ca59974dad0707f9ed48",
+  "provider": "gemini",
+  "model": "gemini-flash-latest",
+  "features": [
+    {
+      "title": "Support ISO 8601 Duration String Validation in Zod v3",
+      "description": "Add a new validation method `.duration()` to `ZodString` in `packages/zod/src/v3/types.ts` along with the corresponding error issue handling in `packages/zod/src/v3/errors.ts` and `packages/zod/src/v3/ZodError.ts`. The check validates whether a string matches the ISO 8601 duration format (e.g., 'P3Y6M4DT12H30M5S' or 'PT15M').",
+      "difficulty": "easy",
+      "category": "validation",
+      "motivation": "While 'duration' is already declared as a `StringValidation` literal union type in `ZodError.ts`, `z.string().duration()` is not implemented in v3 `ZodString`. Adding standard ISO duration validation ensures developers can validate duration strings without writing custom regexes.",
+      "target_files": [
+        "packages/zod/src/v3/types.ts",
+        "packages/zod/src/v3/errors.ts",
+        "packages/zod/src/v3/ZodError.ts"
+      ],
+      "acceptance_criteria": [
+        "`z.string().duration()` is available and returns an instance of `ZodString` with an ISO 8601 duration validation check added.",
+        "Valid ISO 8601 duration strings such as 'P3Y6M4DT12H30M5S', 'P1D', and 'PT0.5S' pass validation.",
+        "Invalid strings fail with a `ZodIssueCode.invalid_string` issue whose `validation` property equals `'duration'`."
+      ],
+      "edge_cases": [
+        "Strings with empty components such as 'P' or 'PT' without following numbers and designators must fail.",
+        "Negative designators or unexpected whitespace inside the duration string must be rejected.",
+        "Supports fractional components only on the smallest (last) unit present in the string (e.g. 'PT0.5S')."
+      ]
+    },
+    {
+      "title": "Include Invalid Property Key in Record Error Issues",
+      "description": "Enhance error reporting for invalid record keys in `packages/zod/src/v4/core/parse.ts` and `packages/zod/src/v4/classic/parse.ts` by annotating the resulting issue or issue context with the key value that failed validation when validating record keys against `keyType`.",
+      "difficulty": "easy",
+      "category": "error-handling",
+      "motivation": "When record key validation fails, debugging issues is difficult if the user cannot determine which key failed from the error path alone, especially in complex transformations or loose records where keys may be dynamic.",
+      "target_files": [
+        "packages/zod/src/v4/core/parse.ts",
+        "packages/zod/src/v4/classic/parse.ts"
+      ],
+      "acceptance_criteria": [
+        "When a record key fails key validation, the issue path correctly points to the invalid key and the issue's received value matches the failed key string.",
+        "Existing record value validation errors remain untouched and correctly point to the key in their path."
+      ],
+      "edge_cases": [
+        "Special key names such as '__proto__', 'constructor', and empty string `\"\"` must not break key validation or error emission.",
+        "Records with numeric or symbol-coerced string keys must emit strings matching the exact dictionary property key."
+      ]
+    },
+    {
+      "title": "Support readOnly and writeOnly Keywords in fromJSONSchema",
+      "description": "Extend `fromJSONSchema` in `packages/zod/src/v4/classic/from-json-schema.ts` to recognize `readOnly` and `writeOnly` schema properties and automatically store them in the schema's registry metadata or schema definition when a registry is provided.",
+      "difficulty": "medium",
+      "category": "interoperability",
+      "motivation": "JSON Schema and OpenAPI widely use `readOnly` and `writeOnly` to denote API input vs output schema fields. Currently, these attributes are ignored or treated as generic unrecognized metadata rather than structured properties.",
+      "target_files": [
+        "packages/zod/src/v4/classic/from-json-schema.ts"
+      ],
+      "acceptance_criteria": [
+        "When `fromJSONSchema` parses a JSON schema containing `readOnly: true` or `writeOnly: true`, the metadata is properly captured in the target `registry` when specified in options.",
+        "If both are present or boolean values are false, the parsed metadata matches the explicit boolean values passed.",
+        "Nested properties inside object schemas retain their respective `readOnly` and `writeOnly` flags in the schema registry."
+      ],
+      "edge_cases": [
+        "Schemas with `readOnly: false` or `writeOnly: false` should preserve the explicit boolean rather than defaulting or omitting.",
+        "Circular JSON Schema references referencing a definition with `readOnly` or `writeOnly` preserve the metadata on the resolved schema."
+      ]
+    },
+    {
+      "title": "Support Content MediaType and Encoding in Zod Core String Checks and JSON Schema Generation",
+      "description": "Add support for `contentMediaType` and `contentEncoding` constraints on string schemas in `packages/zod/src/v4/core/checks.ts`, `packages/zod/src/v4/core/schemas.ts`, and `packages/zod/src/v4/core/json-schema-processors.ts` to allow modeling base64 payloads, JSON strings, or MIME-typed inputs that export to standard JSON Schema draft-07/2020-12 keywords.",
+      "difficulty": "medium",
+      "category": "json-schema",
+      "motivation": "RFC draft-07 and draft 2020-12 define `contentMediaType` and `contentEncoding` for string validation (e.g., validating that a string is a base64-encoded application/json string). Supporting this in Zod Core string checks allows roundtripping with JSON Schema without losing media type specifications.",
+      "target_files": [
+        "packages/zod/src/v4/core/checks.ts",
+        "packages/zod/src/v4/core/schemas.ts",
+        "packages/zod/src/v4/core/json-schema-processors.ts"
+      ],
+      "acceptance_criteria": [
+        "`$ZodCheckContentMediaType` and `$ZodCheckContentEncoding` checks are added to `packages/zod/src/v4/core/checks.ts`.",
+        "`toJSONSchema` correctly serializes string schemas with these checks into `contentMediaType` and `contentEncoding` properties in drafts 07 and 2020-12.",
+        "Parsing strings with `contentEncoding: 'base64'` validates valid base64 strings and fails on invalid characters or padding."
+      ],
+      "edge_cases": [
+        "Strings that are not valid base64 (e.g., invalid characters, invalid length not multiple of 4, bad padding) fail validation with an invalid string error.",
+        "Draft targets like OpenAPI 3.0 that do not support `contentMediaType`/`contentEncoding` directly should omit these keywords or degrade gracefully according to target rules."
+      ]
+    },
+    {
+      "title": "Implement Exact Optional Property Semantics in Object Compilation and Schema Parsing",
+      "description": "Add optional configuration and runtime checking for TypeScript `exactOptionalPropertyTypes` semantics in `packages/zod/src/v4/core/schemas.ts`, `packages/zod/src/v4/core/compile.ts`, and `packages/zod/src/v4/classic/schemas.ts`. When exact optional mode is enabled on an object schema, distinguishing between omitted keys and explicitly provided `undefined` values during parsing and compilation.",
+      "difficulty": "hard",
+      "category": "core-engine",
+      "motivation": "TypeScript's `exactOptionalPropertyTypes` distinguishes `{ prop?: string }` (where `prop` may be omitted, but cannot be `{ prop: undefined }` unless typed `prop?: string | undefined`). Zod currently treats omitted keys and keys explicitly set to `undefined` identically across object schemas.",
+      "target_files": [
+        "packages/zod/src/v4/core/schemas.ts",
+        "packages/zod/src/v4/core/compile.ts",
+        "packages/zod/src/v4/classic/schemas.ts"
+      ],
+      "acceptance_criteria": [
+        "Object schemas support an `exactOptional` mode option via method or configuration (e.g. `z.object({...}).exactOptional()`).",
+        "When `exactOptional` is true, an object omitted of the property succeeds, while `{ prop: undefined }` fails if the property schema does not explicitly include `z.undefined()`.",
+        "Compiled parsing functions generated via `packages/zod/src/v4/core/compile.ts` enforce the exact optional distinction using `'prop' in obj` checks and maintain high JIT performance.",
+        "Standard non-exact object behavior remains unchanged and fully backwards compatible by default."
+      ],
+      "edge_cases": [
+        "Objects with inherited prototype properties matching the key must check `Object.prototype.hasOwnProperty.call(input, key)` or equivalent rather than `'in'` where appropriate.",
+        "Passthrough / strip / strict modes on objects must continue to behave properly alongside `exactOptional`.",
+        "Transformations and defaults applied to optional fields must differentiate between an explicitly present `undefined` and an absent key."
+      ]
+    }
+  ]
+}

@@ -1,9 +1,9 @@
 {
   "repository": "jsoncpp",
   "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
-  "provider": "cursor",
-  "model": "composer-2.5",
-  "run_id": "686d3451b23d4afda03f6ef4a2583086",
+  "provider": "gemini",
+  "model": "gemini-4-hydrogen",
+  "run_id": "1846ae43d42742a8a0eeff16fc415582",
   "target": {
     "easy": 2,
     "medium": 2,
@@ -11,159 +11,10 @@
   },
   "accepted_counts": {
     "easy": 2,
-    "medium": 0,
-    "hard": 0
+    "medium": 2,
+    "hard": 1
   },
-  "unfilled_slots": [
-    3,
-    4,
-    5
-  ],
+  "unfilled_slots": [],
   "novelty_scope": "Local commit and sampled Git history only. Semantic judgments require human review.",
-  "features": [
-    {
-      "slot": 3,
-      "attempt": 0,
-      "feature": {
-        "title": "Deterministic Object Key Ordering in StreamWriter",
-        "description": "Extend StreamWriterBuilder with an opt-in sortKeys setting that serializes object members in lexicographic UTF-8 byte order while preserving existing default output order when disabled.",
-        "difficulty": "medium",
-        "category": "Serialization",
-        "motivation": "Stable, canonical JSON output simplifies content hashing, test snapshots, and VCS diffs when object key insertion order varies at runtime.",
-        "target_files": [
-          "include/json/writer.h",
-          "src/lib_json/json_writer.cpp"
-        ],
-        "acceptance_criteria": [
-          "StreamWriterBuilder documents a boolean settings_ key \"sortKeys\" (default false) in writer.h and setDefaults().",
-          "With sortKeys true, writeString output lists object keys in ascending lexicographic order at every nesting level.",
-          "With sortKeys false or unset, serialized text for existing regression fixtures is byte-identical to the pinned baseline.",
-          "validate() rejects non-boolean sortKeys values by reporting the key in invalid settings.",
-          "Arrays and primitive element order are never reordered by sortKeys."
-        ],
-        "edge_cases": [
-          "Empty objects and objects with a single member produce the same JSON with sortKeys on or off.",
-          "Member names containing embedded null bytes sort by full byte sequence length and content.",
-          "Unicode keys are ordered by UTF-8 bytes, not localized collation.",
-          "sortKeys combined with dropNullPlaceholders or enableYAMLCompatibility still emits valid JSON for all documented writer modes."
-        ]
-      },
-      "verdict": {
-        "classification": "overlapping",
-        "confidence": 0.91,
-        "method": "semantic",
-        "reason": "StreamWriter serialization already emits object members in ascending UTF-8 byte order: BuiltStyledStreamWriter (and other writers) call Value::getMemberNames(), which iterates the object std::map<CZString,Value> in CZString lexicographic (memcmp) order, so sortKeys true would largely reproduce the current default rather than compensate for runtime insertion-order variation, which the map already normalizes. Evidence 1 shows StreamWriterBuilder documents settings such as enableYAMLCompatibility and dropNullPlaceholders but no sortKeys; evidence 2 situates json_writer.cpp as the writer implementation path (object emission via getMemberNames at objectValue). Implementing sortKeys is feasible (add setting, optional std::sort, wire through newStreamWriter), but the primary acceptance behavior overlaps existing output; only ancillary pieces such as documenting the flag and type-checking sortKeys in validate() are new, and validate() today only rejects unknown keys, not invalid types for known keys. This differs from the listed previous proposals, which extend Value introspection/mutation, not StreamWriter settings.",
-        "evidence": [
-          {
-            "kind": "source",
-            "path": "include/json/writer.h",
-            "line": 84,
-            "excerpt": "*   std::unique_ptr<Json::StreamWriter> writer(",
-            "provenance": {
-              "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
-              "path": "include/json/writer.h",
-              "content_source": "git",
-              "blob": "8d1c6e53590ad1345c69eb78c2a1c6581849adba"
-            }
-          },
-          {
-            "kind": "source",
-            "path": "src/lib_json/json_writer.cpp",
-            "line": 790,
-            "excerpt": "void StyledStreamWriter::writeCommentAfterValueOnSameLine(const Value& root) {",
-            "provenance": {
-              "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
-              "path": "src/lib_json/json_writer.cpp",
-              "content_source": "git",
-              "blob": "72799445d1c35fa1c2337e54c510b937a34e997a"
-            }
-          },
-          {
-            "kind": "test",
-            "path": "src/test_lib_json/main.cpp",
-            "line": 2859,
-            "excerpt": "  Json::StreamWriterBuilder b;",
-            "provenance": {
-              "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
-              "path": "src/test_lib_json/main.cpp",
-              "content_source": "git",
-              "blob": "313e9f9472708012b7f7296a36fb431fc896281e"
-            }
-          }
-        ]
-      }
-    },
-    {
-      "slot": 4,
-      "attempt": 0,
-      "feature": {
-        "title": "CharReader Maximum Input Byte Limit",
-        "description": "Add a CharReaderBuilder setting maxInputBytes that causes parse to fail safely when the supplied document span exceeds the configured limit, including bounds checks during parseFromStream.",
-        "difficulty": "medium",
-        "category": "Parsing",
-        "motivation": "Network-facing parsers need a cheap guard against multi-gigabyte inputs before allocating unbounded structures, complementing the existing stackLimit depth control.",
-        "target_files": [
-          "include/json/reader.h",
-          "src/lib_json/json_reader.cpp"
-        ],
-        "acceptance_criteria": [
-          "CharReaderBuilder documents unsigned integer setting \"maxInputBytes\" with default 0 meaning unlimited.",
-          "parse(begin, end, ...) returns false when (end - begin) exceeds maxInputBytes and leaves structured error text mentioning the limit.",
-          "parseFromStream fails before consuming more than maxInputBytes when the setting is positive.",
-          "Inputs within the limit parse identically to baseline for at least three existing reader fixtures.",
-          "validate() flags maxInputBytes values that are not unsigned integers."
-        ],
-        "edge_cases": [
-          "maxInputBytes of 0 disables the check and preserves legacy behavior for all existing callers.",
-          "A document exactly equal to the limit parses successfully.",
-          "Incremental stream reads stop at the first byte beyond the limit without partial root mutation.",
-          "Combining maxInputBytes with skipBom still counts BOM bytes toward the limit when present."
-        ]
-      },
-      "verdict": {
-        "classification": "needs_refinement",
-        "confidence": 1.0,
-        "method": "uncited",
-        "reason": "Malformed novelty assessment.",
-        "evidence": []
-      }
-    },
-    {
-      "slot": 5,
-      "attempt": 0,
-      "feature": {
-        "title": "RFC 6901 JSON Pointer Resolution",
-        "description": "Implement JSON Pointer lookup helpers that resolve RFC 6901 pointers (including ~0 and ~1 escapes) against a Json::Value document, with const lookup and a mutating resolve that creates missing object/array segments only when explicitly requested.",
-        "difficulty": "hard",
-        "category": "Value API",
-        "motivation": "Configuration APIs and patch workflows increasingly use standard JSON Pointers; the existing experimental Path class uses a different syntax and is not interchangeable with RFC 6901 tooling.",
-        "target_files": [
-          "include/json/value.h",
-          "src/lib_json/json_value.cpp",
-          "include/json/forwards.h"
-        ],
-        "acceptance_criteria": [
-          "Public API includes const Value* resolvePointer(const Value& root, const char* pointer, String* error) and Value* resolvePointer(Value& root, const char* pointer, bool create, String* error).",
-          "Pointer \"\" (empty string) resolves to root; \"/a/0/b\" resolves array index 0 and object key b on sample documents.",
-          "Tokens \"~1\" and \"~0\" decode to \"/\" and \"~\" in member names per RFC 6901.",
-          "Invalid pointers (leading character other than '/' when non-empty, out-of-range array index, type mismatch) set a non-empty error string and return nullptr without modifying root when create is false.",
-          "When create is true, missing intermediate object keys and array indices (appending only at end) are created as null placeholders and the final reference is returned for assignment."
-        ],
-        "edge_cases": [
-          "Pointer \"/\" addressing a key that is an empty string resolves correctly.",
-          "Numeric tokens that are not valid ArrayIndex values are rejected instead of coercing.",
-          "Lookup through nullValue without create returns nullptr and a descriptive error.",
-          "resolvePointer on a const document never triggers structural mutation even if create is accidentally passed to the non-const overload incorrectly documented.",
-          "Duplicate slashes or a trailing slash segment are handled per RFC rules (empty reference tokens) with tested outcomes."
-        ]
-      },
-      "verdict": {
-        "classification": "needs_refinement",
-        "confidence": 1.0,
-        "method": "uncited",
-        "reason": "Malformed novelty assessment.",
-        "evidence": []
-      }
-    }
-  ]
+  "features": []
 }

@@ -1,0 +1,102 @@
+{
+  "repository": "jsoncpp",
+  "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
+  "slug": "add-value-typename-human-readable-type-inspection-methods",
+  "difficulty": "easy",
+  "feature": {
+    "title": "Add Value::typeName() human-readable type inspection methods",
+    "description": "Add a const member method `const char* Value::typeName() const` and a static helper `static const char* Value::typeName(ValueType type)` to `Json::Value` that return canonical lowercase type names for all JSON value types (`\"null\"`, `\"int\"`, `\"uint\"`, `\"real\"`, `\"string\"`, `\"boolean\"`, `\"array\"`, `\"object\"`, or `\"unknown\"` for invalid enum values).",
+    "difficulty": "easy",
+    "category": "api",
+    "motivation": "Callers currently have to write repetitive `switch (val.type())` statements when generating schema validation diagnostics, error messages, or debug logs. Providing a built-in `typeName()` helper standardizes type reporting across applications.",
+    "target_files": [
+      "include/json/value.h",
+      "src/lib_json/json_value.cpp"
+    ],
+    "acceptance_criteria": [
+      "`Value::typeName()` returns the exact lowercase type string for each of the eight `ValueType` variants (`nullValue`, `intValue`, `uintValue`, `realValue`, `stringValue`, `booleanValue`, `arrayValue`, `objectValue`).",
+      "`Value::typeName(ValueType)` returns the identical string mapping without requiring a `Value` instance to be constructed.",
+      "Calling `Value::typeName(static_cast<ValueType>(999))` returns `\"unknown\"` safely without out-of-bounds memory access or assertions.",
+      "No data members are added to `Json::Value`, preserving existing object size and backward compatibility."
+    ],
+    "edge_cases": [
+      "Out-of-range integer values cast to `ValueType` such as `-1` or `99` return `\"unknown\"`.",
+      "Default-constructed `Value{}` and `Value::nullSingleton()` both return `\"null\"`, while empty `arrayValue` and empty `objectValue` return `\"array\"` and `\"object\"` respectively.",
+      "Signed `intValue` constructed with `0` returns `\"int\"`, unsigned `uintValue` constructed with `0u` returns `\"uint\"`, and `realValue` constructed with `0.0` or `-0.0` returns `\"real\"`."
+    ]
+  },
+  "requirements": {
+    "task_id": "jsoncpp-add-value-typename-human-readable-type-inspection-methods-93acc7b1",
+    "title": "Add Value::typeName() human-readable type inspection methods",
+    "repository": "jsoncpp",
+    "baseline_commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
+    "difficulty": "easy",
+    "feature_category": "api",
+    "problem_statement": "Callers of Json::Value lack a standardized public API to obtain human-readable lowercase type names for JSON values and ValueType enumerators, forcing consumers to duplicate switch statements over Value::type() for diagnostics, schema validation messages, and logging.",
+    "background": "Json::Value exposes Value::type() returning a Json::ValueType enumerator (nullValue, intValue, uintValue, realValue, stringValue, booleanValue, arrayValue, or objectValue), but provides no public member or static helper on Json::Value that maps a Value instance or a ValueType value to a canonical lowercase type name string.",
+    "expected_behavior": [
+      "Calling val.typeName() on any const or non-const Json::Value instance returns a non-null, null-terminated const char* with static storage duration corresponding to val.type(), without modifying val.",
+      "Calling Json::Value::typeName(type) with any Json::ValueType enumerator returns the canonical lowercase C-string for that type without requiring a Json::Value instance.",
+      "The mapping from ValueType to returned string literal is: nullValue -> \"null\", intValue -> \"int\", uintValue -> \"uint\", realValue -> \"real\", stringValue -> \"string\", booleanValue -> \"boolean\", arrayValue -> \"array\", and objectValue -> \"object\".",
+      "When Json::Value::typeName(type) is called with any ValueType value outside the eight defined enumerators (for example, static_cast<ValueType>(-1), static_cast<ValueType>(99), or static_cast<ValueType>(999)), it returns the static string literal \"unknown\".",
+      "For any Json::Value instance val, val.typeName() returns the exact same string value as Json::Value::typeName(val.type()).",
+      "The returned pointer remains valid for the lifetime of the program, even after the Json::Value instance on which typeName() was called is mutated or destroyed."
+    ],
+    "public_api": [
+      "const char* Json::Value::typeName() const",
+      "static const char* Json::Value::typeName(ValueType type)"
+    ],
+    "functional_requirements": [
+      "Declare const char* typeName() const and static const char* typeName(ValueType type) as public member functions of Json::Value in include/json/value.h and define them in src/lib_json/json_value.cpp.",
+      "Map each of the eight Json::ValueType enumerators (nullValue, intValue, uintValue, realValue, stringValue, booleanValue, arrayValue, objectValue) to its exact lowercase name (\"null\", \"int\", \"uint\", \"real\", \"string\", \"boolean\", \"array\", \"object\").",
+      "Return \"unknown\" for any ValueType input that does not match one of the eight defined enumerators.",
+      "Ensure Value::typeName() is const-qualified so it can be invoked on const Value references, temporaries, and Value::nullSingleton()."
+    ],
+    "non_functional_requirements": [
+      "Return pointers to immutable string literals with static storage duration so no heap allocation is performed and callers never own or free the returned memory.",
+      "Execute in constant time O(1) with no assertions, exceptions, or out-of-bounds table/memory access for any integer value cast to ValueType.",
+      "Add no data members and no virtual functions to Json::Value so sizeof(Json::Value) and existing object layout remain unchanged.",
+      "Preserve exception-free behavior under both JSON_USE_EXCEPTION=1 and JSON_USE_EXCEPTION=0 build configurations."
+    ],
+    "acceptance_criteria": [
+      "Value::typeName() returns \"null\", \"int\", \"uint\", \"real\", \"string\", \"boolean\", \"array\", and \"object\" respectively for Json::Value instances of types nullValue, intValue, uintValue, realValue, stringValue, booleanValue, arrayValue, and objectValue.",
+      "Value::typeName(ValueType) returns the identical mapping for all eight ValueType enumerators without constructing a Json::Value instance.",
+      "Calling Value::typeName(static_cast<ValueType>(999)) and Value::typeName(static_cast<ValueType>(-1)) returns \"unknown\" safely without assertions, exceptions, or out-of-bounds memory access.",
+      "sizeof(Json::Value) and all existing Json::Value public APIs remain unchanged, with no data members added to Json::Value."
+    ],
+    "edge_cases": [
+      "Out-of-range integer values cast to ValueType (such as -1, 99, or 999) trigger the fallback branch and return \"unknown\".",
+      "Both a default-constructed Json::Value{} and Json::Value::nullSingleton() return \"null\".",
+      "Empty containers (an empty arrayValue and an empty objectValue) return \"array\" and \"object\" respectively, not \"null\".",
+      "Zero-valued numbers retain their underlying numeric ValueType classification: signed 0 (intValue) returns \"int\", unsigned 0u (uintValue) returns \"uint\", and 0.0 or -0.0 (realValue) returns \"real\".",
+      "An empty string (stringValue) returns \"string\" and boolean false (booleanValue) returns \"boolean\"."
+    ],
+    "error_handling": [
+      "Invalid or out-of-range ValueType values never throw Json::Exception, never invoke abort(), and never trigger debug assertions; they deterministically return \"unknown\".",
+      "Neither overload throws exceptions under any input, regardless of whether JSON_USE_EXCEPTION is enabled or disabled."
+    ],
+    "backward_compatibility": "Fully backward compatible with existing source and binary consumers: adds two new non-virtual public member functions to Json::Value without modifying or removing any existing public symbols, without changing sizeof(Json::Value) or its data layout, and without introducing std::string ABI-tagged signatures. Under the project versioning rules, adding new public symbols warrants a minor version bump rather than a major version bump.",
+    "implementation_constraints": [
+      "Modifications are confined to include/json/value.h and src/lib_json/json_value.cpp.",
+      "Do not add data members, virtual methods, or base classes to Json::Value.",
+      "Return const char* pointing to static string literals rather than Json::String or std::string to avoid allocations and C++11 std::string ABI tag dependencies.",
+      "Ensure compatibility with amalgamated builds as well as standard library builds."
+    ],
+    "out_of_scope": [
+      "Changing or deprecating any existing Json::Value methods or ValueType enumerator names.",
+      "Returning std::string or Json::String overloads for typeName().",
+      "Modifying JSON parsing, serialization formatting, or error message text of existing reader/writer classes.",
+      "Bumping repository version metadata files."
+    ],
+    "files_in_scope": [
+      "include/json/value.h",
+      "src/lib_json/json_value.cpp"
+    ]
+  },
+  "tests": null,
+  "solution": null,
+  "validation": null,
+  "task_dir": null,
+  "status": "generation_failed",
+  "error": "AI request failed (HTTP 429)"
+}

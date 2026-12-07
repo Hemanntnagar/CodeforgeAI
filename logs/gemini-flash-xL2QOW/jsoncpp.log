@@ -1,0 +1,12 @@
+AI request failed (HTTP 429)
+AI request failed (ReadTimeout)
+AI request failed (HTTP 429)
+AI request failed (HTTP 429)
+AI request failed (HTTP 429)
+{
+  "repository": "jsoncpp",
+  "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
+  "validated": {},
+  "requested": 5,
+  "complete": false
+}

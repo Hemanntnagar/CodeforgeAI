@@ -93,5 +93,5 @@
   "validation": null,
   "task_dir": null,
   "status": "generation_failed",
-  "error": "Cursor agent run ended with status 'error'"
+  "error": "AI request failed (HTTP 504)"
 }

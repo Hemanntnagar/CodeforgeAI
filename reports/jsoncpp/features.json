@@ -1,129 +1,118 @@
 {
   "repository": "jsoncpp",
   "commit": "93acc7b155048f1a66c43235cc205519f1e7a6ea",
-  "provider": "cursor",
-  "model": "composer-2.5",
+  "provider": "gemini",
+  "model": "gemini-4-hydrogen",
   "features": [
     {
-      "title": "Value Tree Nesting Depth Metric",
-      "description": "Add a public Json::Value method that reports the maximum nesting depth of arrays and objects in a value tree, treating scalar nodes as depth zero.",
+      "title": "Add Value::typeName() human-readable type inspection methods",
+      "description": "Add a const member method `const char* Value::typeName() const` and a static helper `static const char* Value::typeName(ValueType type)` to `Json::Value` that return canonical lowercase type names for all JSON value types (`\"null\"`, `\"int\"`, `\"uint\"`, `\"real\"`, `\"string\"`, `\"boolean\"`, `\"array\"`, `\"object\"`, or `\"unknown\"` for invalid enum values).",
       "difficulty": "easy",
-      "category": "Value API",
-      "motivation": "Services enforcing depth limits or diagnosing deeply nested payloads need an O(n) introspection helper without reimplementing tree walks in application code.",
+      "category": "api",
+      "motivation": "Callers currently have to write repetitive `switch (val.type())` statements when generating schema validation diagnostics, error messages, or debug logs. Providing a built-in `typeName()` helper standardizes type reporting across applications.",
       "target_files": [
         "include/json/value.h",
         "src/lib_json/json_value.cpp"
       ],
       "acceptance_criteria": [
-        "Json::Value exposes unsigned maxNestingDepth() const documented on the class.",
-        "Scalars (null, bool, numeric, string) and empty arrays/objects return 0.",
-        "A nested array such as [1, [2, [3]]] returns 2; a flat object with only scalar members returns 1.",
-        "Existing jsoncpp unit tests continue to pass without behavioral changes to parsing or serialization.",
-        "New unit coverage in the existing test harness asserts at least five depth scenarios including a wide-but-shallow tree."
+        "`Value::typeName()` returns the exact lowercase type string for each of the eight `ValueType` variants (`nullValue`, `intValue`, `uintValue`, `realValue`, `stringValue`, `booleanValue`, `arrayValue`, `objectValue`).",
+        "`Value::typeName(ValueType)` returns the identical string mapping without requiring a `Value` instance to be constructed.",
+        "Calling `Value::typeName(static_cast<ValueType>(999))` returns `\"unknown\"` safely without out-of-bounds memory access or assertions.",
+        "No data members are added to `Json::Value`, preserving existing object size and backward compatibility."
       ],
       "edge_cases": [
-        "nullValue with no children returns 0 rather than throwing.",
-        "Arrays padded with null slots via operator[] still count toward depth when inner arrays/objects are present.",
-        "Very deep trees (hundreds of levels) complete without stack overflow by using an iterative or tail-recursive walk.",
-        "Shared or cyclic structures are not supported by Value; depth measurement assumes a proper tree."
+        "Out-of-range integer values cast to `ValueType` such as `-1` or `99` return `\"unknown\"`.",
+        "Default-constructed `Value{}` and `Value::nullSingleton()` both return `\"null\"`, while empty `arrayValue` and empty `objectValue` return `\"array\"` and `\"object\"` respectively.",
+        "Signed `intValue` constructed with `0` returns `\"int\"`, unsigned `uintValue` constructed with `0u` returns `\"uint\"`, and `realValue` constructed with `0.0` or `-0.0` returns `\"real\"`."
       ]
     },
     {
-      "title": "Recursive Comment Stripping on Value",
-      "description": "Add Json::Value::stripComments() to remove all stored comments from a value and every descendant, leaving payloads and structure unchanged.",
+      "title": "Add trailingNewline option to StreamWriterBuilder",
+      "description": "Add a boolean configuration setting `\"trailingNewline\"` (defaulting to `false`) to `Json::StreamWriterBuilder` and `BuiltStyledStreamWriter` so callers can opt into appending a single `\\n` character at the end of serialized JSON output.",
       "difficulty": "easy",
-      "category": "Value API",
-      "motivation": "Pipelines that normalize JSON for diffing or storage often need to discard comment metadata collected during parse without cloning entire documents manually.",
-      "target_files": [
-        "include/json/value.h",
-        "src/lib_json/json_value.cpp"
-      ],
-      "acceptance_criteria": [
-        "void stripComments() is declared on Json::Value and clears comments on the receiver and all nested values.",
-        "After stripComments(), hasComment() returns false for every CommentPlacement slot on every visited node.",
-        "Member names, array sizes, and scalar payloads match pre-strip state (verified via compare or operator==).",
-        "Round-trip write with StreamWriterBuilder commentStyle \"All\" emits no comment tokens after stripping.",
-        "Calling stripComments() on a default-constructed null Value is a no-op and does not change type()."
-      ],
-      "edge_cases": [
-        "Values with comments only on the root and no children are fully cleared in one call.",
-        "Large object maps strip comments without reordering members.",
-        "stripComments() on an array containing only null elements does not alter array size.",
-        "Comments attached via setComment on nested members are removed while sibling payloads remain independent."
-      ]
-    },
-    {
-      "title": "Deterministic Object Key Ordering in StreamWriter",
-      "description": "Extend StreamWriterBuilder with an opt-in sortKeys setting that serializes object members in lexicographic UTF-8 byte order while preserving existing default output order when disabled.",
-      "difficulty": "medium",
-      "category": "Serialization",
-      "motivation": "Stable, canonical JSON output simplifies content hashing, test snapshots, and VCS diffs when object key insertion order varies at runtime.",
+      "category": "serialization",
+      "motivation": "Unlike the deprecated `StyledWriter`, `StreamWriterBuilder` does not append a trailing newline at the end of serialized documents, forcing CLI tools and file writers to manually append one. An opt-in builder setting preserves existing output by default while supporting POSIX-friendly newline-terminated output.",
       "target_files": [
         "include/json/writer.h",
         "src/lib_json/json_writer.cpp"
       ],
       "acceptance_criteria": [
-        "StreamWriterBuilder documents a boolean settings_ key \"sortKeys\" (default false) in writer.h and setDefaults().",
-        "With sortKeys true, writeString output lists object keys in ascending lexicographic order at every nesting level.",
-        "With sortKeys false or unset, serialized text for existing regression fixtures is byte-identical to the pinned baseline.",
-        "validate() rejects non-boolean sortKeys values by reporting the key in invalid settings.",
-        "Arrays and primitive element order are never reordered by sortKeys."
+        "`StreamWriterBuilder::setDefaults()` initializes `settings_[\"trailingNewline\"]` to `false`, producing byte-for-byte identical output to existing behavior when unmodified.",
+        "`StreamWriterBuilder::validate()` accepts boolean values for `\"trailingNewline\"` and rejects non-boolean values by reporting an invalid setting error.",
+        "When `builder[\"trailingNewline\"] = true`, `StreamWriter::write()` and `Json::writeString()` append exactly one `\\n` after the serialized root value for both indented and compact (`indentation = \"\"`) modes."
       ],
       "edge_cases": [
-        "Empty objects and objects with a single member produce the same JSON with sortKeys on or off.",
-        "Member names containing embedded null bytes sort by full byte sequence length and content.",
-        "Unicode keys are ordered by UTF-8 bytes, not localized collation.",
-        "sortKeys combined with dropNullPlaceholders or enableYAMLCompatibility still emits valid JSON for all documented writer modes."
+        "Scalar root values (`null`, `true`, `42`, `\"text\"`) and empty containers (`{}`, `[]`) emit exactly one trailing `\\n` when `trailingNewline` is `true`.",
+        "Values with trailing comments do not emit duplicate trailing newlines.",
+        "Setting `builder[\"trailingNewline\"]` to a string or integer causes `StreamWriterBuilder::validate()` to return `false` and populate the error details."
       ]
     },
     {
-      "title": "CharReader Maximum Input Byte Limit",
-      "description": "Add a CharReaderBuilder setting maxInputBytes that causes parse to fail safely when the supplied document span exceeds the configured limit, including bounds checks during parseFromStream.",
+      "title": "Implement RFC 7396 JSON Merge Patch on Json::Value",
+      "description": "Add RFC 7396 JSON Merge Patch support via `void Value::mergePatch(const Value& patch)` for in-place patching and `Value mergePatch(const Value& target, const Value& patch)` for non-mutating patching.",
       "difficulty": "medium",
-      "category": "Parsing",
-      "motivation": "Network-facing parsers need a cheap guard against multi-gigabyte inputs before allocating unbounded structures, complementing the existing stackLimit depth control.",
+      "category": "api",
+      "motivation": "Applications handling partial configuration updates or HTTP PATCH payloads frequently need to merge JSON documents with null-means-delete semantics. Implementing the RFC 7396 standard directly on `Json::Value` avoids error-prone ad-hoc object merging code.",
       "target_files": [
+        "include/json/value.h",
+        "src/lib_json/json_value.cpp"
+      ],
+      "acceptance_criteria": [
+        "When `patch` is an object and `target` is an object, keys with `null` values in `patch` are removed from `target`, non-null keys are recursively merged, and untouched keys in `target` are preserved.",
+        "When `patch` is an object and `target` is not an object (primitive, array, or null), `target` is replaced with a new object constructed from `patch` with all `null` members omitted.",
+        "When `patch` is a non-object (primitive, array, or null), `target` becomes a deep copy of `patch`, replacing arrays as a whole rather than element-wise.",
+        "All official RFC 7396 Appendix A test cases pass for both `Value::mergePatch()` and `Json::mergePatch()`."
+      ],
+      "edge_cases": [
+        "Self-patching (`v.mergePatch(v)`) completes safely without iterator invalidation or data corruption.",
+        "Deleting a key via `null` that does not exist in `target` is a no-op and does not insert a `null` member.",
+        "Nested objects containing `null` values at multiple depths remove nested keys without affecting sibling keys, and an object patch containing only `null` keys yields an empty object `{}` when applied to a non-object target."
+      ]
+    },
+    {
+      "title": "Implement RFC 6901 JSON Pointer resolution and assignment",
+      "description": "Add RFC 6901 JSON Pointer support in `Json` with `const Value* resolvePointer(const Value& root, const String& pointer, String* errs = nullptr)`, `Value* resolvePointer(Value& root, const String& pointer, String* errs = nullptr)`, and `bool setPointer(Value& root, const String& pointer, const Value& value, String* errs = nullptr)` supporting `~0`/`~1` unescaping and `/-` array append semantics on assignment.",
+      "difficulty": "medium",
+      "category": "query",
+      "motivation": "`JsonCpp` provides a custom `Json::Path` syntax that differs from the standard RFC 6901 JSON Pointer specification used by JSON Schema, JSON Patch, and OpenAPI. Supporting RFC 6901 enables interoperable path lookup and targeted updates.",
+      "target_files": [
+        "include/json/value.h",
+        "src/lib_json/json_value.cpp"
+      ],
+      "acceptance_criteria": [
+        "An empty pointer `\"\"` resolves to `&root`, and non-empty pointers not starting with `'/'` fail cleanly and populate `errs` if non-null.",
+        "Reference tokens decode `~1` to `'/'` and `~0` to `'~'` in the exact RFC 6901 order so that `~01` decodes to `\"~1\"` rather than `\"/\"`.",
+        "Array indexing accepts `\"0\"` or digits without leading zeros (`[1-9][0-9]*`), rejecting leading zeros (`\"01\"`), negative numbers, and non-numeric tokens when traversing an array.",
+        "`setPointer()` updates existing object members or array elements, creates missing object keys at the leaf, and appends to arrays when the final token is `\"-\"`."
+      ],
+      "edge_cases": [
+        "A pointer of `\"/\"` resolves to the empty-string key `\"\"` in a root object rather than returning `root`.",
+        "Invalid escape sequences such as `\"~2\"` or a trailing `'~'` at the end of a token return `nullptr` or `false` and report a descriptive error in `errs`.",
+        "Array index values exceeding `ArrayIndex` range or equal to/greater than `array.size()` during `resolvePointer()` return `nullptr` without out-of-bounds access or mutating `root`."
+      ]
+    },
+    {
+      "title": "Add event-driven SAX JSON parser API",
+      "description": "Introduce a streaming event-driven SAX parser interface (`Json::SaxHandler` and `Json::SaxReader`) and `CharReaderBuilder::newSaxReader()` factory method so callers can process large JSON inputs without allocating a full `Json::Value` DOM tree.",
+      "difficulty": "hard",
+      "category": "parsing",
+      "motivation": "Large JSON payloads currently require materializing an entire `Json::Value` tree in memory, which increases peak memory usage and allocation overhead for filtering, validation, or streaming ingestion workloads. A SAX API reuses `CharReaderBuilder` configuration while delivering zero-DOM parsing.",
+      "target_files": [
+        "include/json/forwards.h",
         "include/json/reader.h",
         "src/lib_json/json_reader.cpp"
       ],
       "acceptance_criteria": [
-        "CharReaderBuilder documents unsigned integer setting \"maxInputBytes\" with default 0 meaning unlimited.",
-        "parse(begin, end, ...) returns false when (end - begin) exceeds maxInputBytes and leaves structured error text mentioning the limit.",
-        "parseFromStream fails before consuming more than maxInputBytes when the setting is positive.",
-        "Inputs within the limit parse identically to baseline for at least three existing reader fixtures.",
-        "validate() flags maxInputBytes values that are not unsigned integers."
+        "`Json::SaxHandler` defines virtual callbacks for `nullValue()`, `boolean(bool)`, `intValue(LargestInt)`, `uintValue(LargestUInt)`, `realValue(double)`, `stringValue(const String&)`, `startObject()`, `key(const String&)`, `endObject(size_t memberCount)`, `startArray()`, and `endArray(size_t elementCount)`.",
+        "`SaxReader::parse(const char* beginDoc, const char* endDoc, SaxHandler* handler, String* errs)` emits balanced start/end and value events for valid JSON and returns `true`.",
+        "Returning `false` from any `SaxHandler` callback immediately halts parsing and causes `SaxReader::parse()` to return `false` with a non-empty error description in `errs`.",
+        "`CharReaderBuilder::newSaxReader()` honors existing `CharReaderBuilder` settings including `allowComments`, `strictRoot`, `allowTrailingCommas`, `allowSingleQuotes`, `stackLimit`, and `failIfExtra`, while existing `CharReader` DOM parsing remains unchanged."
       ],
       "edge_cases": [
-        "maxInputBytes of 0 disables the check and preserves legacy behavior for all existing callers.",
-        "A document exactly equal to the limit parses successfully.",
-        "Incremental stream reads stop at the first byte beyond the limit without partial root mutation.",
-        "Combining maxInputBytes with skipBom still counts BOM bytes toward the limit when present."
-      ]
-    },
-    {
-      "title": "RFC 6901 JSON Pointer Resolution",
-      "description": "Implement JSON Pointer lookup helpers that resolve RFC 6901 pointers (including ~0 and ~1 escapes) against a Json::Value document, with const lookup and a mutating resolve that creates missing object/array segments only when explicitly requested.",
-      "difficulty": "hard",
-      "category": "Value API",
-      "motivation": "Configuration APIs and patch workflows increasingly use standard JSON Pointers; the existing experimental Path class uses a different syntax and is not interchangeable with RFC 6901 tooling.",
-      "target_files": [
-        "include/json/value.h",
-        "src/lib_json/json_value.cpp",
-        "include/json/forwards.h"
-      ],
-      "acceptance_criteria": [
-        "Public API includes const Value* resolvePointer(const Value& root, const char* pointer, String* error) and Value* resolvePointer(Value& root, const char* pointer, bool create, String* error).",
-        "Pointer \"\" (empty string) resolves to root; \"/a/0/b\" resolves array index 0 and object key b on sample documents.",
-        "Tokens \"~1\" and \"~0\" decode to \"/\" and \"~\" in member names per RFC 6901.",
-        "Invalid pointers (leading character other than '/' when non-empty, out-of-range array index, type mismatch) set a non-empty error string and return nullptr without modifying root when create is false.",
-        "When create is true, missing intermediate object keys and array indices (appending only at end) are created as null placeholders and the final reference is returned for assignment."
-      ],
-      "edge_cases": [
-        "Pointer \"/\" addressing a key that is an empty string resolves correctly.",
-        "Numeric tokens that are not valid ArrayIndex values are rejected instead of coercing.",
-        "Lookup through nullValue without create returns nullptr and a descriptive error.",
-        "resolvePointer on a const document never triggers structural mutation even if create is accidentally passed to the non-const overload incorrectly documented.",
-        "Duplicate slashes or a trailing slash segment are handled per RFC rules (empty reference tokens) with tested outcomes."
+        "Deeply nested JSON exceeding `stackLimit` aborts cleanly with an error instead of overflowing the call stack.",
+        "Integer literals exceeding `LargestInt`/`LargestUInt` bounds fall back to `realValue(double)` consistently with `CharReader`, and boundary values such as `INT64_MIN` and `UINT64_MAX` invoke `intValue` and `uintValue` respectively.",
+        "UTF-16 surrogate pairs (`\\uD83D\\uDE00`) and escaped characters in both object keys and string values are decoded to UTF-8 before invoking `key()` and `stringValue()`.",
+        "Trailing non-whitespace tokens after the root value are rejected when `failIfExtra` is enabled, and non-container roots are rejected when `strictRoot` is enabled."
       ]
     }
   ]
